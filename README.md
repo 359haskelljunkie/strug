@@ -6,6 +6,10 @@
 
 Сайт: https://359haskelljunkie.github.io/strug/
 
+## Произход и лиценз
 
-
-
+Този проект е българска версия на отворения проект
+[samlin0925/lathe-simulator](https://github.com/samlin0925/lathe-simulator)
+на Sam Lin, разпространяван под MIT лиценз (виж LICENSE).
+Нашето е българският превод и брандирането като Optimum D 420 × 1500 DPA.
+Подробности: README.bg.md
