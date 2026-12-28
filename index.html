@@ -414,6 +414,19 @@ table.proto th{text-transform:uppercase;letter-spacing:.03em;font-size:11.5px}
  .lab h2{font-size:15px}
  .panels::before,.lab::before{font-size:13px;letter-spacing:.08em}
 }
+
+/* ===== Стругът на цялата ширина, без бели ленти отстрани =====
+   Милиметровата хартия и машината са от край до край на екрана;
+   управлението под струга е в същата пълна ширина. */
+html,body{width:100%}
+.wrap{max-width:none;width:100%;padding:6px 8px}
+.stage{align-self:stretch;width:100%}
+.viewwrap{width:100%}
+canvas{width:100%}
+.lab{max-width:none;width:100%;padding:4px 8px 8px}
+.foot{max-width:none;width:100%;padding-left:8px;padding-right:8px}
+@media(min-width:981px){.stage{width:100%}.viewwrap{width:100%;margin:0}}
+@media(max-width:980px){.wrap{padding:4px}.lab{padding:4px 4px 8px}}
 </style>
 </head>
 <body>
@@ -1448,24 +1461,27 @@ function ZX(z){return view.chuckX+z*view.hs}
 function XY(r){return CY-r*view.vs}
 
 var ZOOM_SCALE=2.0;
+/* общият план се уголемява, за да запълни кадъра от край до край */
+var SCENE_SCALE=1.045,SCENE_CY=398;
 function drawScene(){
  var W=1280,H=800;
- /* милиметрова хартия: фина мрежа 1 mm, по-силна на 5 mm, най-силна на 10 mm */
- var g=ctx.createLinearGradient(0,0,0,H);
+ /* милиметрова хартия: фина мрежа 1 mm, по-силна на 5 mm, най-силна на 10 mm;
+    чертае се извън кадъра, за да стига хартията до самите краища */
+ var g=ctx.createLinearGradient(0,-80,0,H+80);
  g.addColorStop(0,"#faf7ec");g.addColorStop(0.62,"#f6f2df");g.addColorStop(0.63,"#efe9d2");g.addColorStop(1,"#e9e2c8");
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- for(var px=0;px<=W;px+=8){
+ ctx.fillStyle=g;ctx.fillRect(-90,-80,W+180,H+160);
+ for(var px=-80;px<=W+80;px+=8){
    ctx.strokeStyle=px%80===0?"rgba(30,110,120,.40)":px%40===0?"rgba(30,110,120,.24)":"rgba(30,110,120,.11)";
-   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+.5,0);ctx.lineTo(px+.5,H);ctx.stroke();
+   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+.5,-80);ctx.lineTo(px+.5,H+80);ctx.stroke();
  }
- for(var py=0;py<=H;py+=8){
+ for(var py=-80;py<=H+80;py+=8){
    ctx.strokeStyle=py%80===0?"rgba(30,110,120,.40)":py%40===0?"rgba(30,110,120,.24)":"rgba(30,110,120,.11)";
-   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,py+.5);ctx.lineTo(W,py+.5);ctx.stroke();
+   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-90,py+.5);ctx.lineTo(W+90,py+.5);ctx.stroke();
  }
- ctx.fillStyle="rgba(90,80,50,.20)";ctx.fillRect(0,498,W,3);
+ ctx.fillStyle="rgba(90,80,50,.20)";ctx.fillRect(-90,498,W+180,3);
  if(S.lamp&&S.power){var lg=ctx.createRadialGradient(ZX(S.z),CY-40,30,ZX(S.z),CY-40,360);
    lg.addColorStop(0,"rgba(255,240,190,.30)");lg.addColorStop(1,"rgba(255,240,190,0)");
-   ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
+   ctx.fillStyle=lg;ctx.fillRect(-90,-80,W+180,H+160)}
  drawBase();drawBed();drawHeadstock();drawWorkpiece();drawTailstock();drawCarriage();drawDRO();drawParticles();drawToolMarker();
  drawHotspotHint();
  if(S.scheme)drawScheme();
@@ -1525,13 +1541,17 @@ function draw(){
    ctx.fillText("целият струг",ix+14,iy+ih-15);
  }else{
    S.camX=null;S.camY=null;
+   /* стругът запълва кадъра: минимални отстъпи, целият видим */
+   ctx.save();
+   ctx.translate(W/2,SCENE_CY);ctx.scale(SCENE_SCALE,SCENE_SCALE);ctx.translate(-W/2,-SCENE_CY);
    drawScene();
+   ctx.restore();
  }
  if(!S.power||S.estop){
-   ctx.fillStyle="rgba(255,254,247,.90)";ctx.fillRect(0,0,W,54);
-   ctx.fillStyle="rgba(30,110,120,.55)";ctx.fillRect(0,53,W,2);
-   ctx.fillStyle=S.estop?"#b4232a":"#33463e";ctx.font="700 21px Georgia,'Times New Roman',serif";ctx.textAlign="center";
-   ctx.fillText(S.estop?"АВАРИЕН СТОП — натисни го отново, за да го освободиш":"Машината е изключена — натисни „Захранване“",W/2,35);
+   ctx.fillStyle="rgba(255,254,247,.88)";ctx.fillRect(0,0,W,40);
+   ctx.fillStyle="rgba(30,110,120,.55)";ctx.fillRect(0,39,W,2);
+   ctx.fillStyle=S.estop?"#b4232a":"#33463e";ctx.font="700 19px Georgia,'Times New Roman',serif";ctx.textAlign="center";
+   ctx.fillText(S.estop?"АВАРИЕН СТОП — натисни го отново, за да го освободиш":"Машината е изключена — натисни „Захранване“",W/2,27);
    ctx.textAlign="left";
  }
 }
@@ -2043,7 +2063,8 @@ function canvasScenePoint(e){
    if(sx>=910&&sx<=1262&&sy>=66&&sy<=286)return{inset:true};
    return{x:S.camX+(sx-640)/ZOOM_SCALE,y:S.camY+(sy-344)/ZOOM_SCALE};
  }
- return{x:sx,y:sy};
+ /* обратна трансформация на уголемения общ план */
+ return{x:640+(sx-640)/SCENE_SCALE,y:SCENE_CY+(sy-SCENE_CY)/SCENE_SCALE};
 }
 function pickHot(p){
  if(p.inset)return{id:"inset",
