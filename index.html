@@ -153,6 +153,60 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
  .calc,figure.graph,.mat,.theory article{background:#fff}.calc .value{color:#000}
 }
 @media(max-width:980px){.wrap{grid-template-columns:1fr}.dro{grid-template-columns:repeat(2,1fr)}canvas{aspect-ratio:1280/900}.top h1{font-size:16px}}
+
+/* --- Реалистично управление: ръчни колела, лостове, DRO --- */
+.deck .wheels{display:flex;gap:14px;flex:none}
+.wheelbox{text-align:center;width:122px}
+.wheelbox .wlabel{font-size:11.5px;color:#c8cfd9;letter-spacing:.04em;margin-top:3px;line-height:1.3}
+.wheelbox .wlabel b{color:#fff}
+.wheelbox .wread{font-family:var(--mono);font-size:12.5px;color:#4dff7a;white-space:nowrap}
+.wheel{position:relative;width:112px;height:112px;margin:0 auto;border-radius:50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+ background:radial-gradient(circle at 50% 50%,#59616b 0 17%,#2c3138 18% 30%,transparent 31%),
+ repeating-conic-gradient(from 0deg,#9aa4b1 0deg 1.2deg,transparent 1.2deg 3.6deg);
+ box-shadow:0 3px 10px rgba(0,0,0,.55),inset 0 0 0 3px #454b53}
+.wheel:active{cursor:grabbing}
+.wheel.dead{box-shadow:0 3px 10px rgba(0,0,0,.55),inset 0 0 0 3px var(--amb),0 0 14px rgba(232,163,61,.55)}
+.wheel .rim{position:absolute;inset:13px;border-radius:50%;border:9px solid #3c424a;background:radial-gradient(circle,#22262c 0 58%,transparent 59%);box-shadow:inset 0 2px 6px rgba(255,255,255,.18)}
+.wheel .rotor{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.wheel .spoke{position:absolute;left:50%;top:50%;width:9px;height:42px;margin:-42px 0 0 -4.5px;background:linear-gradient(#6d757f,#454b53);border-radius:4px;transform-origin:50% 42px}
+.wheel .hub{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9aa4b1,#454b53 70%);border:2px solid #22262c;color:#fff;font:700 14px var(--mono);display:flex;align-items:center;justify-content:center}
+.wheel .handle{position:absolute;left:50%;top:3px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7ac0,var(--mag) 70%);border:2px solid #7d0f4f;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.wheel .index{position:absolute;left:50%;top:-3px;width:0;height:0;margin-left:-6px;border:6px solid transparent;border-top:10px solid var(--amb);pointer-events:none;z-index:2}
+@media(max-width:980px){.deck .wheels{flex:1 1 260px;justify-content:center}}
+.plate{background:linear-gradient(180deg,#e2e4e1,#c9ccc8);color:#22262c;border-color:#8f948f}
+.plate h2{color:#22262c;border-bottom-color:#9aa09a}
+.plate label{color:#454b53}
+.plate .kv{border-bottom-color:#aeb4ae}
+.plate .kv b{color:#22262c}
+.speedtable{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.speedtable button{min-height:34px;padding:4px 0;font-family:var(--mono);font-size:12.5px;background:#f2f3f1;color:#22262c;border:1px solid #9aa09a}
+.speedtable button.range-h{background:#e8e2ea}
+.speedtable button.on{background:#155e6b;color:#fff;border-color:#0d3f47;font-weight:700}
+.speedtable .rangelab{grid-column:1/-1;font-size:11px;color:#555;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.levers{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.leverbox{text-align:center;flex:1;min-width:118px}
+.leverbox .llabel{font-size:12px;color:#454b53;margin-top:4px;line-height:1.35}
+.rotlever{position:relative;width:92px;height:92px;margin:0 auto;border-radius:50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+ background:radial-gradient(circle,#f2f3f1 0 62%,#b9bcb8 63% 100%);border:2px solid #8f948f;box-shadow:inset 0 2px 7px rgba(0,0,0,.25)}
+.rotlever .needle{position:absolute;left:50%;top:50%;width:8px;height:40px;margin:-40px 0 0 -4px;background:linear-gradient(#454b53,#22262c);border-radius:4px;transform-origin:50% 40px;pointer-events:none}
+.rotlever .knob{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6d757f,#22262c 75%);pointer-events:none}
+.rotlever .ball{position:absolute;left:50%;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6d757f,#14171c 75%);pointer-events:none}
+.leverpos{display:flex;gap:3px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.leverpos button{min-height:32px;min-width:32px;padding:3px 6px;font-family:var(--mono);font-size:13px;background:#f2f3f1;color:#22262c;border:1px solid #9aa09a}
+.leverpos button.on{background:var(--mag);color:#fff;border-color:#7d0f4f;font-weight:700}
+.feedslot{position:relative;height:54px;background:linear-gradient(180deg,#2c3138,#454b53);border:1px solid var(--line);border-radius:8px;margin:8px 0 4px;cursor:pointer;touch-action:none}
+.feedslot .track{position:absolute;left:16px;right:16px;top:50%;height:8px;margin-top:-4px;background:#14171c;border-radius:4px;box-shadow:inset 0 1px 4px #000}
+.feedslot .tick{position:absolute;top:7px;width:2px;height:12px;background:#9aa4b1}
+.feedslot .fhandle{position:absolute;top:50%;width:30px;height:44px;margin:-22px 0 0 -15px;border-radius:8px;background:linear-gradient(180deg,#6d757f,#2c3138);border:2px solid #14171c;box-shadow:0 3px 8px rgba(0,0,0,.5);pointer-events:none}
+.feedslot .fhandle::after{content:"";position:absolute;left:50%;top:-11px;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7ac0,var(--mag) 70%);border:2px solid #7d0f4f}
+.dro b.seg7{font-family:"Courier New",ui-monospace,monospace;letter-spacing:.14em;text-shadow:0 0 9px rgba(77,255,122,.65),0 0 2px rgba(77,255,122,.9)}
+.dro .drobtns{display:flex;gap:5px;margin-top:5px}
+.dro .drobtns button{min-height:30px;padding:2px 9px;font-size:12px;font-family:var(--mono);background:#16241b;border-color:#2c4a38;color:#b7f4c3}
+.dro .drobtns button.on{background:#155e6b;color:#fff;border-color:var(--cyan)}
+.wearmeter{height:12px;background:#14171c;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.wearmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--grn),var(--amb) 65%,var(--red));transition:width .2s}
+.note-sm{color:var(--mut);font-size:12.5px;margin:7px 0 0}
+.plate .note-sm{color:#555}
 </style>
 </head>
 <body>
@@ -176,26 +230,40 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
         <div><span>X Ø</span> <b id="deckX">—</b> mm</div>
         <div><span>Z от челото</span> <b id="deckZ">—</b> mm</div>
         <div><span>Дълбочина t</span> <b id="deckT">0,00</b> mm</div>
+        <div><span>Луфт</span> <b id="deckBacklash" style="color:#ffd479">—</b></div>
       </div>
-      <div class="dpad">
-        <span></span>
-        <button class="jogbtn" data-jog="x+">▲ X+<small>от оста, нагоре</small></button>
-        <span></span>
-        <button class="jogbtn" data-jog="z-">◀ Z−<small>към патронника</small></button>
-        <button id="btnDeckStop" title="Стоп на шпиндела и подаването">■<small style="display:block;font-weight:500;font-size:11px;color:var(--mut)">стоп</small></button>
-        <button class="jogbtn" data-jog="z+">Z+ ▶<small>от патронника</small></button>
-        <span></span>
-        <button class="jogbtn" data-jog="x-">▼ X−<small>към оста, надолу</small></button>
-        <span></span>
+      <div class="wheels" aria-label="Ръчни колела на супорта">
+        <div class="wheelbox">
+          <div class="wheel" id="wheelZ" title="Ръчно колело на каретката (Z). Влачи в кръг: по часовниковата стрелка — към патронника. 1 оборот = 2 mm. Shift = бърз ход ×8 (помощ в симулатора).">
+            <span class="index"></span><div class="rim"></div>
+            <div class="rotor" id="rotorZ"><span class="spoke"></span><span class="spoke" style="transform:rotate(120deg)"></span><span class="spoke" style="transform:rotate(240deg)"></span><span class="handle"></span></div>
+            <div class="hub">Z</div>
+          </div>
+          <div class="wlabel"><b>Каретка Z</b> · 1 об = 2 mm<br>по часовника → към патронника</div>
+          <div class="wread" id="dialZ">лимб 0,00 mm</div>
+        </div>
+        <div class="wheelbox">
+          <div class="wheel" id="wheelX" title="Ръчно колело на напречния супорт (X). Влачи в кръг: по часовниковата стрелка — към оста. 1 оборот = 1 mm по диаметър (0,5 mm радиално). Shift = бърз ход ×8 (помощ в симулатора).">
+            <span class="index"></span><div class="rim"></div>
+            <div class="rotor" id="rotorX"><span class="spoke"></span><span class="spoke" style="transform:rotate(120deg)"></span><span class="spoke" style="transform:rotate(240deg)"></span><span class="handle"></span></div>
+            <div class="hub">X</div>
+          </div>
+          <div class="wlabel"><b>Напречен X</b> · 1 об = 1 mm Ø<br>по часовника → към оста</div>
+          <div class="wread" id="dialX">лимб 0,00 mm Ø</div>
+        </div>
       </div>
       <div class="side">
-        <label style="margin:0">Стъпка при кратко натискане, mm · задържай за непрекъснато движение</label>
+        <label style="margin:0">Влачи колелата в кръг (или скрол върху тях). Бутоните долу и стрелките също работят; стъпка при кратко натискане, mm:</label>
         <div class="seg" id="jogStepDeck">
           <button data-v="0.05">0,05</button><button data-v="0.5" class="on">0,5</button><button data-v="5">5</button>
         </div>
         <div class="row">
           <button id="btnFollow" class="on">Общ план</button>
           <button id="btnFeedDeck">▶ Включи подаването</button>
+          <button id="btnDeckStop" title="Стоп на шпиндела и подаването">■ Стоп</button>
+        </div>
+        <div class="row">
+          <button id="btnBacklash" class="on" title="Мъртва зона при смяна на посоката: Z 0,10 mm, X 0,10 mm по диаметър. Лимбът се движи, DRO (стъклена линийка) — не, докато луфтът се избере.">Луфт на винтовете: вкл.</button>
         </div>
         <div class="row">
           <button class="jogbtn" data-jog="c-">◀ горен супорт</button>
@@ -204,13 +272,17 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
       </div>
     </div>
     </div>
-    <div class="dro">
-      <div><span>X · ДИАМЕТЪР</span><b id="droX">—</b> <small>mm</small></div>
-      <div><span>Z · ОТ ЧЕЛОТО</span><b id="droZ">—</b> <small>mm</small></div>
-      <div><span>ШПИНДЕЛ</span><b id="droRpm">0</b> <small>об/мин</small></div>
-      <div><span>Vc · СКОРОСТ НА РЯЗАНЕ</span><b id="droVc">0</b> <small>m/min</small></div>
+    <div class="dro" aria-label="Цифрова индикация DPA">
+      <div><span id="droXLab">X · ДИАМЕТЪР Ø</span><b class="seg7" id="droX">—</b> <small>mm</small>
+        <div class="drobtns"><button id="btnZeroX" title="Нулиране на оста X в текущото положение (напр. при докосване на повърхнината)">X = 0</button><button id="btnDiaRad" title="Превключване на показанието X: диаметър / радиус">Ø / R</button></div></div>
+      <div><span>Z · ОТ ЧЕЛОТО</span><b class="seg7" id="droZ">—</b> <small>mm</small>
+        <div class="drobtns"><button id="btnZeroZ" title="Нулиране на оста Z в текущото положение (напр. при докосване на челото)">Z = 0</button><button id="btnZeroReset" title="Връщане на нулите към машинните: X = диаметър, Z = от челото">маш. нула</button></div></div>
+      <div><span>ШПИНДЕЛ</span><b class="seg7" id="droRpm">0</b> <small>об/мин</small>
+        <div class="drobtns"><button id="btnDroNote" title="DRO мери действителното положение на супорта (стъклени линийки), а лимбът на колелото — завъртането на винта. Разликата при смяна на посоката е луфтът.">DPA 2000</button></div></div>
+      <div><span>Vc · СКОРОСТ НА РЯЗАНЕ</span><b class="seg7" id="droVc">0</b> <small>m/min</small>
+        <div class="drobtns"><button id="droState" title="Състояние на рязането">готов</button></div></div>
     </div>
-    <div class="log" id="log">Работната зона се наблюдава в едър план, който следва супорта; управлението на движението е върху изображението. Ред на работа: захранване → обороти n → посока на шпиндела → подаване f и дълбочина a<sub>p</sub> → разчет в научния панел → запис в протокола.</div>
+    <div class="log" id="log">Работната зона се наблюдава в едър план, който следва супорта. Движи го с ръчните колела върху изображението (влачене в кръг; Z: 1 об = 2 mm, X: 1 об = 1 mm по диаметър), с бутоните или стрелките. При смяна на посоката първо се избира луфтът на винта — лимбът се движи, а DRO не. Ред на работа: захранване → обороти n с лостовете → посока на шпиндела → подаване f и дълбочина a<sub>p</sub> → разчет → протокол.</div>
     <div class="legend" id="legend"></div>
     <div class="stagebar">
       <span class="hint">Клавиши: <kbd>←</kbd><kbd>→</kbd> надлъжно · <kbd>↑</kbd><kbd>↓</kbd> напречно (както се движи ножът на екрана) · <kbd>Space</kbd> стоп · <kbd>C</kbd> охлаждане</span>
@@ -223,8 +295,8 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
   </section>
 
   <aside class="panels">
-    <div class="card">
-      <h2><i>1</i> · Захранване и шпиндел</h2>
+    <div class="card plate">
+      <h2><i>1</i> · Панел на машината — захранване и шпиндел</h2>
       <div class="row" style="align-items:center">
         <button class="estop" id="btnEstop">АВАРИЕН<br>СТОП</button>
         <button class="big" id="btnPower">Захранване</button>
@@ -232,8 +304,25 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
       <div class="seg mt" id="spindleDir">
         <button data-v="-1">⟲ Назад</button><button data-v="0" class="on">■ Стоп</button><button data-v="1">Напред ⟳</button>
       </div>
-      <label class="mt">Обороти на шпиндела, об/мин — 16 степени, 45–1800</label>
-      <div class="speeds" id="speeds"></div>
+      <label class="mt">Таблица на оборотите, об/мин — 16 степени (лост I: позиция 1–8, лост II: диапазон L/H). Лостовете се местят само при спрял шпиндел, както на истинската кутия на скоростите.</label>
+      <div class="speedtable" id="speedTable"></div>
+      <div class="levers">
+        <div class="leverbox">
+          <div class="rotlever" id="leverSpeedPos" title="Лост I — позиция 1–8. Влачи или натискай числата.">
+            <div class="needle" id="needleSpeedPos"><span class="ball"></span></div><div class="knob"></div>
+          </div>
+          <div class="leverpos" id="speedPosBtns"></div>
+          <div class="llabel"><b>Лост I</b> · позиция 1–8</div>
+        </div>
+        <div class="leverbox">
+          <div class="rotlever" id="leverSpeedRange" title="Лост II — диапазон L (ниски) / H (високи). Натисни за превключване.">
+            <div class="needle" id="needleSpeedRange"><span class="ball"></span></div><div class="knob"></div>
+          </div>
+          <div class="leverpos" id="speedRangeBtns"></div>
+          <div class="llabel"><b>Лост II</b> · диапазон L / H</div>
+        </div>
+      </div>
+      <p class="note-sm">Подреждането на 16-те степени по позиции и диапазони е моделно, по таблицата на машината от снимката (45–1800 min<sup>−1</sup>).</p>
       <div class="kv mt"><span>Действителни обороти</span><b id="kvRpm">0 об/мин</b></div>
       <div class="kv"><span>Препоръка за материала</span><b id="kvRec">—</b></div>
       <button class="mt" id="btnRec" style="width:100%">Приложи препоръчаните обороти и подаване</button>
@@ -248,10 +337,14 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
         <button data-v="cross">Напречно</button>
         <button data-v="thread">Резба</button>
       </div>
+      <label class="mt">Лост на подавателната кутия — надлъжно подаване, mm/об (влачи ръкохватката по прореза или избери от таблицата)</label>
+      <div class="feedslot" id="feedSlot" title="Лост за подаването: влачи наляво/надясно по степените на подавателната кутия."><div class="track"></div><div class="fhandle" id="feedHandle"></div></div>
+      <div class="kv"><span>Степен на подавателната кутия</span><b id="feedLeverVal">—</b></div>
       <div class="grid2 mt">
         <div><label>Надлъжно подаване, mm/об</label><select id="feedLong"></select></div>
         <div><label>Напречно подаване, mm/об</label><select id="feedCross"></select></div>
       </div>
+      <p class="note-sm">На тази машина напречното подаване е половината от надлъжното при същата степен; при местене на лоста то се настройва автоматично, но може да се промени и ръчно.</p>
       <div class="grid2 mt">
         <div><label>Стъпка на резбата, mm</label><select id="threadPitch"></select></div>
         <div><label>Резба</label>
@@ -276,6 +369,8 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
       <div class="kv"><span>Грапавост Ra (теоретична)</span><b id="liveRa">—</b></div>
       <div class="kv"><span>Трайност на ножа T (Taylor)</span><b id="liveT">—</b></div>
       <div class="kv"><span>Температура в зоната θ (оценка)</span><b id="liveTheta">—</b></div>
+      <div class="kv"><span>Износване на ножа (дял от трайността)</span><b id="liveWear">0 %</b></div>
+      <div class="kv"><span>Вибрации / „пеене“ (chatter)</span><b id="liveChatter">няма</b></div>
       <p style="color:var(--mut);font-size:12.5px;margin:8px 0 0">Пълният разчет с формули, графиките и протоколът са под работната зона.</p>
     </div>
     <div class="card">
@@ -313,6 +408,10 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
         <button id="btnCoolant">Охлаждане (СОТ)</button>
         <button id="btnLamp">Работна лампа</button>
       </div>
+      <div class="kv mt"><span>Състояние на режещия ръб</span><b id="kvToolState">остър</b></div>
+      <div class="wearmeter mt" title="Изразходвана трайност по Taylor"><i id="wearBar"></i></div>
+      <div class="row mt"><button id="btnChangeTool">Смени / заточи ножа (нов ръб)</button></div>
+      <p class="note-sm">С износването силата и грапавостта растат; при изчерпана трайност и голямо натоварване върхът се чупи. Охлаждането забавя износването.</p>
       <div class="kv mt"><span>Позиция в главата</span><b id="kvTurret">1 от 4</b></div>
       <div class="kv"><span>Натоварване на двигателя</span><b id="kvPower">0,0 / 4,5 kW</b></div>
       <div class="meter mt"><i id="powerBar"></i></div>
@@ -492,7 +591,15 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
       <article><h3>7. Грапавост на повърхнината</h3>
         <div class="formula">Ra ≈ f² / (8·r<sub>ε</sub>)</div>
         <p>Това е геометричният минимум от следите на върха на ножа. Реалната Ra е по-голяма заради вибрации, налеп, износване и пластична деформация. Означенията и степените на грапавост са по ISO 1302; Ra се измерва с профилометър, а не се „чете“ от режима.</p></article>
-      <article><h3>8. Резба и ходов винт</h3>
+      <article><h3>8. Ръчни колела, лимбове и луфт</h3>
+        <p>В този стенд каретката (Z) се мести с 2 mm за един оборот на ръчното колело, а напречният супорт (X) — с 1 mm по диаметър (0,5 mm радиално) за оборот; лимбовете се четат до 0,01–0,02 mm. Между винта и гайката винаги има луфт (тук моделно 0,10 mm): при смяна на посоката колелото първо изминава мъртвата зона и чак тогава супортът тръгва. Лимбът показва завъртането на винта, а DRO със стъклени линийки — действителното положение на супорта, затова двете показания се разминават точно с луфта. Практическо правило: към размера се подхожда винаги от една и съща посока; ако си прескочил, върни назад с повече от луфта и подходи отново.</p></article>
+      <article><h3>9. Стружка: форма и цвят</h3>
+        <p>При малко подаване пластичните материали дават дълга навиваща се или лентова стружка — опасна, защото се увива около детайла и ножа. С по-голямо подаване и стружкочупач стружката се чупи на къси парчета; чугунът и оловният месинг дават къса, трошлива стружка при почти всеки режим. Цветът е термометър: сребриста — студена, сламеножълта и кафява — нагрята, лилава и синя — прегрята зона на рязане и ускорено износване. В стенда формата следва подаването и материала, а цветът — моделната температура θ.</p></article>
+      <article><h3>10. Вибрации („пеене“, chatter)</h3>
+        <p>Когато системата машина–детайл–нож не е достатъчно твърда, рязането се самовъзбужда: вълните от предишния оборот променят дебелината на стружката и усилват трептенето. Типични причини: голям надвес на заготовката без подпиране с център, тъп нож, голяма дълбочина спрямо диаметъра, неблагоприятни обороти. Следствия: вълниста повърхнина, шум, ускорено износване. Лечение: по-малка дълбочина, подпиране, остър нож, промяна на оборотите извън резонанса. В стенда рискът е моделна оценка по надвес L/D, износване и дълбочина, а не изчисление на собствени честоти.</p></article>
+      <article><h3>11. Инерция, спиране и аварии</h3>
+        <p>Патронникът и заготовката имат инерционен момент: шпинделът развърта и спира постепенно, толкова по-бавно, колкото по-тежка е заготовката и по-високи са оборотите. Спирането с нож в материала товари ръба ударно и може да го изкърти; реверсът на въртящ се шпиндел удря кутията на скоростите и двигателя. Ударът на супорта в патронника или задното седло при включено подаване къса предпазни елементи (в стенда защитата изключва подаването и шпиндела). Затова редът е: извади ножа → спри подаването → спри шпиндела → чак тогава мести лостове и сменяй инструменти.</p></article>
+      <article><h3>12. Резба и ходов винт</h3>
         <p>При нарязване на резба каретката се свързва с ходовия винт през разцепната гайка, така че за един оборот на шпиндела ножът изминава точно стъпката P на резбата. Дълбочината на метричната резба е ≈ 0,613·P и се достига с няколко прохода с намаляващо врязване, при ниски обороти и с канал за изход на ножа.</p></article>
     </div>
   </section>
@@ -510,9 +617,11 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
         <li>F<sub>c</sub> и P<sub>c</sub> по Kienzle — точност от порядъка на ±15–25 % спрямо измерване с динамометър.</li>
         <li>Ra по геометричната формула — долна граница; реалната повърхнина е по-груба.</li>
         <li>Трайност T по Taylor с калибрирана константа C за типични условия (ISO 3685 изисква изпитване).</li>
-        <li>Температура θ — степенна зависимост от V<sub>c</sub>, f, a<sub>p</sub>; оценка за порядъка, не измерване.</li></ul></div>
+        <li>Температура θ — степенна зависимост от V<sub>c</sub>, f, a<sub>p</sub>; оценка за порядъка, не измерване.</li>
+        <li>Луфт на винтовете (0,10 mm), стъпки на ръчните колела (Z 2 mm/об, X 1 mm Ø/об) и подреждане на скоростите по лостове — моделни стойности от порядъка на реалните за този клас машини.</li>
+        <li>Инерция на шпиндела според масата на заготовката, форма и цвят на стружката, риск от вибрации по надвес/износване/дълбочина, нарастване на силата и Ra с износването и счупване на върха при изчерпана трайност — качествени моделни оценки за обучение, не измерени характеристики.</li></ul></div>
       <div><h3>Не се моделира</h3><ul>
-        <li>Вибрации и самовъзбуждане (chatter), твърдост на системата машина–детайл–нож.</li>
+        <li>Собствени честоти и точен резонанс на системата машина–детайл–нож (вибрациите са само оценка на риска).</li>
         <li>Налеп по ножа, счупване на стружката, остатъчни напрежения и деформации от затягане.</li>
         <li>Реална геометрия на пластината извън κ<sub>r</sub> и r<sub>ε</sub> (преден/заден ъгъл, стружкочупач).</li>
         <li>Кръглост и биене в напречно сечение — профилът е осесиметричен.</li></ul></div>
@@ -585,7 +694,13 @@ var S={
  z:185,x:42, /* резец: z от патронника, x = радиус до оста */
  tailZ:300,quill:0,tailTool:"center",
  cutting:false,depth:0,powerKw:0,heat:0,wear:0,errors:0,threadPasses:0,
- chips:[],drops:[],msg:"",severed:0
+ chips:[],drops:[],msg:"",severed:0,
+ /* реалистично управление и физика */
+ backlashOn:true,backlashZ:0.10,backlashX:0.05, /* X: 0,05 радиално = 0,10 по диаметър */
+ gapZ:0.10,gapX:0.05,cmdZ:0,cmdX:0,lastManualDirZ:1,lastManualDirX:1,
+ droZeroXr:0,droZeroZ:null,droRadius:false,
+ toolBroken:false,toolTemp:20,chatter:0,chatterWhy:"",surge:0,
+ lastFaultMsg:"",lastFaultAt:0,lastWarnAt:{},rough:[]
 };
 var held={};
 function tool(){return TOOLS[S.tool]}
@@ -597,9 +712,11 @@ function holeAt(z){if(z<0||z>S.L)return 0;return S.hole[idx(z)]}
 
 function newBlank(d,l,keepTask){
  S.blankD=d;S.blankL=l;S.L=l;
- var n=Math.round(l/S.dz)+1;S.r=[];S.hole=[];S.thr=[];
- for(var i=0;i<n;i++){S.r.push(d/2);S.hole.push(0);S.thr.push(0)}
+ var n=Math.round(l/S.dz)+1;S.r=[];S.hole=[];S.thr=[];S.rough=[];
+ for(var i=0;i<n;i++){S.r.push(d/2);S.hole.push(0);S.thr.push(0);S.rough.push(0)}
  S.z=l+22;S.x=d/2+12;S.quill=0;S.heat=0;S.wear=0;S.errors=0;S.threadPasses=0;S.severed=0;
+ S.toolBroken=false;S.toolTemp=20;S.chatter=0;S.surge=0;
+ S.droZeroXr=0;S.droZeroZ=null;
  S.tailZ=l+95;syncTailSlider();
  $("scoreBox").style.display="none";
  if($("passLen"))$("passLen").value=l;
@@ -610,10 +727,35 @@ function newBlank(d,l,keepTask){
 function log(msg,cls){
  var el=$("log");el.innerHTML="<span class='"+(cls||"")+"'>"+msg+"</span>";
 }
-function fault(msg){S.errors++;log("Нарушение: "+msg+" (регистрирани нарушения: "+S.errors+")","err");click(180,0.12,"sawtooth",0.05)}
+function fault(msg){
+ var now=performance.now();
+ if(msg===S.lastFaultMsg&&now-S.lastFaultAt<1600)return; /* едно и също блъскане не се брои многократно при влачене */
+ S.lastFaultMsg=msg;S.lastFaultAt=now;
+ S.errors++;log("Нарушение: "+msg+" (регистрирани нарушения: "+S.errors+")","err");click(180,0.12,"sawtooth",0.05);
+}
+function warnOnce(key,msg,cls,secs){
+ var now=performance.now();
+ if(S.lastWarnAt[key]&&now-S.lastWarnAt[key]<(secs||6)*1000)return;
+ S.lastWarnAt[key]=now;log(msg,cls||"warn");
+}
+function blankMassKg(){
+ var r=S.blankD/2000,l=S.blankL/1000;
+ return mat().rho*Math.PI*r*r*l;
+}
+function toolEngaged(){
+ if(S.z<=-2||S.z>=S.L+1)return false;
+ var t=tool(),rHere=radiusAt(clamp(S.z,0,S.L)),hHere=holeAt(clamp(S.z,0,S.L));
+ var internal=(t.t==="bore"||t.t==="boregroove"||t.t==="borethread");
+ return internal?(hHere>0.5&&S.x>hHere+0.005&&S.x<rHere+2):(S.x<rHere-0.005&&S.x>hHere-0.5);
+}
+function centerEngaged(){
+ if(S.tailTool!=="center")return false;
+ var tip=S.tailZ-S.quill-46;
+ return Math.abs(tip-S.L)<14;
+}
 
 /* ---------- Звук (генериран, собствен) ---------- */
-var AC=null,motorOsc=null,motorGain=null,cutGain=null;
+var AC=null,motorOsc=null,motorGain=null,cutGain=null,cutFilter=null,chatterOsc=null,chatterGain=null;
 function ensureAudio(){
  if(AC||!S.sound)return;
  try{
@@ -625,9 +767,12 @@ function ensureAudio(){
   var len=AC.sampleRate*1,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
   for(var i=0;i<len;i++)ch[i]=Math.random()*2-1;
   var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
-  var cf=AC.createBiquadFilter();cf.type="bandpass";cf.frequency.value=2600;cf.Q.value=0.7;
+  cutFilter=AC.createBiquadFilter();cutFilter.type="bandpass";cutFilter.frequency.value=2600;cutFilter.Q.value=0.7;
   cutGain=AC.createGain();cutGain.gain.value=0;
-  src.connect(cf);cf.connect(cutGain);cutGain.connect(AC.destination);src.start();
+  src.connect(cutFilter);cutFilter.connect(cutGain);cutGain.connect(AC.destination);src.start();
+  chatterOsc=AC.createOscillator();chatterOsc.type="triangle";chatterOsc.frequency.value=263;
+  chatterGain=AC.createGain();chatterGain.gain.value=0;
+  chatterOsc.connect(chatterGain);chatterGain.connect(AC.destination);chatterOsc.start();
  }catch(e){AC=null}
 }
 function click(freq,dur,type,vol){
@@ -663,9 +808,17 @@ function applyCut(dt){
  var internal=(t.t==="bore"||t.t==="boregroove"||t.t==="borethread");
  var engaged=internal?(hHere>0.5&&x>hHere+0.005&&x<rHere+2):(x<rHere-0.005&&x>hHere-0.5);
  if(!engaged)return;
- if(S.dir<0){ /* обратен ход — триене, не реже */
+ if(S.dir<0){ /* обратен ход с обикновен нож — триене по задната повърхнина, не реже */
    S.heat=Math.min(1,S.heat+dt*0.25);
-   if(Math.random()<dt*0.7)log("Шпинделът върти назад — резецът само трие и се нагрява. За рязане пусни напред.","warn");
+   S.toolTemp=Math.min(700,S.toolTemp+dt*90);
+   S.wear+=dt*0.012; /* ръбът се тъпи бързо при триене */
+   warnOnce("reverse","Обратен ход на шпиндела с обикновен нож: не се реже, а ръбът трие, нагрява се и се тъпи. Обратният ход е за отвиване на резба с изваден нож.","warn",7);
+   if(S.wear>=1&&!S.toolBroken)breakTool("триене при обратен ход");
+   return;
+ }
+ if(S.toolBroken){
+   S.heat=Math.min(1,S.heat+dt*0.2);
+   warnOnce("broken","Върхът на ножа е счупен — не реже, само дере повърхнината. Спри, извади супорта и натисни „Смени / заточи ножа“.","err",7);
    return;
  }
  var before=internal?hHere:rHere;
@@ -700,7 +853,7 @@ function applyCut(dt){
  /* отрязване до оста */
  if(!internal&&x<=0.6&&z>4&&z<S.L-2){
    var cutLen=S.L-z;S.L=z;var keep=idx(z)+1;
-   S.r=S.r.slice(0,keep);S.hole=S.hole.slice(0,keep);S.thr=S.thr.slice(0,keep);
+   S.r=S.r.slice(0,keep);S.hole=S.hole.slice(0,keep);S.thr=S.thr.slice(0,keep);S.rough=S.rough.slice(0,keep);
    S.severed++;S.feedEngaged=false;syncFeedBtn();
    log("Детайлът е отрязан — отпадна парче "+fmt(cutLen,0)+" mm. Изключи подаването и отмести резеца.","ok");
    click(320,0.25,"triangle",0.08);
@@ -712,15 +865,50 @@ function applyCut(dt){
  var kappa=(t.phi&&t.phi>5)?t.phi:90;
  var hChip=Math.max(0.005,feedEff*Math.sin(kappa*Math.PI/180));
  var kcEff=mat().kc*Math.pow(hChip,-mat().mc);
- var FcNow=kcEff*S.depth*feedEff;
- S.powerKw=FcNow*vc/60000;
- /* износване по Taylor: дял от трайността за секунда рязане */
+ /* тъп нож реже с по-голяма сила: моделна поправка (1 + 0,6·износване) */
+ var wearF=1+0.6*Math.min(S.wear,1);
+ var FcNow=kcEff*S.depth*feedEff*wearF;
+ /* --- вибрации (chatter): моделна оценка на риска --- */
+ var dCut=Math.max(8,2*(internal?x:rHere));
+ var slender=S.L/dCut; /* надвес от патронника спрямо диаметъра */
+ var supported=centerEngaged();
+ var risk=0,why=[];
+ if(slender>3){risk+=Math.min(0.5,(slender-3)/5);why.push("голям надвес L/D≈"+fmt(slender,1)+(supported?"":" без подпиране с център"))}
+ if(S.wear>0.45){risk+=Math.min(0.4,(S.wear-0.45)*0.8);why.push("тъп нож (износване "+fmt(Math.min(S.wear,1)*100,0)+" %)")}
+ if(S.depth>dCut*0.055){risk+=Math.min(0.4,(S.depth/(dCut*0.055)-1)*0.35);why.push("голяма дълбочина спрямо диаметъра")}
+ risk*=clamp(S.depth/0.4,0,1);
+ if(supported)risk-=0.3;
+ var chTarget=risk>0.42?clamp((risk-0.42)*2.2,0,1):0;
+ S.chatter+=(chTarget-S.chatter)*Math.min(1,dt*3);
+ S.chatterWhy=why.join(", ");
+ if(S.chatter>0.25)
+   warnOnce("chatter","Вибрации („пеене“, chatter): "+S.chatterWhy+". Повърхнината става вълниста, Ra се влошава. Помощ: намали дълбочината, подпри с център от задното седло, смени/заточи ножа или промени оборотите.","warn",9);
+ S.powerKw=FcNow*vc/60000*(1+Math.sin(performance.now()/28)*0.28*S.chatter);
+ /* грапавост на току-що обработените сечения: геометрична × износване × вибрации */
+ var noseNow=Math.max(t.nose||0.4,0.05);
+ var raNow=feedEff*feedEff/(8*noseNow)*1000*(1+1.5*Math.min(S.wear,1))*(1+4*S.chatter);
+ for(i=i0;i<=i1;i++)if(i>=0&&i<S.rough.length)S.rough[i]=raNow;
+ /* температура в зоната: емпирична оценка, охлаждането я сваля */
+ var thetaT=20+mat().thetaK*Math.pow(Math.max(vc,1),0.45)*Math.pow(Math.max(feedEff,0.01),0.18)*Math.pow(Math.max(S.depth,0.05),0.08);
+ if(S.coolant)thetaT=20+(thetaT-20)*0.82;
+ S.toolTemp+=(thetaT-S.toolTemp)*Math.min(1,dt*1.6);
+ /* износване по Taylor: дял от трайността за секунда рязане;
+    охлаждането го забавя, вибрациите и прегряването го ускоряват */
  var tmEl2=$("toolMat");
  var tmat2=TOOL_MAT[tmEl2?tmEl2.value:"carbide"]||TOOL_MAT.carbide;
  var C2=mat().vc*tmat2.vcFactor*Math.pow(60,tmat2.nExp);
- if(vc>1){var Tmin=Math.pow(C2/vc,1/tmat2.nExp);S.wear+=dt/(Tmin*60)}
- if(S.powerKw>4.5&&Math.random()<dt*1.5)
-   fault("Претоварване: "+fmt(S.powerKw,1)+" kW при двигател 4,5 kW. Намали дълбочината или подаването.");
+ if(vc>1){var Tmin=Math.pow(C2/vc,1/tmat2.nExp);
+   S.wear+=dt/(Tmin*60)*(S.coolant?0.55:1)*(1+S.chatter)*(S.toolTemp>650?1.8:1)}
+ if(S.wear>=0.85&&S.wear<1)
+   warnOnce("wear85","Ножът е почти изчерпал трайността си ("+fmt(S.wear*100,0)+" %): силата и грапавостта растат. Планирай смяна на ръба.","warn",12);
+ if(S.wear>=1&&(FcNow>2400||S.depth>3))breakTool("изчерпана трайност при голямо натоварване (F_c≈"+fmt(FcNow,0)+" N)");
+ else if(S.wear>=1)
+   warnOnce("wear100","Трайността на ножа е изчерпана. При по-голямо натоварване върхът ще се счупи — смени/заточи ножа.","err",12);
+ if(S.powerKw>4.5){
+   warnOnce("overload","Претоварване: "+fmt(S.powerKw,1)+" kW при двигател 4,5 kW. Намали дълбочината или подаването.","err",6);
+   if(S.powerKw>6.2&&S.feedEngaged){S.feedEngaged=false;syncFeedBtn();
+     log("Защитата изключи подаването при тежко претоварване. Извади ножа, намали режима и опитай отново.","err")}
+ }
  if(S.depth>6&&Math.random()<dt*1.2)
    fault("Дълбочина "+fmt(S.depth,1)+" mm е твърде голяма за един проход — рискуваш счупване на резеца.");
  if(vc>mat().vcMax){S.heat=Math.min(1,S.heat+dt*0.12);S.wear+=dt*0.02;
@@ -729,12 +917,43 @@ function applyCut(dt){
  if(S.coolant)S.heat=Math.max(0,S.heat-dt*0.2);
  spawnChips(dt,vc);
 }
+function breakTool(cause){
+ if(S.toolBroken)return;
+ S.toolBroken=true;S.feedEngaged=false;syncFeedBtn();
+ fault("Върхът на ножа се счупи: "+cause+". Подаването е изключено. Извади супорта, смени/заточи ножа и провери режима (a_p, f, V_c) в разчета.");
+ click(140,0.35,"sawtooth",0.09);
+ for(var i=0;i<22;i++)S.chips.push({z:S.z,x:S.x,vz:(Math.random()-0.5)*130,vx:40+Math.random()*110,
+   life:0.5+Math.random()*0.5,rot:Math.random()*6.28,kind:"spark",col:"#ffb35c",size:2.6});
+}
+function chipKind(feedEff){
+ var t=tool();
+ if(S.material==="castiron")return"granular";          /* чугун: трошлива, на елементи */
+ if(t.t==="groove"||t.t==="cutoff"||t.t==="thread")return"broken";
+ if(S.material==="brass")return"broken";               /* оловен месинг: къса стружка */
+ if(feedEff<0.13)return"curl";                         /* малко подаване: навиваща се / лентова */
+ if(feedEff>=0.32)return"broken";                      /* голямо подаване: чупи се на парчета */
+ return"curl";
+}
+function chipColor(temp){
+ /* цвят на нажежаване/окисляване: сребрист → сламеножълт → кафяв/лилав → син */
+ if(temp<260)return"#d7dde5";
+ if(temp<400)return"#e8d28a";
+ if(temp<520)return"#d9a45c";
+ if(temp<640)return"#9a7bb8";
+ return"#5f7fd9";
+}
 function spawnChips(dt,vc){
- var n=Math.min(14,Math.round(dt*160*S.depth));
+ var feedEff=S.feedMode==="thread"?S.pitch:(S.feedMode==="cross"?S.feedC:S.feedL);
+ var kind=chipKind(feedEff);
+ var n=Math.min(16,Math.round(dt*(kind==="granular"?260:150)*Math.max(S.depth,0.25)));
  for(var i=0;i<n;i++){
-  if(S.chips.length>260)break;
-  S.chips.push({z:S.z+(Math.random()-0.5)*2,x:S.x,vz:(Math.random()-0.2)*55,vx:30+Math.random()*70,
-    life:0.7+Math.random()*0.7,rot:Math.random()*6.28,hot:vc>mat().vcMax*0.85&&!S.coolant});
+  if(S.chips.length>300)break;
+  var sp=kind==="granular"?0.45:kind==="broken"?0.8:1;
+  S.chips.push({z:S.z+(Math.random()-0.5)*2,x:S.x,
+    vz:(Math.random()-0.25)*55*sp,vx:(28+Math.random()*66)*sp,
+    life:(kind==="curl"?1.1:0.65)+Math.random()*0.6,rot:Math.random()*6.28,
+    kind:kind,col:S.coolant?"#b9c9d4":chipColor(S.toolTemp+(Math.random()-0.5)*70),
+    size:kind==="granular"?2.2:kind==="broken"?4.2:6.4});
  }
 }
 var lastVel={z:0,x:0};
@@ -757,11 +976,16 @@ function drillCut(dt){
  if(vc>mat().vcMax&&Math.random()<dt*0.6)log("Свредлото върти твърде бързо за "+mat().name+" — намали оборотите и ползвай охлаждане.","warn");
  spawnChips(dt*0.6,vc);
 }
+function tripOnCrash(what){
+ if(S.feedEngaged){S.feedEngaged=false;syncFeedBtn()}
+ if(S.dir!==0){S.dir=0;segSet("spindleDir",0)}
+ fault(what+" Подаването и шпинделът са спрени от защитата. Провери ножа и заготовката, преди да продължиш.");
+}
 function collisions(nz,nx){
  /* патронник */
- if(nz<3&&nx<105){fault("Резецът удари патронника! Отмести супорта надясно.");return true}
+ if(nz<3&&nx<105){tripOnCrash("Резецът удари патронника!");return true}
  /* задно седло */
- if(nz>S.tailZ-26&&nx<70){fault("Супортът удари задното седло.");return true}
+ if(nz>S.tailZ-26&&nx<70){tripOnCrash("Супортът удари задното седло.");return true}
  /* материал при спрял шпиндел */
  if((S.rpm<15||S.dir===0)&&nz>0&&nz<S.L){
    var t=tool(),internal=/bore/.test(t.t);
@@ -771,19 +995,72 @@ function collisions(nz,nx){
  }
  return false;
 }
-function moveTool(dz,dx){
- var nz=clamp(S.z+dz,-4,S.L+150),nx=clamp(S.x+dx,-1,170);
- if(collisions(nz,nx))return false;
- S.z=nz;S.x=nx;return true;
+/* Луфт на ходовите винтове: gap е положението вътре в мъртвата зона.
+   Ръчното колело/лимбът се движат веднага, супортът — чак след като
+   винтът опре в другия фланг. DRO мери супорта, затова „изчаква“.
+   Механичното подаване държи фланга опрян и няма мъртва зона. */
+function backlashAxis(axis,d){
+ var B=axis==="z"?S.backlashZ:S.backlashX;
+ var gap=axis==="z"?S.gapZ:S.gapX;
+ if(!S.backlashOn){gap=d>0?B:d<0?0:gap}
+ else{
+   var ng=gap+d,actual=0;
+   if(ng>B){actual=ng-B;ng=B}else if(ng<0){actual=ng;ng=0}
+   if(axis==="z"){S.gapZ=ng;if(d)S.lastManualDirZ=Math.sign(d)}else{S.gapX=ng;if(d)S.lastManualDirX=Math.sign(d)}
+   return actual;
+ }
+ if(axis==="z")S.gapZ=gap;else S.gapX=gap;
+ return d;
+}
+function deadRemaining(){
+ if(!S.backlashOn)return 0;
+ var rz=S.lastManualDirZ>0?S.backlashZ-S.gapZ:S.gapZ;
+ var rx=S.lastManualDirX>0?S.backlashX-S.gapX:S.gapX;
+ return Math.max(rz,2*rx); /* в mm; за X — по диаметър */
+}
+function moveTool(dz,dx,manual){
+ var gapZ0=S.gapZ,gapX0=S.gapX;
+ var az,ax;
+ if(manual){az=backlashAxis("z",dz);ax=backlashAxis("x",dx)}
+ else{
+   az=dz;ax=dx;
+   if(dz)S.gapZ=dz>0?S.backlashZ:0;
+   if(dx)S.gapX=dx>0?S.backlashX:0;
+ }
+ var nz=clamp(S.z+az,-4,S.L+150),nx=clamp(S.x+ax,-1,170);
+ if(collisions(nz,nx)){S.gapZ=gapZ0;S.gapX=gapX0;return false}
+ /* командвано преместване (лимб) = избран луфт + действително движение */
+ S.cmdZ+=(dz-az)+(nz-S.z);
+ S.cmdX+=(dx-ax)+(nx-S.x);
+ S.z=nz;S.x=nx;
+ updateWheelVisual();
+ return true;
+}
+function updateWheelVisual(){
+ var rz=$("rotorZ"),rx=$("rotorX");
+ if(rz)rz.style.transform="rotate("+(-S.cmdZ/2*360)+"deg)";   /* Z: 1 об = 2 mm, по часовника към патронника */
+ if(rx)rx.style.transform="rotate("+(-S.cmdX/0.5*360)+"deg)"; /* X: 1 об = 0,5 mm радиално = 1 mm Ø, по часовника към оста */
+ var dead=deadRemaining()>0.004;
+ var wz=$("wheelZ"),wx=$("wheelX");
+ if(wz)wz.classList.toggle("dead",dead&&S.lastManualDirZ!==0);
+ if(wx)wx.classList.toggle("dead",dead);
 }
 
 /* ---------- Стъпка на симулацията ---------- */
 function step(dtRaw){
  var dt=Math.min(0.05,dtRaw)*S.simSpeed;
- /* шпиндел: развъртане/спиране с инерция */
+ /* шпиндел: инерция според масата на заготовката (+ патронник).
+    Развъртането е по-бързо от свободното спиране; аварийният стоп
+    спира с двигателна спирачка; спиране с нож в материала — рязко,
+    с претоварване (моделни времена, от порядъка на реалните). */
  var target=(S.power&&!S.estop)?S.dir*S.rpmSet:0;
- var rate=(Math.abs(target)>Math.abs(S.rpm)?260:190)*dt;
+ var inertia=1+blankMassKg()/6;
+ var spinningUp=Math.abs(target)>Math.abs(S.rpm)&&Math.sign(target)===Math.sign(S.rpm||target);
+ var rateBase=spinningUp?560:S.estop?980:300;
+ if(target===0&&toolEngaged()&&Math.abs(S.rpm)>20)rateBase=820;
+ var rate=rateBase/inertia*dt;
  if(S.rpm<target)S.rpm=Math.min(target,S.rpm+rate);else S.rpm=Math.max(target,S.rpm-rate);
+ if(S.surge>0)S.surge=Math.max(0,S.surge-dt*0.7);
  if(Math.abs(S.rpm)<0.6&&target===0)S.rpm=0;
  S.angle+=S.rpm/60*2*Math.PI*dt;
  var rpmAbs=Math.abs(S.rpm);
@@ -809,13 +1086,18 @@ function step(dtRaw){
    var a=S.compound*Math.PI/180,s=(held["c+"]?1:-1)*jogV*0.8*dt;
    dz+=Math.cos(a)*s;dx+=Math.sin(a)*s;
  }
- if(dz||dx){if(moveTool(dz,dx)){lastVel.z=dz/dt;lastVel.x=dx/dt}}
+ if(dz||dx){if(moveTool(dz,dx,true)){lastVel.z=dz/dt;lastVel.x=dx/dt}}
  if(held["q-"])S.quill=clamp(S.quill+16*dt*Math.sqrt(S.simSpeed),0,120);
  if(held["q+"])S.quill=clamp(S.quill-22*dt*Math.sqrt(S.simSpeed),0,120);
  S.powerKw=0;
  applyCut(dt);
  drillCut(dt);
- if(!S.cutting)S.heat=Math.max(0,S.heat-dt*0.08);
+ if(S.surge>0)S.powerKw=Math.max(S.powerKw,S.surge*5.4);
+ if(!S.cutting){
+   S.heat=Math.max(0,S.heat-dt*0.08);
+   S.chatter=Math.max(0,S.chatter-dt*1.6);
+   S.toolTemp+=(20-S.toolTemp)*Math.min(1,dt*(S.coolant?0.9:0.35));
+ }
  /* стружки и капки */
  for(var i=S.chips.length-1;i>=0;i--){var c=S.chips[i];
    c.life-=dt;c.z+=c.vz*dt;c.x+=c.vx*dt;c.vx-=190*dt;c.rot+=dt*9;
@@ -826,9 +1108,18 @@ function step(dtRaw){
    d.life-=dt;d.x+=d.vx*dt;if(d.life<=0||d.x<S.x-2)S.drops.splice(j,1)}
  /* звук */
  if(AC&&motorGain){
-   motorGain.gain.value=S.sound?clamp(rpmAbs/1800,0,1)*0.05:0;
-   motorOsc.frequency.value=42+rpmAbs*0.055;
-   cutGain.gain.value=S.sound&&S.cutting?0.028:0;
+   /* тон на шпиндела: основна честота от оборотите + хармоник на задвижването */
+   motorGain.gain.value=S.sound?clamp(rpmAbs/1800,0,1)*0.045:0;
+   motorOsc.frequency.value=34+rpmAbs/60*7.5;
+   /* шум на рязане: сила от дълбочината, тембър от материала */
+   var cutF={steel:2400,stainless:2100,castiron:1300,alu:3400,brass:2900,copper:2600}[S.material]||2400;
+   if(cutFilter)cutFilter.frequency.value=cutF*(S.toolBroken?0.55:1);
+   cutGain.gain.value=S.sound&&S.cutting?clamp(0.012+S.depth*0.011,0,0.05):0;
+   /* „пеене“ при вибрации */
+   if(chatterGain){
+     chatterGain.gain.value=S.sound&&S.cutting?S.chatter*0.035:0;
+     chatterOsc.frequency.value=225+clamp(rpmAbs,0,1800)*0.045;
+   }
  }
 }
 
@@ -1078,6 +1369,15 @@ function drawWorkpiece(){
  for(var k=0;k<n;k++)if(S.r[k]<S.blankD/2-0.05){
    ctx.fillRect(ZX(k*S.dz),XY(S.r[k]),Math.max(1.4,S.dz*view.hs),S.r[k]*view.vs*0.55);
  }
+ /* вълнисти следи от вибрации / груба повърхнина (Ra по сечения) */
+ ctx.strokeStyle="rgba(70,52,30,.55)";ctx.lineWidth=1.6;
+ for(var w=0;w<n;w++)if(S.rough[w]>6.3){
+   var Xw=ZX(w*S.dz),amp=clamp(S.rough[w]/9,1,4.5);
+   ctx.beginPath();
+   ctx.moveTo(Xw,XY(S.r[w])+2+Math.sin(w*1.7)*amp);
+   ctx.lineTo(Xw+Math.max(2,S.dz*view.hs),XY(S.r[w])+2+Math.sin((w+1)*1.7)*amp);
+   ctx.stroke();
+ }
  /* резба */
  ctx.strokeStyle="rgba(40,46,54,.65)";ctx.lineWidth=1.6;
  for(var q=0;q<n;q++)if(S.thr[q]>0.15){
@@ -1142,7 +1442,9 @@ function drawTailstock(){
  ctx.fillStyle="#d7dde5";ctx.font="600 12px 'Segoe UI',sans-serif";ctx.fillText("задно седло",x-38,286);
 }
 function drawCarriage(){
- var tx=ZX(S.z),tipY=XY(S.x);
+ var tx=ZX(S.z);
+ var vib=S.cutting?Math.sin(performance.now()/16)*S.chatter*3.2:0;
+ var tipY=XY(S.x)+vib;
  var sadX=tx-86;
  /* каретка и фартук */
  box(sadX,428,196,34,"#6d757f","#3c424a");
@@ -1234,14 +1536,16 @@ function drawTool(tx,tipY,baseY){
  }
  ctx.closePath();ctx.fill();ctx.stroke();
 }
+function droXValue(){return S.droRadius?(S.x-S.droZeroXr):2*(S.x-S.droZeroXr)}
+function droZValue(){return S.droZeroZ===null?(S.z-S.L):(S.z-S.droZeroZ)}
 function drawDRO(){
  var x=1006,y=54;
  ctx.strokeStyle="#59616b";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(x+74,y+104);ctx.lineTo(x+74,452);ctx.stroke();
  box(x,y,196,108,"#3c424a","#22262c");
  box(x+10,y+10,176,66,"#0d1512","#2c4a38");
  ctx.fillStyle="#4dff7a";ctx.font="700 21px ui-monospace,monospace";
- ctx.fillText("X "+fmt(2*S.x,2),x+20,y+36);
- ctx.fillText("Z "+fmt(S.z-S.L,2),x+20,y+64);
+ ctx.fillText((S.droRadius?"R ":"X ")+fmt(droXValue(),2),x+20,y+36);
+ ctx.fillText("Z "+fmt(droZValue(),2),x+20,y+64);
  ctx.fillStyle="#9aa4b1";ctx.font="600 11px 'Segoe UI',sans-serif";
  ctx.fillText("DPA 2000 · "+Math.round(Math.abs(S.rpm))+" об/мин",x+18,y+96);
 }
@@ -1249,8 +1553,21 @@ function drawParticles(){
  S.chips.forEach(function(c){
    var X=ZX(c.z),Y=XY(c.x);
    ctx.save();ctx.translate(X,Y);ctx.rotate(c.rot);
-   ctx.strokeStyle=c.hot?"#ffab4d":mat().chip;ctx.lineWidth=2.2;
-   ctx.beginPath();ctx.arc(0,0,4.6,0,4.4);ctx.stroke();ctx.restore();
+   ctx.strokeStyle=c.col||mat().chip;ctx.fillStyle=c.col||mat().chip;
+   var sz=c.size||4.6;
+   if(c.kind==="granular"||c.kind==="spark"){
+     ctx.beginPath();ctx.arc(0,0,sz*0.55,0,6.29);ctx.fill();
+   }else if(c.kind==="broken"){
+     ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(0,0,sz,0,2.1);ctx.stroke();
+   }else{ /* curl: навиваща се спирала / лента */
+     ctx.lineWidth=2.1;ctx.beginPath();
+     for(var a=0;a<9.5;a+=0.55){
+       var rr2=sz*(0.25+a/11),px=Math.cos(a)*rr2,py=Math.sin(a)*rr2;
+       if(a===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+     }
+     ctx.stroke();
+   }
+   ctx.restore();
  });
  ctx.fillStyle="rgba(140,210,255,.8)";
  S.drops.forEach(function(d){ctx.beginPath();ctx.arc(ZX(d.z),XY(d.x),2.6,0,6.29);ctx.fill()});
@@ -1295,7 +1612,8 @@ function calcScience(){
  var sinK=Math.sin(kappa*Math.PI/180);
  var b=ap/sinK, h=f*sinK, A=ap*f;
  var kc=m.kc*Math.pow(Math.max(h,0.005),-m.mc);
- var Fc=kc*A;
+ var wearF=1+0.6*Math.min(S.wear,1); /* тъп нож: по-голяма сила (моделна поправка) */
+ var Fc=kc*A*wearF;
  var Pc=Fc*Vc/60000;
  var etaEl=$("eta");
  var eta=etaEl?clamp(parseFloat(etaEl.value)||0.8,0.5,0.95):0.8;
@@ -1307,7 +1625,7 @@ function calcScience(){
  var L=Lel?clamp(parseFloat(Lel.value)||S.L,1,1500):S.L;
  var tm=vf>0?L/vf:0;
  var nose=Math.max(t.nose||0.4,0.05);
- var Ra=f*f/(8*nose)*1000; /* µm */
+ var Ra=f*f/(8*nose)*1000*(1+1.5*Math.min(S.wear,1))*(1+4*S.chatter); /* µm, с поправка за износване/вибрации */
  var tmEl=$("toolMat");
  var tmat=TOOL_MAT[tmEl?tmEl.value:"carbide"]||TOOL_MAT.carbide;
  var VcRef=m.vc*tmat.vcFactor;
@@ -1332,13 +1650,13 @@ function sciCards(c){
   card("Сечение на стружката","A = a<sub>p</sub>·f",fmt(c.A,3),"mm²","Площ на срязваното сечение преди деформация."),
   card("Ширина и дебелина на стружката","b = a<sub>p</sub>/sin κ<sub>r</sub>; h = f·sin κ<sub>r</sub>",fmt(c.b,2)+" · "+fmt(c.h,3),"mm · mm","κ<sub>r</sub> = "+c.kappa+"° — главен ъгъл в план на избрания нож."),
   card("Специфична сила на рязане","k<sub>c</sub> = k<sub>c1.1</sub>·h<sup>−m<sub>c</sub></sup>",fmt(c.kc,0),"N/mm²","k<sub>c1.1</sub> = "+c.material.kc+" N/mm², m<sub>c</sub> = "+fmt(c.material.mc,2)+" за материала (Kienzle)."),
-  card("Сила на рязане","F<sub>c</sub> = k<sub>c</sub>·A",fmt(c.Fc,0),"N","Тангенциална съставка; емпирична оценка ±15–25 %."),
+  card("Сила на рязане","F<sub>c</sub> = k<sub>c</sub>·A·(1+0,6·износване)",fmt(c.Fc,0),"N","Тангенциална съставка; емпирична оценка ±15–25 %. Износване на ножа в момента: "+fmt(Math.min(S.wear,1)*100,0)+" %."),
   card("Мощност на рязане","P<sub>c</sub> = F<sub>c</sub>·V<sub>c</sub>/60000",fmt(c.Pc,2),"kW","На шпиндела. От двигателя се иска P<sub>c</sub>/η = "+fmt(c.Pmotor,2)+" kW при η = "+fmt(c.eta,2)+"."),
   card("Натоварване на двигателя","P<sub>c</sub>/(η·4,5 kW)",fmt(c.load,0),"%","Двигател на Optimum D 420 × 1500 DPA: 4,5 kW."),
   card("Въртящ момент","M = F<sub>c</sub>·D/2000",fmt(c.M,1),"N·m","Момент, който шпинделът трябва да преодолее при този диаметър."),
   card("Обем отнет материал","Q = a<sub>p</sub>·f·V<sub>c</sub>",fmt(c.Q,1),"cm³/min","Производителност на отнемане; специфична енергия u ≈ "+fmt(c.u,2)+" J/mm³."),
   card("Скорост на подаване и машинно време","v<sub>f</sub> = f·n; t<sub>m</sub> = L/(f·n)",fmt(c.vf,0)+" · "+fmt(c.tm,2),"mm/min · min","За проход L = "+fmt(c.L,0)+" mm, без подходи и отходи на ножа."),
-  card("Теоретична грапавост","Ra ≈ f²/(8·r<sub>ε</sub>)",fmt(c.Ra,2),"µm","r<sub>ε</sub> = "+fmt(c.nose,2)+" mm. Геометричен минимум; реалната Ra е по-голяма (ISO 1302)."),
+  card("Теоретична грапавост","Ra ≈ f²/(8·r<sub>ε</sub>)·(1+1,5·изн.)·(1+4·вибр.)",fmt(c.Ra,2),"µm","r<sub>ε</sub> = "+fmt(c.nose,2)+" mm. Геометричен минимум, коригиран за износване и вибрации; реалната Ra е по-голяма (ISO 1302)."),
   card("Трайност на ножа (Taylor)","V<sub>c</sub>·T<sup>n</sup> = C",c.Tlife>=600?">600":fmt(c.Tlife,0),"min","n = "+c.tmat.nExp+" ("+c.tmat.name+"), C = "+fmt(c.C,0)+", калибрирано за T = 60 min при препоръчаната V<sub>c</sub>. Изразходвана трайност в сесията: "+fmt(Math.min(S.wear,1)*100,1)+" %."),
   card("Температура в зоната на рязане","θ ≈ 20 + K·V<sub>c</sub><sup>0,45</sup>·f<sup>0,18</sup>·a<sub>p</sub><sup>0,08</sup>",fmt(c.theta,0),"°C","Моделна емпирична оценка за порядъка"+(S.coolant?", с охлаждане −15 %":"")+"; не е измерване.")
  ].join("");
@@ -1361,6 +1679,9 @@ function updateScience(){
  else msgs.push("Мощностният баланс е в ред: "+fmt(c.load,0)+" % от 4,5 kW.");
  if(c.Vc>c.material.vcMax){msgs.push("V<sub>c</sub> = "+fmt(c.Vc,0)+" m/min е над препоръчителния максимум "+c.material.vcMax+" m/min за "+c.material.name+" — трайността на ножа пада до ≈"+fmt(c.Tlife,0)+" min.");if(!cls)cls="warn"}
  else if(c.Vc<c.material.vc*0.45){msgs.push("V<sub>c</sub> е доста под препоръката ("+c.material.vc+" m/min) — обработката е бавна, при пластични материали расте рискът от налеп по ножа.");if(!cls)cls="warn"}
+ if(S.toolBroken){msgs.push("Ножът е със счупен връх — разчетът не важи, докато не се смени ръбът.");cls="bad"}
+ else if(S.wear>=0.85){msgs.push("Ножът е почти изчерпал трайността си ("+fmt(Math.min(S.wear,1)*100,0)+" %): силата и Ra в разчета вече включват поправка за тъп ръб, а при голямо натоварване върхът може да се счупи.");if(!cls)cls="warn"}
+ if(S.chatter>0.25){msgs.push("В момента има вибрации (chatter: "+S.chatterWhy+") — Ra е влошена; намали дълбочината, подпри детайла с център, заточи ножа или промени оборотите.");if(!cls)cls="warn"}
  if(c.Ra>6.3)msgs.push("Теоретичната Ra = "+fmt(c.Ra,1)+" µm съответства на груба обработка; за чисто струговане намали f или избери нож с по-голям r<sub>ε</sub>.");
  else if(c.Ra<=1.6)msgs.push("Теоретичната Ra = "+fmt(c.Ra,2)+" µm е в областта на чистото струговане (реалната повърхнина зависи и от вибрации и износване).");
  v.className="verdict"+(cls?" "+cls:"");
@@ -1618,20 +1939,114 @@ function syncFeedBtn(){
 function syncTailSlider(){
  $("tailPos").value=clamp((S.tailZ-S.blankL-40)/2.2,0,100);
 }
+/* Лостове на кутията на скоростите: позиция 1–8 × диапазон L/H = 16 степени */
+var SPEED_L=[45,70,90,108,140,165,215,255];
+var SPEED_H=[330,390,510,585,780,900,1170,1800];
+function speedLeverState(){
+ var i=SPEED_L.indexOf(S.rpmSet);
+ if(i>=0)return{pos:i+1,range:"L"};
+ i=SPEED_H.indexOf(S.rpmSet);
+ return{pos:(i>=0?i:1)+1,range:"H"};
+}
+function syncSpeedLevers(){
+ var st=speedLeverState();
+ var np=$("needleSpeedPos"),nr=$("needleSpeedRange");
+ if(np)np.style.transform="rotate("+(-70+(st.pos-1)*20)+"deg)";
+ if(nr)nr.style.transform="rotate("+(st.range==="L"?-38:38)+"deg)";
+ var tbl=$("speedTable");
+ if(tbl)tbl.querySelectorAll("button").forEach(function(b){
+   b.classList.toggle("on",+b.dataset.v===S.rpmSet)});
+ var pb=$("speedPosBtns");
+ if(pb)pb.querySelectorAll("button").forEach(function(b){
+   b.classList.toggle("on",+b.dataset.v===st.pos)});
+ var rb=$("speedRangeBtns");
+ if(rb)rb.querySelectorAll("button").forEach(function(b){
+   b.classList.toggle("on",b.dataset.v===st.range)});
+}
+function setSpeedByLevers(pos,range,announce){
+ pos=clamp(Math.round(pos),1,8);
+ var rpm=(range==="H"?SPEED_H:SPEED_L)[pos-1];
+ if(rpm===S.rpmSet){syncSpeedLevers();return true}
+ if(Math.abs(S.rpm)>30){
+   log("Лостовете за обороти се местят само при спрял шпиндел — зъбните колела не се включват в движение. Първо спри въртенето.","warn");
+   syncSpeedLevers();return false;
+ }
+ S.rpmSet=rpm;syncSpeedLevers();
+ click(620,0.09,"square",0.05);setTimeout(function(){click(880,0.05,"square",0.04)},70);
+ updateRec();updateScience();
+ if(announce!==false)log("Лост I на позиция "+pos+", диапазон "+range+" → "+rpm+" об/мин. Пусни шпиндела напред.","");
+ return true;
+}
+function syncFeedLever(){
+ var i=FEEDS_L.indexOf(S.feedL);
+ if(i<0){i=0;FEEDS_L.forEach(function(f,j){if(Math.abs(f-S.feedL)<Math.abs(FEEDS_L[i]-S.feedL))i=j})}
+ var h=$("feedHandle"),slot=$("feedSlot");
+ if(h&&slot){
+   var w=slot.clientWidth||300;
+   h.style.left=(16+(w-32)*i/(FEEDS_L.length-1))+"px";
+ }
+ var v=$("feedLeverVal");
+ if(v)v.textContent="степен "+(i+1)+" от "+FEEDS_L.length+" · "+fmt(S.feedL,3).replace(/0+$/,"").replace(/,$/,"")+" mm/об (напречно "+fmt(S.feedL/2,3).replace(/0+$/,"").replace(/,$/,"")+")";
+}
+function setFeedByLever(index,announce){
+ index=clamp(Math.round(index),0,FEEDS_L.length-1);
+ S.feedL=FEEDS_L[index];
+ S.feedC=S.feedL/2;
+ $("feedLong").value=S.feedL;$("feedCross").value=S.feedC;
+ syncFeedLever();updateScience();
+ if(announce)log("Лост на подавателната кутия: степен "+(index+1)+" → надлъжно "+fmt(S.feedL,3)+" mm/об, напречно "+fmt(S.feedC,3)+" mm/об.","");
+}
+function stopSpindle(why){
+ var wasCutting=S.cutting||toolEngaged();
+ if(S.feedEngaged)log("Подаването остава включено при спиране на шпиндела — при повторно пускане супортът ще тръгне веднага. Изключи подаването, ако не го искаш.","warn");
+ S.dir=0;segSet("spindleDir",0);
+ if(wasCutting&&Math.abs(S.rpm)>25){
+   S.surge=1;S.wear+=0.008;S.heat=Math.min(1,S.heat+0.25);
+   fault("Спиране с нож в материала"+(why?" ("+why+")":"")+": шпинделът спира рязко с претоварване, ръбът се товари. Първо извади ножа по X, после спирай.");
+ }
+}
 function buildUI(){
- /* обороти */
- var sp=$("speeds");
- SPEEDS.forEach(function(s){
-   var b=document.createElement("button");b.textContent=s;b.dataset.v=s;
-   if(s===S.rpmSet)b.classList.add("on");
-   b.addEventListener("click",function(){
-     if(Math.abs(S.rpm)>30){log("Оборотите се сменят при спрял шпиндел — първо спри въртенето.","warn");return}
-     S.rpmSet=s;sp.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",+x.dataset.v===s)});
-     click(700,0.06,"square",0.04);updateRec();updateScience();
-     log("Избрани "+s+" об/мин. Пусни шпиндела напред.","");
+ /* таблица на оборотите + лостове I/II */
+ var tbl=$("speedTable");
+ [["L · ниски обороти",SPEED_L,""],["H · високи обороти",SPEED_H,"range-h"]].forEach(function(row){
+   var lab=document.createElement("div");lab.className="rangelab";lab.textContent=row[0];tbl.appendChild(lab);
+   row[1].forEach(function(rpm,i){
+     var b=document.createElement("button");b.textContent=rpm;b.dataset.v=rpm;b.className=row[2];
+     b.title="Позиция "+(i+1)+", диапазон "+row[0].charAt(0)+" → "+rpm+" об/мин";
+     b.addEventListener("click",function(){setSpeedByLevers(i+1,row[0].charAt(0))});
+     tbl.appendChild(b);
    });
-   sp.appendChild(b);
  });
+ for(var pi=1;pi<=8;pi++)(function(pos){
+   var b=document.createElement("button");b.textContent=pos;b.dataset.v=pos;
+   b.addEventListener("click",function(){setSpeedByLevers(pos,speedLeverState().range)});
+   $("speedPosBtns").appendChild(b);
+ })(pi);
+ ["L","H"].forEach(function(rg){
+   var b=document.createElement("button");b.textContent=rg;b.dataset.v=rg;
+   b.addEventListener("click",function(){setSpeedByLevers(speedLeverState().pos,rg)});
+   $("speedRangeBtns").appendChild(b);
+ });
+ /* влачене на лост I в дъга */
+ (function(){
+   var el=$("leverSpeedPos"),drag=false;
+   function fromEvent(e){
+     var r=el.getBoundingClientRect();
+     var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+     var ang=Math.atan2(dx,-dy)*180/Math.PI; /* 0 = нагоре */
+     var pos=clamp(Math.round((clamp(ang,-70,70)+70)/20)+1,1,8);
+     setSpeedByLevers(pos,speedLeverState().range,false);
+   }
+   el.addEventListener("pointerdown",function(e){drag=true;el.setPointerCapture(e.pointerId);fromEvent(e);e.preventDefault()});
+   el.addEventListener("pointermove",function(e){if(drag)fromEvent(e)});
+   el.addEventListener("pointerup",function(){drag=false;
+     log("Лост I на позиция "+speedLeverState().pos+" → "+S.rpmSet+" об/мин.","")});
+ })();
+ $("leverSpeedRange").addEventListener("click",function(){
+   var st=speedLeverState();
+   setSpeedByLevers(st.pos,st.range==="L"?"H":"L");
+ });
+ syncSpeedLevers();
  /* подавания и стъпки */
  FEEDS_L.forEach(function(f){
    var o=document.createElement("option");o.value=f;o.textContent=fmt(f,3).replace(/0+$/,"").replace(/,$/,"");$("feedLong").appendChild(o);
@@ -1661,7 +2076,7 @@ function buildUI(){
  });
  $("btnEstop").addEventListener("click",function(){
    S.estop=!S.estop;this.classList.toggle("tripped",S.estop);
-   if(S.estop){S.dir=0;segSet("spindleDir",0);S.feedEngaged=false;syncFeedBtn();
+   if(S.estop){S.dir=0;segSet("spindleDir",0);S.feedEngaged=false;syncFeedBtn();S.surge=0.6;
      $("powerLamp").className="lamp r";log("АВАРИЕН СТОП! Шпинделът и подаването са спрени.","err");click(160,0.3,"sawtooth",0.07)}
    else{$("powerLamp").className="lamp "+(S.power?"g":"");log("Аварийният стоп е освободен.","ok");click(520,0.08)}
  });
@@ -1669,8 +2084,16 @@ function buildUI(){
    v=+v;
    if(v!==0&&!S.power){log("Първо включи захранването.","warn");segSet("spindleDir",0);return}
    if(v!==0&&S.estop){log("Освободи аварийния стоп.","err");segSet("spindleDir",0);return}
-   if(v!==0&&S.cutting){fault("Смяна на посоката по време на рязане!")}
-   S.dir=v;click(v===0?300:760,0.1,"triangle",0.05);
+   if(v===0){stopSpindle("лост за посока");click(300,0.1,"triangle",0.05);
+     log("Шпинделът спира по инерция"+(blankMassKg()>8?" — заготовката е тежка ("+fmt(blankMassKg(),1)+" kg), спирането отнема време":"")+".","");
+     return}
+   if(v!==0&&S.cutting)fault("Смяна на посоката по време на рязане!");
+   if(Math.abs(S.rpm)>120&&Math.sign(S.rpm)!==v){
+     S.surge=1;
+     fault("Реверс на въртящ се шпиндел ("+Math.round(Math.abs(S.rpm))+" об/мин): токов удар и ударно натоварване на кутията. Първо спри, после обръщай посоката.");
+   }
+   if(S.feedEngaged)log("Внимание: подаването е включено — супортът ще тръгне заедно с шпиндела.","warn");
+   S.dir=v;click(760,0.1,"triangle",0.05);
    log(v>0?"Шпинделът тръгва напред — "+S.rpmSet+" об/мин.":v<0?"Шпинделът тръгва назад (за отвиване на резба / лява резба).":"Шпинделът спира.",v?"ok":"");
  });
  segWire("feedMode",function(v){
@@ -1684,8 +2107,20 @@ function buildUI(){
  segWire("jogStep",function(v){S.jogStep=+v;segSet("jogStepDeck",v)});
  segWire("jogStepDeck",function(v){S.jogStep=+v;segSet("jogStep",v)});
  segWire("simSpeed",function(v){S.simSpeed=+v;log("Мащаб на времето ×"+v+" (процесите се наблюдават ускорено; разчетите остават в реални единици).","")});
- $("feedLong").addEventListener("change",function(){S.feedL=+this.value;updateScience()});
+ $("feedLong").addEventListener("change",function(){S.feedL=+this.value;syncFeedLever();updateScience()});
  $("feedCross").addEventListener("change",function(){S.feedC=+this.value;updateScience()});
+ (function(){
+   var slot=$("feedSlot"),drag=false;
+   function fromEvent(e,announce){
+     var r=slot.getBoundingClientRect();
+     var f=clamp((e.clientX-r.left-16)/Math.max(40,r.width-32),0,1);
+     setFeedByLever(Math.round(f*(FEEDS_L.length-1)),announce);
+   }
+   slot.addEventListener("pointerdown",function(e){drag=true;slot.setPointerCapture(e.pointerId);fromEvent(e,false);click(700,0.05);e.preventDefault()});
+   slot.addEventListener("pointermove",function(e){if(drag)fromEvent(e,false)});
+   slot.addEventListener("pointerup",function(e){drag=false;fromEvent(e,true)});
+ })();
+ syncFeedLever();
  $("threadPitch").addEventListener("change",function(){S.pitch=+this.value;syncFeedBtn();updateScience()});
  $("btnFeedEngage").addEventListener("click",function(){
    if(S.feedMode==="manual"){log("В ръчен режим няма механично подаване — избери „Надлъжно“, „Напречно“ или „Резба“.","warn");return}
@@ -1699,12 +2134,21 @@ function buildUI(){
    if(S.feedEngaged)log("Подаването е включено.","ok");
  });
  $("toolSel").addEventListener("change",function(){
-   S.tool=+this.value;S.wear=0;S.heat=0;click(980,0.05);updateScience();
-   log("Монтиран резец: "+tool().n+".","ok");
+   S.tool=+this.value;S.wear=0;S.heat=0;S.toolBroken=false;S.toolTemp=20;click(980,0.05);updateScience();
+   log("Монтиран резец: "+tool().n+" (остър ръб).","ok");
+ });
+ $("btnChangeTool").addEventListener("click",function(){
+   if(S.cutting){log("Първо извади ножа от материала и спри подаването.","warn");return}
+   var was=S.toolBroken;
+   S.wear=0;S.heat=0;S.toolBroken=false;S.toolTemp=20;click(980,0.06);
+   log(was?"Счупеният нож е сменен с нов остър ръб. Провери режима в разчета, преди да режеш пак.":
+           "Ножът е заточен/сменен — нов остър ръб, износването е нулирано.","ok");
+   updateScience();
  });
  $("btnTurret").addEventListener("click",function(){
    if(S.cutting){fault("Завъртане на ножодържателя по време на рязане!");return}
    S.turret=S.turret%4+1;$("kvTurret").textContent=S.turret+" от 4";
+   S.wear=0;S.toolBroken=false;S.heat=0; /* нова позиция = друг, остър ръб */
    click(500,0.12,"triangle",0.06);
    log("Ножодържателят е завъртян на позиция "+S.turret+". Избери резец от каталога, ако трябва друг.","");
  });
@@ -1737,9 +2181,70 @@ function buildUI(){
  syncZoomBtn();
  $("btnFeedDeck").addEventListener("click",function(){$("btnFeedEngage").click()});
  $("btnDeckStop").addEventListener("click",function(){
-   S.dir=0;segSet("spindleDir",0);S.feedEngaged=false;syncFeedBtn();
+   stopSpindle("бутон стоп");S.feedEngaged=false;syncFeedBtn();
    click(300,0.1,"triangle",0.05);log("Шпинделът и подаването са спрени.","warn");
  });
+ $("btnBacklash").addEventListener("click",function(){
+   S.backlashOn=!S.backlashOn;
+   this.textContent="Луфт на винтовете: "+(S.backlashOn?"вкл.":"изкл.");
+   this.classList.toggle("on",S.backlashOn);click(760,0.05);
+   log(S.backlashOn?
+     "Луфтът е включен: при смяна на посоката лимбът изминава 0,10 mm (Z) / 0,10 mm Ø (X), преди супортът да тръгне. Затова на истинска машина се подхожда към размера винаги от една и съща посока.":
+     "Луфтът е изключен (улеснение за начинаещи): супортът тръгва веднага при смяна на посоката.","");
+   updateWheelVisual();
+ });
+ $("btnZeroX").addEventListener("click",function(){
+   S.droZeroXr=S.x;click(900,0.05);
+   log("Оста X е нулирана в текущото положение (Ø"+fmt(2*S.x,2)+" mm). Оттук нататък DRO показва преместване спрямо тази точка"+(S.droRadius?" в радиус":" по диаметър")+".","ok");
+ });
+ $("btnZeroZ").addEventListener("click",function(){
+   S.droZeroZ=S.z;click(900,0.05);
+   log("Оста Z е нулирана в текущото положение. Оттук нататък DRO показва преместване спрямо тази точка.","ok");
+ });
+ $("btnZeroReset").addEventListener("click",function(){
+   S.droZeroXr=0;S.droZeroZ=null;click(700,0.05);
+   log("DRO е върнато към машинните нули: X = диаметър под ножа, Z = от челото на заготовката.","");
+ });
+ $("btnDiaRad").addEventListener("click",function(){
+   S.droRadius=!S.droRadius;this.classList.toggle("on",S.droRadius);click(840,0.05);
+   $("droXLab").textContent=S.droRadius?"X · РАДИУС R":"X · ДИАМЕТЪР Ø";
+   log(S.droRadius?"DRO показва X в радиус: преместване на ножа 0,10 mm променя показанието с 0,10.":
+     "DRO показва X по диаметър: преместване на ножа 0,10 mm радиално променя показанието с 0,20 — както се чете готовият размер.","");
+ });
+ $("btnDroNote").addEventListener("click",function(){
+   log("DRO (стъклени линийки) мери действителното положение на супорта, а лимбът на ръчното колело — завъртането на винта. При смяна на посоката разликата между двете е луфтът на винта.","");
+ });
+ /* ръчни колела: влачене в кръг около оста + скрол за фина настройка */
+ function wireWheel(id,axis){
+   var el=$(id),drag=false,lastAng=0;
+   function angOf(e){
+     var r=el.getBoundingClientRect();
+     return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;
+   }
+   function rotateBy(deg,fast){
+     var rev=deg/360*(fast?8:1);
+     if(axis==="z")moveTool(-rev*2,0,true);       /* CW (deg>0) → към патронника, 1 об = 2 mm */
+     else moveTool(0,-rev*0.5,true);              /* CW → към оста, 1 об = 0,5 mm радиално = 1 mm Ø */
+   }
+   el.addEventListener("pointerdown",function(e){
+     drag=true;lastAng=angOf(e);el.setPointerCapture(e.pointerId);e.preventDefault();
+   });
+   el.addEventListener("pointermove",function(e){
+     if(!drag)return;
+     var a=angOf(e),d=a-lastAng;
+     if(d>180)d-=360;if(d<-180)d+=360;
+     lastAng=a;
+     if(Math.abs(d)>0.05)rotateBy(d,e.shiftKey);
+   });
+   el.addEventListener("pointerup",function(){drag=false});
+   el.addEventListener("pointercancel",function(){drag=false});
+   el.addEventListener("wheel",function(e){
+     e.preventDefault();
+     rotateBy(e.deltaY>0?18:-18,e.shiftKey);
+   },{passive:false});
+ }
+ wireWheel("wheelZ","z");wireWheel("wheelX","x");
+ updateWheelVisual();
  $("btnScheme").addEventListener("click",function(){
    S.scheme=!S.scheme;this.classList.toggle("on",S.scheme);
    $("legend").classList.toggle("show",S.scheme);
@@ -1776,9 +2281,8 @@ function buildUI(){
  $("btnCheck").addEventListener("click",checkPart);
  $("btnRec").addEventListener("click",function(){
    if(Math.abs(S.rpm)>30){log("Спри шпиндела, за да смениш оборотите.","warn");return}
-   var r=recommended();S.rpmSet=r.rpm;S.feedL=r.feed;
-   $("speeds").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",+x.dataset.v===r.rpm)});
-   $("feedLong").value=r.feed;
+   var r=recommended();S.rpmSet=r.rpm;
+   syncSpeedLevers();setFeedByLever(FEEDS_L.indexOf(r.feed),false);
    log("Зададени препоръчани режими за "+mat().name+": "+r.rpm+" min⁻¹, подаване "+fmt(r.feed,3)+" mm/rev.","ok");updateScience();
    click(760,0.08);
  });
@@ -1799,10 +2303,10 @@ function buildUI(){
    b.addEventListener("click",function(){
      /* кратко натискане = една стъпка */
      var s=S.jogStep;
-     if(k==="z-")moveTool(-s,0);else if(k==="z+")moveTool(s,0);
-     else if(k==="x-")moveTool(0,-s/2);else if(k==="x+")moveTool(0,s/2);
+     if(k==="z-")moveTool(-s,0,true);else if(k==="z+")moveTool(s,0,true);
+     else if(k==="x-")moveTool(0,-s/2,true);else if(k==="x+")moveTool(0,s/2,true);
      else if(k==="c-"||k==="c+"){var a=S.compound*Math.PI/180,sg=k==="c+"?1:-1;
-       moveTool(Math.cos(a)*s*sg,Math.sin(a)*s*sg)}
+       moveTool(Math.cos(a)*s*sg,Math.sin(a)*s*sg,true)}
      else if(k==="q-")S.quill=clamp(S.quill+2,0,120);
      else if(k==="q+")S.quill=clamp(S.quill-2,0,120);
    });
@@ -1811,7 +2315,7 @@ function buildUI(){
  document.addEventListener("keydown",function(e){
    if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
    if(keyMap[e.key]){setHeld(keyMap[e.key],true);e.preventDefault()}
-   else if(e.key===" "){S.dir=0;segSet("spindleDir",0);S.feedEngaged=false;syncFeedBtn();e.preventDefault()}
+   else if(e.key===" "){stopSpindle("клавиш Space");S.feedEngaged=false;syncFeedBtn();e.preventDefault()}
    else if(e.key==="c"||e.key==="C")$("btnCoolant").click();
  });
  document.addEventListener("keyup",function(e){if(keyMap[e.key])setHeld(keyMap[e.key],false)});
@@ -1823,11 +2327,18 @@ function updateReadouts(){
  tick++;
  var rHere=radiusAt(clamp(S.z,0,S.L));
  var vc=Math.PI*2*Math.max(0,S.x)*Math.abs(S.rpm)/1000;
- $("droX").textContent=fmt(2*S.x,2);
- $("droZ").textContent=fmt(S.z-S.L,2);
- $("deckX").textContent=fmt(2*S.x,2);
- $("deckZ").textContent=fmt(S.z-S.L,2);
+ $("droX").textContent=fmt(droXValue(),2);
+ $("droZ").textContent=fmt(droZValue(),2);
+ $("deckX").textContent=fmt(droXValue(),2)+(S.droRadius?" R":"");
+ $("deckZ").textContent=fmt(droZValue(),2);
  $("deckT").textContent=fmt(S.depth,2);
+ /* лимбове: командвано положение по винта, с нониусна точност */
+ var dialZv=(((-S.cmdZ)%2)+2)%2, dialXv=(((-2*S.cmdX)%1)+1)%1;
+ $("dialZ").textContent="лимб "+fmt(dialZv,2)+" mm";
+ $("dialX").textContent="лимб "+fmt(dialXv,2)+" mm Ø";
+ var dead=deadRemaining();
+ $("deckBacklash").textContent=!S.backlashOn?"изкл.":
+   dead>0.004?("избира се: "+fmt(dead,2)+" mm"):"избран";
  $("droRpm").textContent=Math.round(Math.abs(S.rpm));
  $("droVc").textContent=fmt(vc,0);
  if(tick%6)return;
@@ -1840,9 +2351,23 @@ function updateReadouts(){
  var nose=tool().nose||0.4;
  if(S.cutting&&nose>0.05){
    var f=S.feedMode==="cross"?S.feedC:S.feedL;
-   var ra=f*f/(8*nose)*1000;
-   $("kvRa").textContent="Ra≈"+fmt(ra,1)+" µm";
+   var ra=f*f/(8*nose)*1000*(1+1.5*Math.min(S.wear,1))*(1+4*S.chatter);
+   $("kvRa").textContent="Ra≈"+fmt(ra,1)+" µm"+(S.chatter>0.25?" (вибрации!)":"");
  }else $("kvRa").textContent="—";
+ /* състояние на ножа, износване, вибрации */
+ var wearPct=Math.min(S.wear,1)*100;
+ $("wearBar").style.width=wearPct+"%";
+ $("kvToolState").textContent=S.toolBroken?"СЧУПЕН ВРЪХ — смени ножа":
+   S.wear>=1?"изчерпана трайност ("+fmt(wearPct,0)+" %)":
+   S.wear>=0.7?"тъп ("+fmt(wearPct,0)+" % от трайността)":
+   S.wear>=0.35?"работил ("+fmt(wearPct,0)+" %)":"остър ("+fmt(wearPct,0)+" %)";
+ $("kvToolState").style.color=S.toolBroken||S.wear>=1?"#ff9a9e":S.wear>=0.7?"#ffd479":"";
+ $("liveWear").textContent=fmt(wearPct,1)+" %"+(S.toolBroken?" · счупен":"");
+ $("liveChatter").textContent=S.chatter>0.55?"силни — повърхнината е вълниста":
+   S.chatter>0.25?"умерени („пеене“)":"няма";
+ $("liveChatter").style.color=S.chatter>0.25?"#ffd479":"";
+ $("droState").textContent=S.toolBroken?"счупен нож":S.chatter>0.25?"вибрации":
+   S.cutting?"реже":Math.abs(S.rpm)>15?"върти":"готов";
  $("kvPower").textContent=fmt(S.powerKw,1)+" / 4,5 kW";
  $("powerBar").style.width=clamp(S.powerKw/4.5*100,0,100)+"%";
  $("kvQuill").textContent=fmt(S.quill,0)+" mm / 120";
@@ -1855,6 +2380,7 @@ function updateReadouts(){
 
 /* ---------- Старт ---------- */
 buildUI();
+window.addEventListener("resize",syncFeedLever);
 newBlank(60,160,true);
 initScience();
 syncFeedBtn();
