@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Пулт за управление на Струга на Еви — лабораторен стенд по стругарство</title>
 <style>
@@ -45,7 +45,7 @@ button.jogbtn.held small{color:#ffd7ec}
 .deck .side{display:flex;flex-direction:column;gap:6px;flex:1;min-width:190px}
 .deck .side .row{gap:6px}
 .deck .side button{font-size:13.5px}
-@media(min-width:981px){.viewwrap{width:min(100%,calc((100vh - 215px)*1.6));margin:0 auto}}
+@media(min-width:981px){.viewwrap{width:min(100%,max(660px,calc((100vh - 345px)*1.6)));margin:0 auto}}
 @media(max-width:1180px) and (min-width:981px){.deck .info{display:none}.deck .dpad{grid-template-columns:repeat(3,86px)}}
 @media(max-width:980px){
  .deck{position:static;border:0;border-top:1px solid var(--line);border-radius:0;flex-wrap:wrap;gap:10px}
@@ -207,6 +207,105 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
 .wearmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--grn),var(--amb) 65%,var(--red));transition:width .2s}
 .note-sm{color:var(--mut);font-size:12.5px;margin:7px 0 0}
 .plate .note-sm{color:#555}
+
+/* ===== Милиметрова хартия, компактен пулт, VFD цифри ===== */
+:root{--bg:#f4f1e2;--panel:rgba(255,254,247,.92);--panel2:#fffdf4;--line:#93b3a4;--txt:#22302c;--mut:#54685e;--mag:#c2187a;--mag2:#d81b8c;--grn:#1e8a4c;--amb:#a86a08;--red:#c62f36;--cyan:#0e7c86;--acc:#0e7c86;--vfd:#3ff5d2;--vfdbg:#06222b;--paper:#f7f4e6;--grid:rgba(30,110,120,.55)}
+body{background:
+ radial-gradient(1200px 700px at 50% -10%,rgba(255,255,250,.75),rgba(255,255,250,0) 60%),
+ linear-gradient(rgba(30,110,120,.42) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(30,110,120,.42) 1px,transparent 1px),
+ linear-gradient(rgba(30,110,120,.26) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(30,110,120,.26) 1px,transparent 1px),
+ linear-gradient(rgba(30,110,120,.13) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(30,110,120,.13) 1px,transparent 1px),
+ linear-gradient(180deg,#f8f5e9,#f1edda);
+ background-size:auto,40px 40px,40px 40px,20px 20px,20px 20px,4px 4px,4px 4px,auto}
+button{background:linear-gradient(180deg,#fffef8,#f3efe0);border:1px solid #8aa99a;border-radius:4px;padding:5px 9px;min-height:34px;font-size:13.5px;box-shadow:0 1px 2px rgba(34,64,58,.14)}
+button:hover{border-color:var(--cyan)}
+button.on{background:#dff2e2;border-color:var(--grn);color:#145c31}
+button.warn-on{background:#fbeecd;border-color:var(--amb);color:#6d4703}
+select,input[type=number]{background:#fffef9;border:1px solid #8aa99a;color:var(--txt);min-height:34px;padding:5px 8px}
+label{color:#43584e}
+.top{background:rgba(255,254,247,.88);border-bottom:2px solid var(--cyan);box-shadow:0 2px 10px rgba(34,64,58,.12)}
+.top h1 b{color:var(--cyan)}
+.stage{background:rgba(255,254,247,.94);border:1px solid #7fa393;border-radius:4px;box-shadow:0 3px 14px rgba(34,64,58,.18)}
+canvas{background:#f7f4e6}
+.card,.lab section,details{background:var(--panel);border:1px solid #8fb0a2;border-radius:4px;box-shadow:0 2px 10px rgba(34,64,58,.13)}
+.card h2{color:#1d2b26}.lab h2 i,.card h2 i{color:var(--cyan)}
+.stagebar,.legend{background:rgba(255,254,247,.9)}
+.log{background:rgba(255,254,247,.92);color:#2b3a34}
+.log .err{color:#b4232a}.log .ok{color:#177245}.log .warn{color:#8a5a05}
+.seg{background:#efece0;border:1px solid #8aa99a;border-radius:6px}
+.seg button{min-height:34px;padding:6px 4px;box-shadow:none}
+.seg button.on{background:#0e7c86;color:#fff}
+.speeds button{min-height:32px}.speeds button.on{background:#0e7c86;border-color:#0a5a62;color:#fff}
+.big{font-size:14.5px;padding:8px 8px}
+.estop{width:56px;height:56px;font-size:10px}
+.jog button{font-size:15px;padding:7px 4px;min-height:38px}
+.taskdesc{background:#fffef7;color:#2b3a34;border:1px solid #a9c2b4}
+.kv{border-bottom:1px dashed #b7cabd}
+kbd{background:#fffef7;border-color:#8aa99a;color:#22302c}
+.meter,.wearmeter{background:#e7e3d2;border-color:#8aa99a}
+.lab p{color:#2f4038}.limits ul{color:#2f4038}
+.calc,.mat,.theory article,.limits div{background:rgba(255,255,252,.75)}
+.calc .formula,.theory .formula{color:#0a5f68}
+.verdict{background:rgba(240,248,244,.9)}
+figure.graph{background:#fffef7;border:1px solid #8fb0a2}
+table.proto th{background:#e2efe8;color:#1d3a34}
+table.proto td{border-color:#a9c2b4}
+.src{color:#54685e}
+.plate{box-shadow:0 2px 10px rgba(34,64,58,.16)}
+.speedtable button,.leverpos button{min-height:30px}
+.feedslot{border-color:#7fa393}
+/* компактен пулт върху картината, полупрозрачен като лист */
+.deck{position:static;flex-wrap:wrap;border-radius:0;border-left:0;border-right:0;border-bottom:0;background:rgba(255,254,247,.94);border:1px solid #7fa393;border-radius:10px;padding:8px 10px;gap:10px;box-shadow:0 3px 12px rgba(34,64,58,.22)}
+.deck .info{min-width:150px;background:var(--vfdbg);border-radius:8px;padding:7px 10px;box-shadow:inset 0 0 18px rgba(63,245,210,.12)}
+.deck .info h3{color:#9fe8dc;font-size:11.5px;margin-bottom:3px}
+.deck .info h3 i{color:var(--mag2)}
+.deck .info div{font-size:13.5px;color:var(--vfd);text-shadow:0 0 6px rgba(63,245,210,.85),0 0 16px rgba(63,245,210,.4)}
+.deck .info div span{color:#6fb7ad}
+.deck .side{min-width:170px;gap:5px}
+.deck .side label{font-size:11.5px}
+.deck .side button{font-size:12.5px;min-height:32px}
+.deck .wheels{gap:10px}
+.wheelbox{width:98px}
+.wheelbox .wlabel{color:#33463e;font-size:10.5px}
+.wheelbox .wlabel b{color:#16241f}
+.wheelbox .wread{display:inline-block;margin-top:2px;background:var(--vfdbg);color:var(--vfd);border-radius:3px;padding:0 6px;font-size:11.5px;text-shadow:0 0 6px rgba(63,245,210,.85)}
+.wheel{width:88px;height:88px}
+.wheel .rim{inset:10px;border-width:7px}
+.wheel .spoke{height:33px;margin:-33px 0 0 -4px;width:8px;transform-origin:50% 33px}
+.wheel .hub{width:28px;height:28px;margin:-14px;font-size:12px}
+.wheel .handle{width:15px;height:15px;margin-left:-7.5px;top:2px}
+button.jogbtn.held{background:#0e7c86;border-color:#0a5a62;color:#fff}
+button.jogbtn.held small{color:#ffd7ec}
+/* VFD / стар калкулатор: светещи синьо-зелени цифри на тъмен фон */
+.dro{background:#7fa393}
+.dro div{background:#04161d;padding:7px 12px}
+.dro span{color:#6fb7ad}
+.dro b.seg7{color:var(--vfd);text-shadow:0 0 7px rgba(63,245,210,.9),0 0 20px rgba(63,245,210,.45);letter-spacing:.1em}
+.dro small{color:#6fb7ad}
+.dro .drobtns button{min-height:28px;background:#0a2b34;border-color:#1d5a52;color:#9fe8dc;box-shadow:none}
+.dro .drobtns button.on{background:#0e7c86;color:#fff;border-color:#3ff5d2}
+.card:not(.plate) .kv b,#metroOut .kv b,.val{background:var(--vfdbg);color:var(--vfd);border-radius:3px;padding:1px 7px;font-family:var(--mono);text-shadow:0 0 6px rgba(63,245,210,.8),0 0 14px rgba(63,245,210,.35);box-shadow:inset 0 0 10px rgba(63,245,210,.10)}
+.calc .value{background:var(--vfdbg);color:var(--vfd);border-radius:3px;padding:3px 9px;text-shadow:0 0 7px rgba(63,245,210,.9),0 0 18px rgba(63,245,210,.4);box-shadow:inset 0 0 14px rgba(63,245,210,.12)}
+.calc .value small{color:#8fd8cc}
+.score{color:#145c31}
+/* ръчно нанасяне с молив върху мрежата */
+.boardwrap svg,.metro-graph svg{width:100%;height:auto;display:block;background:#fffef7;border:1px solid #7fa393;border-radius:3px;box-shadow:inset 0 0 24px rgba(120,110,70,.10)}
+#boardSvg{touch-action:none;cursor:crosshair}
+figure.graph svg.manual-on{cursor:crosshair;outline:2px dashed var(--mag);outline-offset:2px}
+.pencil-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.pencil-row button{min-height:34px}
+.pts-list{font-family:var(--mono);font-size:12.5px;color:#43584e;overflow-wrap:anywhere;margin:6px 0 0}
+.board-info{font-size:13.5px;color:#2b3a34;margin:8px 0 0}
+@media(max-width:760px){table.proto tr{background:rgba(255,255,252,.8)}table.proto td{border-bottom:1px dashed #b7cabd}}
+@media print{
+ body{background:#fff}
+ .card,.lab section,details,.stage{box-shadow:none;background:#fff}
+ .calc .value,.card:not(.plate) .kv b,#metroOut .kv b{background:#fff;color:#000;text-shadow:none;box-shadow:none}
+ .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -215,7 +314,7 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
   <h1>Пулт за управление на Струга на Еви <b>· лабораторен стенд по стругарство</b></h1>
   <span class="spacer"></span>
   <button id="btnSound">Звук: изкл.</button>
-  <button id="btnZoom" class="on">Общ план</button>
+  <button id="btnZoom">Едър план на супорта</button>
   <button id="btnScheme">Схема на машината</button>
   <div class="sub">Теория и практика на струговането върху Optimum D 420 × 1500 DPA: кинематика и механика на универсален струг, разчет на режима на рязане по теория на рязането, метрология на готовия детайл и лабораторен протокол. Машина: Ø420&nbsp;mm над станината, 1500&nbsp;mm между центровете, 45–1800&nbsp;min<sup>−1</sup> (16 степени), двигател 4,5&nbsp;kW, цифрова индикация DPA. Всички величини са в SI единици, размерите на детайла — в mm.</div>
 </header>
@@ -230,7 +329,7 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
         <div><span>X Ø</span> <b id="deckX">—</b> mm</div>
         <div><span>Z от челото</span> <b id="deckZ">—</b> mm</div>
         <div><span>Дълбочина t</span> <b id="deckT">0,00</b> mm</div>
-        <div><span>Луфт</span> <b id="deckBacklash" style="color:#ffd479">—</b></div>
+        <div><span>Луфт</span> <b id="deckBacklash" style="color:#ffb020">—</b></div>
       </div>
       <div class="wheels" aria-label="Ръчни колела на супорта">
         <div class="wheelbox">
@@ -258,7 +357,7 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
           <button data-v="0.05">0,05</button><button data-v="0.5" class="on">0,5</button><button data-v="5">5</button>
         </div>
         <div class="row">
-          <button id="btnFollow" class="on">Общ план</button>
+          <button id="btnFollow">Едър план на супорта</button>
           <button id="btnFeedDeck">▶ Включи подаването</button>
           <button id="btnDeckStop" title="Стоп на шпиндела и подаването">■ Стоп</button>
         </div>
@@ -282,7 +381,7 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
       <div><span>Vc · СКОРОСТ НА РЯЗАНЕ</span><b class="seg7" id="droVc">0</b> <small>m/min</small>
         <div class="drobtns"><button id="droState" title="Състояние на рязането">готов</button></div></div>
     </div>
-    <div class="log" id="log">Работната зона се наблюдава в едър план, който следва супорта. Движи го с ръчните колела върху изображението (влачене в кръг; Z: 1 об = 2 mm, X: 1 об = 1 mm по диаметър), с бутоните или стрелките. При смяна на посоката първо се избира луфтът на винта — лимбът се движи, а DRO не. Ред на работа: захранване → обороти n с лостовете → посока на шпиндела → подаване f и дълбочина a<sub>p</sub> → разчет → протокол.</div>
+    <div class="log" id="log">Целият струг се вижда в цял ръст върху милиметрова хартия — сиво тяло с лилаво-розова лента, като на снимката. Движи супорта с ръчните колела върху изображението (влачене в кръг; Z: 1 об = 2 mm, X: 1 об = 1 mm по диаметър), с бутоните или стрелките; за едър план на ножа натисни „Едър план на супорта“. При смяна на посоката първо се избира луфтът на винта — лимбът се движи, а DRO не. Профилът, измерванията и точките по графиките се нанасят ръчно, с молив върху мрежата (разделите под работната зона). Ред на работа: захранване → обороти n с лостовете → посока на шпиндела → подаване f и дълбочина a<sub>p</sub> → разчет → протокол.</div>
     <div class="legend" id="legend"></div>
     <div class="stagebar">
       <span class="hint">Клавиши: <kbd>←</kbd><kbd>→</kbd> надлъжно · <kbd>↑</kbd><kbd>↓</kbd> напречно (както се движи ножът на екрана) · <kbd>Space</kbd> стоп · <kbd>C</kbd> охлаждане</span>
@@ -488,6 +587,20 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
   </aside>
 </div>
 <main class="lab">
+
+  <section id="sec-board">
+    <h2><i>✎</i>Чертожна дъска — ръчно нанасяне на профила</h2>
+    <p class="lead">Начертай желания профил на детайла направо върху милиметровата мрежа, като с молив: кликни или влачи по дъската — точките (Z от патронника, диаметър Ø) прилепват към мрежата (Z през 1&nbsp;mm, Ø през 0,5&nbsp;mm) и се свързват с моливна линия. Тюркоазената линия е действителният профил на заготовката в момента. Включи „Използвай като цел“, и ръчният чертеж ще се появи пунктиран върху самия струг, а бутонът „Измери детайла“ ще сравнява изработеното с него.</p>
+    <div class="boardwrap"><svg id="boardSvg" viewBox="0 0 1000 430" role="img" aria-label="Чертожна дъска на милиметрова хартия за ръчно нанасяне на профила на детайла"></svg></div>
+    <div class="pencil-row no-print">
+      <button id="btnBoardTarget">Използвай като цел на упражнението</button>
+      <button id="btnBoardActual" class="on">Действителен профил: покажи</button>
+      <button id="btnBoardUndo">⌫ Изтрий последната точка</button>
+      <button id="btnBoardClear">Изчисти чертежа</button>
+    </div>
+    <p class="board-info" id="boardInfo">Няма начертани точки. Кликни върху мрежата, за да поставиш първата.</p>
+    <p class="pts-list" id="boardPts"></p>
+  </section>
   <section id="sec-calc">
     <h2><i>А</i>Разчет на режима на рязане</h2>
     <p class="lead">Величините се пресмятат в реално време от текущите настройки на машината: материал, нож, обороти n, подаване f и диаметър D под ножа. Дълбочината a<sub>p</sub> по-долу е плановата дълбочина на прохода; при реално рязане бутонът я взема от действителното врязване.</p>
@@ -512,7 +625,15 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
 
   <section id="sec-graphs">
     <h2><i>Б</i>Зависимости</h2>
-    <p class="lead">Графиките се преизчисляват при смяна на материал, нож, подаване и дълбочина. Точката показва текущия режим.</p>
+    <p class="lead">Графиките се преизчисляват при смяна на материал, нож, подаване и дълбочина. Точката показва текущия режим. В режим „ръчно нанасяне“ точките от опитите се поставят с молив направо върху милиметровата мрежа на графиката (клик върху нея), а автоматичната крива може да се скрие, за да се чертае само по собствените точки.</p>
+    <div class="pencil-row no-print">
+      <button id="btnGraphManual">✎ Ръчно нанасяне на точки: изкл.</button>
+      <button id="btnGraphCurve" class="on">Автоматична крива: покажи</button>
+      <button id="btnGraphPointNow">Нанеси текущия режим като точка</button>
+      <button id="btnGraphUndo">⌫ Изтрий последната точка</button>
+      <button id="btnGraphClear">Изчисти ръчните точки</button>
+    </div>
+    <p class="pts-list" id="graphPts"></p>
     <div class="graphs">
       <figure class="graph"><svg id="graphRa" viewBox="0 0 520 300" role="img" aria-label="Графика: теоретична грапавост Ra спрямо подаването f"></svg>
         <figcaption>Ra = f²/(8·r<sub>ε</sub>) — грапавостта расте с квадрата на подаването и намалява с радиуса на върха на ножа r<sub>ε</sub>. Затова чистото струговане се прави с малко f и по-голям r<sub>ε</sub>.</figcaption></figure>
@@ -553,6 +674,21 @@ table.proto td.l,table.proto th.l{text-align:left;font-family:inherit}
     </div>
     <div class="row" style="margin-bottom:12px"><button id="btnMeasure" class="big">Измери и оцени</button></div>
     <div id="metroOut"><p style="color:var(--mut);margin:0">Няма измерване. Обработи заготовката и натисни „Измери и оцени“.</p></div>
+
+    <h3 style="margin-top:16px">Ръчно нанасяне на измерванията</h3>
+    <p>Както на лабораторна работа с милиметрова хартия: въведи сам измерените диаметри по сечения и ги нанеси точка по точка върху графиката на отклоненията от номинала. Зелената ивица е допусковото поле; точките извън нея са извън допуск. Бутонът „Вземи от симулатора“ само попълва полето с действителния диаметър в сечението — нанасянето на точката пак е твое.</p>
+    <div class="sci-inputs">
+      <div><label>Сечение z от патронника, mm</label><input type="number" id="metroZ" min="0" max="600" step="1" value="120"></div>
+      <div><label>Измерен диаметър Ø, mm</label><input type="number" id="metroD" min="0" max="420" step="0.01" placeholder="напр. 53,98"></div>
+    </div>
+    <div class="pencil-row no-print">
+      <button id="btnMetroAdd" class="big">✎ Нанеси точката</button>
+      <button id="btnMetroFromSim">Вземи от симулатора</button>
+      <button id="btnMetroUndo">⌫ Изтрий последната точка</button>
+      <button id="btnMetroClear">Изчисти точките</button>
+    </div>
+    <div class="metro-graph"><svg id="metroSvg" viewBox="0 0 1000 300" role="img" aria-label="Графика на отклоненията на ръчно нанесените измервания"></svg></div>
+    <p class="pts-list" id="metroPts">Няма ръчно нанесени измервания.</p>
     <p class="src">Забележка: профилът в симулатора е осесиметричен, затова се оценяват диаметър, конусност и отклонение от цилиндричност по дължината; кръглост в напречно сечение не може да се определи от този модел и на реална машина се мери с индикатор при въртене в центрове.</p>
   </section>
 
@@ -687,7 +823,7 @@ var SCHEME=["Кутия на скоростите","Ръкохватка за о
 var S={
  power:false,estop:false,dir:0,rpmSet:390,rpm:0,angle:0,
  feedMode:"manual",feedEngaged:false,feedL:0.25,feedC:0.125,pitch:2,hand:1,
- tool:1,turret:1,coolant:false,lamp:false,sound:false,zoom:true,scheme:false,camX:null,camY:null,
+ tool:1,turret:1,coolant:false,lamp:false,sound:false,zoom:false,scheme:false,camX:null,camY:null,
  simSpeed:1,jogStep:0.5,compound:0,
  material:"steel",task:0,
  blankD:60,blankL:160,L:160,dz:0.5,r:[],hole:[],thr:[],
@@ -1140,13 +1276,19 @@ function XY(r){return CY-r*view.vs}
 var ZOOM_SCALE=2.0;
 function drawScene(){
  var W=1280,H=800;
- /* цех */
+ /* милиметрова хартия: фина мрежа 1 mm, по-силна на 5 mm, най-силна на 10 mm */
  var g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#2b3038");g.addColorStop(0.62,"#22262d");g.addColorStop(0.63,"#3a3d42");g.addColorStop(1,"#26282c");
+ g.addColorStop(0,"#faf7ec");g.addColorStop(0.62,"#f6f2df");g.addColorStop(0.63,"#efe9d2");g.addColorStop(1,"#e9e2c8");
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle="rgba(255,255,255,.045)";ctx.lineWidth=2;
- for(var px=40;px<W;px+=92){ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,500);ctx.stroke()}
- ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(0,498,W,4);
+ for(var px=0;px<=W;px+=8){
+   ctx.strokeStyle=px%80===0?"rgba(30,110,120,.40)":px%40===0?"rgba(30,110,120,.24)":"rgba(30,110,120,.11)";
+   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+.5,0);ctx.lineTo(px+.5,H);ctx.stroke();
+ }
+ for(var py=0;py<=H;py+=8){
+   ctx.strokeStyle=py%80===0?"rgba(30,110,120,.40)":py%40===0?"rgba(30,110,120,.24)":"rgba(30,110,120,.11)";
+   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,py+.5);ctx.lineTo(W,py+.5);ctx.stroke();
+ }
+ ctx.fillStyle="rgba(90,80,50,.20)";ctx.fillRect(0,498,W,3);
  if(S.lamp&&S.power){var lg=ctx.createRadialGradient(ZX(S.z),CY-40,30,ZX(S.z),CY-40,360);
    lg.addColorStop(0,"rgba(255,240,190,.30)");lg.addColorStop(1,"rgba(255,240,190,0)");
    ctx.fillStyle=lg;ctx.fillRect(0,0,W,H)}
@@ -1156,9 +1298,9 @@ function drawScene(){
 function drawToolMarker(){
  /* пръстен около върха на ножа + стрелка по посока на движението */
  var tx=ZX(S.z),ty=XY(S.x),pulse=15+Math.sin(performance.now()/220)*2.5;
- ctx.strokeStyle="rgba(77,184,199,.95)";ctx.lineWidth=2.2;
+ ctx.strokeStyle="rgba(14,124,134,.95)";ctx.lineWidth=2.2;
  ctx.beginPath();ctx.arc(tx,ty,pulse,0,6.29);ctx.stroke();
- ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1.2;
+ ctx.strokeStyle="rgba(20,60,66,.85)";ctx.lineWidth=1.2;
  ctx.beginPath();
  ctx.moveTo(tx-pulse-9,ty);ctx.lineTo(tx-pulse+3,ty);
  ctx.moveTo(tx+pulse-3,ty);ctx.lineTo(tx+pulse+9,ty);
@@ -1181,7 +1323,7 @@ function draw(){
  computeView();
  var W=1280,H=800;
  ctx.setTransform(1,0,0,1,0,0);
- ctx.fillStyle="#22262d";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#f6f2df";ctx.fillRect(0,0,W,H);
  if(S.zoom){
    /* едър план, който плавно следва супорта и ножа */
    var tx=clamp(ZX(S.z),280,1180);
@@ -1200,19 +1342,20 @@ function draw(){
    drawScene();
    ctx.restore();
    var vx=S.camX-W/(2*ZOOM_SCALE),vy=S.camY-(H/2-56)/ZOOM_SCALE;
-   ctx.strokeStyle="#4db8c7";ctx.lineWidth=2.2;
+   ctx.strokeStyle="#0e7c86";ctx.lineWidth=2.2;
    ctx.strokeRect(ix+vx*iw/W,iy+vy*ih/H,(W/ZOOM_SCALE)*iw/W,(H/ZOOM_SCALE)*ih/H);
-   rr(ix,iy,iw,ih,10);ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;ctx.stroke();
-   ctx.fillStyle="rgba(16,18,22,.85)";rr(ix+8,iy+ih-30,118,22,6);ctx.fill();
-   ctx.fillStyle="#e8ebef";ctx.font="600 13px 'Segoe UI',sans-serif";
-   ctx.fillText("общ план",ix+18,iy+ih-15);
+   rr(ix,iy,iw,ih,10);ctx.strokeStyle="rgba(14,80,88,.75)";ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle="rgba(255,254,247,.92)";rr(ix+8,iy+ih-30,118,22,6);ctx.fill();
+   ctx.fillStyle="#22302c";ctx.font="600 13px 'Segoe UI',sans-serif";
+   ctx.fillText("целият струг",ix+14,iy+ih-15);
  }else{
    S.camX=null;S.camY=null;
    drawScene();
  }
  if(!S.power||S.estop){
-   ctx.fillStyle="rgba(10,12,15,.45)";ctx.fillRect(0,0,W,54);
-   ctx.fillStyle=S.estop?"#ff8a8e":"#c8cfd9";ctx.font="700 21px 'Segoe UI',sans-serif";ctx.textAlign="center";
+   ctx.fillStyle="rgba(255,254,247,.90)";ctx.fillRect(0,0,W,54);
+   ctx.fillStyle="rgba(30,110,120,.55)";ctx.fillRect(0,53,W,2);
+   ctx.fillStyle=S.estop?"#b4232a":"#33463e";ctx.font="700 21px 'Segoe UI',sans-serif";ctx.textAlign="center";
    ctx.fillText(S.estop?"АВАРИЕН СТОП — натисни го отново, за да го освободиш":"Машината е изключена — натисни „Захранване“",W/2,35);
    ctx.textAlign="left";
  }
@@ -1243,17 +1386,17 @@ function drawBed(){
  ctx.fillStyle="#2e333a";ctx.fillRect(312,screwY-7,900,14);ctx.fillRect(312,shaftY-5,900,10);
  var spinning=S.feedEngaged&&Math.abs(S.rpm)>15;
  var off=spinning?(S.angle*14)%16:0;
- ctx.strokeStyle=S.feedMode==="thread"&&S.feedEngaged?"#ffd479":"#8b95a1";ctx.lineWidth=2.4;
+ ctx.strokeStyle=S.feedMode==="thread"&&S.feedEngaged?"#ffb020":"#8b95a1";ctx.lineWidth=2.4;
  ctx.beginPath();
  for(var x=314;x<1208;x+=16){ctx.moveTo(x+off,screwY-7);ctx.lineTo(x+off+8,screwY+7)}
  ctx.stroke();
  ctx.strokeStyle="#7c858f";ctx.beginPath();ctx.moveTo(312,shaftY);ctx.lineTo(1212,shaftY);ctx.stroke();
- ctx.fillStyle="#c8cfd9";ctx.font="600 12px 'Segoe UI',sans-serif";
+ ctx.fillStyle="#33463e";ctx.font="600 12px 'Segoe UI',sans-serif";
  ctx.fillText("ходов винт",396,screwY-14);ctx.fillText("ходов вал",396,shaftY+22);
  /* задна стена / предпазен екран */
- ctx.fillStyle="rgba(190,200,212,.10)";ctx.fillRect(392,168,800,284);
- ctx.strokeStyle="rgba(190,200,212,.28)";ctx.strokeRect(392,168,800,284);
- ctx.fillStyle="rgba(220,228,238,.20)";ctx.font="800 54px 'Segoe UI',sans-serif";
+ ctx.fillStyle="rgba(120,170,175,.07)";ctx.fillRect(392,168,800,284);
+ ctx.strokeStyle="rgba(70,120,130,.38)";ctx.strokeRect(392,168,800,284);
+ ctx.fillStyle="rgba(30,100,110,.15)";ctx.font="800 54px 'Segoe UI',sans-serif";
  ctx.fillText("OPTIMUM",806,252);
 }
 function drawHeadstock(){
@@ -1294,7 +1437,7 @@ function drawHeadstock(){
      ctx.fillRect(chX+10,yy-3,44,6);
    }
  }
- ctx.fillStyle="#d7dde5";ctx.font="600 12px 'Segoe UI',sans-serif";
+ ctx.fillStyle="#33463e";ctx.font="600 12px 'Segoe UI',sans-serif";
  ctx.fillText("патронник Ø200",chX+46,CY-chH/2-12);
 }
 function lever(x,y,ang){
@@ -1339,6 +1482,21 @@ function drawWorkpiece(){
        ctx.lineTo(ZX(S.blankL),CY+s*TASKS[S.task].hole*view.vs);ctx.stroke()});
      ctx.setLineDash([]);
    }
+ }
+ /* ръчно начертан профил (молив) като цел върху детайла */
+ if(typeof MANUAL!=="undefined"&&MANUAL.targetActive&&MANUAL.profile.length>=2){
+   ctx.strokeStyle="rgba(47,59,54,.9)";ctx.lineWidth=2.2;ctx.setLineDash([10,5]);
+   [-1,1].forEach(function(s){
+     ctx.beginPath();
+     MANUAL.profile.forEach(function(pt,i){
+       var X=ZX(pt.z),Y=CY+s*(pt.d/2)*view.vs;
+       if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y);
+     });
+     ctx.stroke();
+   });
+   ctx.setLineDash([]);
+   ctx.fillStyle="#2f3b36";ctx.font="600 12px 'Segoe UI',sans-serif";
+   ctx.fillText("ръчен чертеж",ZX(MANUAL.profile[MANUAL.profile.length-1].z)-86,XY(MANUAL.profile[MANUAL.profile.length-1].d/2)-12);
  }
  /* тяло на заготовката по профила */
  ctx.beginPath();
@@ -1400,7 +1558,7 @@ function drawWorkpiece(){
  ctx.strokeStyle="rgba(255,61,166,.55)";ctx.lineWidth=1.4;ctx.setLineDash([16,6,3,6]);
  ctx.beginPath();ctx.moveTo(view.chuckX-90,CY);ctx.lineTo(ZX(S.L)+130,CY);ctx.stroke();ctx.setLineDash([]);
  /* чело и размер */
- ctx.fillStyle="#e8ebef";ctx.font="600 13px 'Segoe UI',sans-serif";
+ ctx.fillStyle="#22302c";ctx.font="600 13px 'Segoe UI',sans-serif";
  ctx.fillText("Ø"+fmt(2*radiusAt(S.L-1),1)+" × "+fmt(S.L,0)+" mm",ZX(S.L)-118,XY(S.blankD/2)-14);
 }
 function drawTailstock(){
@@ -1430,7 +1588,7 @@ function drawTailstock(){
    }
    ctx.fillStyle="#2c3138";ctx.beginPath();
    ctx.moveTo(tipX-12,CY);ctx.lineTo(tipX,CY-h/2);ctx.lineTo(tipX,CY+h/2);ctx.closePath();ctx.fill();
-   ctx.fillStyle="#e8ebef";ctx.font="600 12px 'Segoe UI',sans-serif";
+   ctx.fillStyle="#22302c";ctx.font="600 12px 'Segoe UI',sans-serif";
    ctx.fillText("свредло Ø"+dr,tipX-6,CY-h/2-10);
  }
  /* маховик */
@@ -1439,7 +1597,7 @@ function drawTailstock(){
  ctx.lineWidth=5;
  for(var k=0;k<3;k++){var a=S.quill*0.35+k*2.094;
    ctx.beginPath();ctx.moveTo(x+112,CY+6);ctx.lineTo(x+112+Math.cos(a)*42,CY+6+Math.sin(a)*42);ctx.stroke()}
- ctx.fillStyle="#d7dde5";ctx.font="600 12px 'Segoe UI',sans-serif";ctx.fillText("задно седло",x-38,286);
+ ctx.fillStyle="#33463e";ctx.font="600 12px 'Segoe UI',sans-serif";ctx.fillText("задно седло",x-38,286);
 }
 function drawCarriage(){
  var tx=ZX(S.z);
@@ -1543,10 +1701,12 @@ function drawDRO(){
  ctx.strokeStyle="#59616b";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(x+74,y+104);ctx.lineTo(x+74,452);ctx.stroke();
  box(x,y,196,108,"#3c424a","#22262c");
  box(x+10,y+10,176,66,"#0d1512","#2c4a38");
- ctx.fillStyle="#4dff7a";ctx.font="700 21px ui-monospace,monospace";
+ ctx.fillStyle="#3ff5d2";ctx.font="700 21px ui-monospace,monospace";
+ ctx.shadowColor="rgba(63,245,210,.85)";ctx.shadowBlur=9;
  ctx.fillText((S.droRadius?"R ":"X ")+fmt(droXValue(),2),x+20,y+36);
  ctx.fillText("Z "+fmt(droZValue(),2),x+20,y+64);
- ctx.fillStyle="#9aa4b1";ctx.font="600 11px 'Segoe UI',sans-serif";
+ ctx.shadowBlur=0;
+ ctx.fillStyle="#9fe8dc";ctx.font="600 11px 'Segoe UI',sans-serif";
  ctx.fillText("DPA 2000 · "+Math.round(Math.abs(S.rpm))+" об/мин",x+18,y+96);
 }
 function drawParticles(){
@@ -1689,31 +1849,44 @@ function updateScience(){
  drawGraphs(c);
  renderMaterials();
 }
-function graphSVG(points,xMax,yMax,xLabel,yLabel,curX,curY,hline,hlabel){
+function graphSVG(points,xMax,yMax,xLabel,yLabel,curX,curY,hline,hlabel,manualPts,showCurve){
  var W=520,H=300,pl=66,pr=14,pt=16,pb=42;
  function X(x){return pl+(W-pl-pr)*x/xMax}
  function Y(y){return H-pb-(H-pt-pb)*clamp(y,0,yMax)/yMax}
  var s="";
+ for(var mI=0;mI<=20;mI++){ /* фина милиметрова мрежа между деленията */
+  var mx=xMax*mI/20,my=yMax*mI/20,maj=mI%5===0;
+  s+='<line x1="'+X(mx)+'" y1="'+pt+'" x2="'+X(mx)+'" y2="'+(H-pb)+'" stroke="rgba(30,110,120,'+(maj?0.34:0.13)+')"/>';
+  s+='<line x1="'+pl+'" y1="'+Y(my)+'" x2="'+(W-pr)+'" y2="'+Y(my)+'" stroke="rgba(30,110,120,'+(maj?0.34:0.13)+')"/>';
+ }
  for(var i=0;i<=4;i++){
   var gx=xMax*i/4,gy=yMax*i/4;
-  s+='<line x1="'+X(gx)+'" y1="'+pt+'" x2="'+X(gx)+'" y2="'+(H-pb)+'" stroke="#2c3540"/>';
-  s+='<line x1="'+pl+'" y1="'+Y(gy)+'" x2="'+(W-pr)+'" y2="'+Y(gy)+'" stroke="#2c3540"/>';
-  s+='<text x="'+X(gx)+'" y="'+(H-pb+18)+'" fill="#a7b2c0" font-size="11" text-anchor="middle">'+fmt(gx,gx<2?2:0)+'</text>';
-  s+='<text x="'+(pl-7)+'" y="'+(Y(gy)+4)+'" fill="#a7b2c0" font-size="11" text-anchor="end">'+fmt(gy,gy<2?1:0)+'</text>';
+  s+='<text x="'+X(gx)+'" y="'+(H-pb+18)+'" fill="#54685e" font-size="11" text-anchor="middle">'+fmt(gx,gx<2?2:0)+'</text>';
+  s+='<text x="'+(pl-7)+'" y="'+(Y(gy)+4)+'" fill="#54685e" font-size="11" text-anchor="end">'+fmt(gy,gy<2?1:0)+'</text>';
  }
- s+='<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#5b6a7a"/>';
- s+='<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#5b6a7a"/>';
+ s+='<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#43584e" stroke-width="1.6"/>';
+ s+='<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#43584e" stroke-width="1.6"/>';
  if(hline!==null&&hline<yMax){
   s+='<line x1="'+pl+'" y1="'+Y(hline)+'" x2="'+(W-pr)+'" y2="'+Y(hline)+'" stroke="#e5484d" stroke-dasharray="6 4"/>';
-  s+='<text x="'+(W-pr-4)+'" y="'+(Y(hline)-6)+'" fill="#ff9a9e" font-size="11" text-anchor="end">'+hlabel+'</text>';
+  s+='<text x="'+(W-pr-4)+'" y="'+(Y(hline)-6)+'" fill="#b4232a" font-size="11" text-anchor="end">'+hlabel+'</text>';
  }
- s+='<polyline fill="none" stroke="#4db8c7" stroke-width="2.6" points="'+
-   points.map(function(pt2){return X(pt2[0]).toFixed(1)+","+Y(pt2[1]).toFixed(1)}).join(" ")+'"/>';
- if(curX<=xMax){
-  s+='<circle cx="'+X(curX)+'" cy="'+Y(curY)+'" r="5.5" fill="#e8a33d" stroke="#14181d" stroke-width="2"/>';
+ if(showCurve!==false){
+  s+='<polyline fill="none" stroke="#0e7c86" stroke-width="2.6" points="'+
+    points.map(function(pt2){return X(pt2[0]).toFixed(1)+","+Y(pt2[1]).toFixed(1)}).join(" ")+'"/>';
+  if(curX<=xMax){
+   s+='<circle cx="'+X(curX)+'" cy="'+Y(curY)+'" r="5.5" fill="#e8a33d" stroke="#22302c" stroke-width="2"/>';
+  }
  }
- s+='<text x="'+((W+pl)/2)+'" y="'+(H-6)+'" fill="#cfd7e0" font-size="12" text-anchor="middle">'+xLabel+'</text>';
- s+='<text x="24" y="'+(H/2)+'" fill="#cfd7e0" font-size="12" text-anchor="middle" transform="rotate(-90 24 '+(H/2)+')">'+yLabel+'</text>';
+ (manualPts||[]).forEach(function(mp){ /* ръчно нанесена точка: моливен кръст с кръгче */
+  if(mp[0]>xMax||mp[1]>yMax)return;
+  var cx=X(mp[0]),cy=Y(mp[1]);
+  s+='<g stroke="#2f3b36" stroke-width="2" stroke-linecap="round">'
+    +'<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="rgba(255,254,247,.65)"/>'
+    +'<line x1="'+(cx-4)+'" y1="'+(cy-4)+'" x2="'+(cx+4)+'" y2="'+(cy+4)+'"/>'
+    +'<line x1="'+(cx-4)+'" y1="'+(cy+4)+'" x2="'+(cx+4)+'" y2="'+(cy-4)+'"/></g>';
+ });
+ s+='<text x="'+((W+pl)/2)+'" y="'+(H-6)+'" fill="#33463e" font-size="12" text-anchor="middle">'+xLabel+'</text>';
+ s+='<text x="24" y="'+(H/2)+'" fill="#33463e" font-size="12" text-anchor="middle" transform="rotate(-90 24 '+(H/2)+')">'+yLabel+'</text>';
  return s;
 }
 function drawGraphs(c){
@@ -1721,11 +1894,13 @@ function drawGraphs(c){
  var pts=[],fMax=0.8;
  for(var i=0;i<=40;i++){var f=0.02+(fMax-0.02)*i/40;pts.push([f,f*f/(8*c.nose)*1000])}
  var raMax=Math.max(pts[pts.length-1][1],c.Ra*1.25,2);
- g1.innerHTML=graphSVG(pts,fMax,raMax,"подаване f, mm/rev","Ra, µm",c.f,c.Ra,null,"");
+ GRAPH_SCALE.ra={xMax:fMax,yMax:raMax};
+ g1.innerHTML=graphSVG(pts,fMax,raMax,"подаване f, mm/rev","Ra, µm",c.f,c.Ra,null,"",MANUAL.ra,MANUAL.showCurve);
  var pts2=[],vcMax=Math.max(300,c.Vc*1.35);
  for(var j=0;j<=40;j++){var vc=vcMax*j/40;pts2.push([vc,c.Fc*vc/60000])}
  var pcMax=Math.max(pts2[pts2.length-1][1],4.5*c.eta*1.25,c.Pc*1.25);
- g2.innerHTML=graphSVG(pts2,vcMax,pcMax,"скорост на рязане Vc, m/min","Pc, kW",c.Vc,c.Pc,4.5*c.eta,"4,5 kW · η");
+ GRAPH_SCALE.pc={xMax:vcMax,yMax:pcMax};
+ g2.innerHTML=graphSVG(pts2,vcMax,pcMax,"скорост на рязане Vc, m/min","Pc, kW",c.Vc,c.Pc,4.5*c.eta,"4,5 kW · η",MANUAL.pc,MANUAL.showCurve);
 }
 function renderMaterials(){
  var el=$("matGrid");if(!el)return;
@@ -1872,6 +2047,24 @@ function initScience(){
 
 /* ---------- Измерване спрямо целевия профил на упражнението ---------- */
 function checkPart(){
+ if(typeof MANUAL!=="undefined"&&MANUAL.targetActive&&MANUAL.profile.length>=2){
+  var zA=MANUAL.profile[0].z,zB=MANUAL.profile[MANUAL.profile.length-1].z;
+  var pts=0,good=0,maxDev=0,sumDev=0;
+  for(var z=zA;z<=zB;z+=1){
+   var dev=Math.abs(2*radiusAt(clamp(z,0,S.L))-manualDiaAt(z));
+   maxDev=Math.max(maxDev,dev);sumDev+=dev;pts++;
+   if(dev<=0.2)good++;
+  }
+  var inTol=pts?good/pts*100:0,done=inTol>=95;
+  $("scoreBox").style.display="block";
+  $("scoreVal").textContent=done?"Детайлът следва ръчния чертеж":"Детайлът още не следва ръчния чертеж";
+  $("scoreVal").style.color=done?"#177245":"#8a5a05";
+  $("scoreTxt").textContent="Сравнение с ръчно начертания профил (z = "+fmt(zA,0)+"…"+fmt(zB,0)+" mm, допуск ±0,20 mm по диаметъра): в допуск са "+
+   fmt(inTol,0)+" % от начертаната дължина; максимално отклонение по диаметъра "+fmt(maxDev,2)+
+   " mm; средно отклонение "+fmt(pts?sumDev/pts:0,3)+" mm. Ръчният чертеж е пунктиран върху детайла; точките му се редактират на чертожната дъска.";
+  log("Измерване спрямо ръчния чертеж: в допуск "+fmt(inTol,0)+" %, макс. отклонение Ø"+fmt(maxDev,2)+" mm.",done?"ok":"warn");
+  return;
+ }
  var t=TASKS[S.task];
  if(!t.target){
   log("Свободен експеримент — няма целеви профил. Използвай метрологията (раздел Г) за измерване спрямо номинален размер и допусково поле.","warn");
@@ -1901,7 +2094,7 @@ function checkPart(){
  var done=inTol>=95&&over===0;
  $("scoreBox").style.display="block";
  $("scoreVal").textContent=done?"Профилът съответства на заданието":"Профилът още не съответства на заданието";
- $("scoreVal").style.color=done?"#43c465":"#e8a33d";
+ $("scoreVal").style.color=done?"#177245":"#8a5a05";
  $("scoreTxt").textContent="Измерване спрямо целевия профил (допуск ±0,10 mm по радиуса): в допуск са "+
   fmt(inTol,0)+" % от дължината; максимално радиално отклонение "+fmt(maxDev,2)+
   " mm; средно отклонение "+fmt(pts?sumDev/pts:0,3)+" mm; недообработена дължина "+fmt(under,0)+
@@ -2165,7 +2358,7 @@ function buildUI(){
    if(S.sound){ensureAudio();if(AC&&AC.resume)AC.resume();click(880,0.06)}
  });
  function syncZoomBtn(){
-   var label=S.zoom?"Общ план":"Едър план — следвай супорта";
+   var label=S.zoom?"Цял струг — общ план":"Едър план на супорта";
    [$("btnZoom"),$("btnFollow")].forEach(function(b){
      if(b){b.textContent=label;b.classList.toggle("on",S.zoom)}
    });
@@ -2174,7 +2367,7 @@ function buildUI(){
    S.zoom=!S.zoom;S.camX=null;S.camY=null;
    if(S.zoom&&S.scheme){S.scheme=false;$("btnScheme").classList.remove("on");$("legend").classList.remove("show")}
    syncZoomBtn();click(880,0.05);
-   log(S.zoom?"Едър план — картината следва супорта и ножа, общият план е в ъгъла.":"Общ план на цялата машина.","");
+   log(S.zoom?"Едър план — картината следва супорта и ножа, целият струг е в малкия прозорец в ъгъла.":"Целият струг в цял ръст — сивото тяло с лилаво-розовата лента, като на снимката.","");
  }
  $("btnZoom").addEventListener("click",toggleZoom);
  $("btnFollow").addEventListener("click",toggleZoom);
@@ -2361,7 +2554,7 @@ function updateReadouts(){
    S.wear>=1?"изчерпана трайност ("+fmt(wearPct,0)+" %)":
    S.wear>=0.7?"тъп ("+fmt(wearPct,0)+" % от трайността)":
    S.wear>=0.35?"работил ("+fmt(wearPct,0)+" %)":"остър ("+fmt(wearPct,0)+" %)";
- $("kvToolState").style.color=S.toolBroken||S.wear>=1?"#ff9a9e":S.wear>=0.7?"#ffd479":"";
+ $("kvToolState").style.color=S.toolBroken||S.wear>=1?"#ffb3b8":S.wear>=0.7?"#ffd479":"";
  $("liveWear").textContent=fmt(wearPct,1)+" %"+(S.toolBroken?" · счупен":"");
  $("liveChatter").textContent=S.chatter>0.55?"силни — повърхнината е вълниста":
    S.chatter>0.25?"умерени („пеене“)":"няма";
@@ -2375,7 +2568,257 @@ function updateReadouts(){
  for(var i=0;i<slices();i++)if(S.hole[i]>hMax)hMax=S.hole[i];
  for(var j=slices()-1;j>=0;j--)if(S.hole[j]>0.4){hDepth=S.L-j*S.dz;break}
  $("kvHole").textContent=hMax>0.4?"Ø"+fmt(2*hMax,1)+" × "+fmt(hDepth,0)+" mm дълбочина":"няма";
- if(tick%90===0){updateRec();updateScience()}
+ if(tick%90===0){updateRec();updateScience();if(typeof renderBoard==="function"&&!MANUAL.boardDrag)renderBoard();if(typeof renderMetroManual==="function")renderMetroManual()}
+}
+
+
+/* ---------- Ръчно нанасяне с молив върху милиметровата хартия ---------- */
+var MANUAL={profile:[],profileOrder:[],targetActive:false,showActual:true,boardDrag:false,
+ metro:[],ra:[],pc:[],graphOrder:[],graphManual:false,showCurve:true};
+var GRAPH_SCALE={ra:{xMax:0.8,yMax:10},pc:{xMax:300,yMax:5}};
+var BOARD={W:1000,H:430,pl:66,pr:16,pt:16,pb:46,xMax:160,yMax:70};
+function manualDiaAt(z){
+ var p=MANUAL.profile;if(!p.length)return 0;
+ if(z<=p[0].z)return p[0].d;
+ if(z>=p[p.length-1].z)return p[p.length-1].d;
+ for(var i=1;i<p.length;i++)if(z<=p[i].z){
+  var a=p[i-1],b=p[i],f=(z-a.z)/Math.max(0.001,b.z-a.z);
+  return a.d+(b.d-a.d)*f;
+ }
+ return p[p.length-1].d;
+}
+function pencilMark(cx,cy,r){
+ return '<g stroke="#2f3b36" stroke-width="2" stroke-linecap="round">'
+  +'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="rgba(255,254,247,.7)"/>'
+  +'<line x1="'+(cx-r*0.65)+'" y1="'+(cy-r*0.65)+'" x2="'+(cx+r*0.65)+'" y2="'+(cy+r*0.65)+'"/>'
+  +'<line x1="'+(cx-r*0.65)+'" y1="'+(cy+r*0.65)+'" x2="'+(cx+r*0.65)+'" y2="'+(cy-r*0.65)+'"/></g>';
+}
+function renderBoard(){
+ var svg=$("boardSvg");if(!svg)return;
+ BOARD.xMax=Math.max(40,S.blankL);
+ BOARD.yMax=Math.ceil(S.blankD*1.18/10)*10;
+ var W=BOARD.W,H=BOARD.H,pl=BOARD.pl,pr=BOARD.pr,pt=BOARD.pt,pb=BOARD.pb;
+ function X(z){return pl+(W-pl-pr)*z/BOARD.xMax}
+ function Y(d){return H-pb-(H-pt-pb)*d/BOARD.yMax}
+ var s="",stepX=BOARD.xMax<=220?1:5,stepY=BOARD.yMax<=90?1:5,v;
+ for(v=0;v<=BOARD.xMax+0.001;v+=stepX){
+  var strong=Math.abs(v%10)<0.001,mid=Math.abs(v%5)<0.001;
+  s+='<line x1="'+X(v)+'" y1="'+pt+'" x2="'+X(v)+'" y2="'+(H-pb)+'" stroke="rgba(30,110,120,'+(strong?0.42:mid?0.25:0.11)+')"/>';
+  if(Math.abs(v%20)<0.001)s+='<text x="'+X(v)+'" y="'+(H-pb+18)+'" fill="#54685e" font-size="11" text-anchor="middle">'+fmt(v,0)+'</text>';
+ }
+ for(v=0;v<=BOARD.yMax+0.001;v+=stepY){
+  var st2=Math.abs(v%10)<0.001,md2=Math.abs(v%5)<0.001;
+  s+='<line x1="'+pl+'" y1="'+Y(v)+'" x2="'+(W-pr)+'" y2="'+Y(v)+'" stroke="rgba(30,110,120,'+(st2?0.42:md2?0.25:0.11)+')"/>';
+  if(Math.abs(v%10)<0.001)s+='<text x="'+(pl-7)+'" y="'+(Y(v)+4)+'" fill="#54685e" font-size="11" text-anchor="end">'+fmt(v,0)+'</text>';
+ }
+ s+='<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#43584e" stroke-width="1.8"/>';
+ s+='<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#43584e" stroke-width="1.8"/>';
+ s+='<text x="'+((W+pl)/2)+'" y="'+(H-6)+'" fill="#33463e" font-size="12" text-anchor="middle">Z от патронника, mm</text>';
+ s+='<text x="22" y="'+(H/2)+'" fill="#33463e" font-size="12" text-anchor="middle" transform="rotate(-90 22 '+(H/2)+')">Ø, mm</text>';
+ if(MANUAL.showActual){
+  var ap=[];
+  for(var z=0;z<=S.L;z+=2)ap.push(X(z).toFixed(1)+","+Y(2*radiusAt(z)).toFixed(1));
+  s+='<polygon fill="rgba(14,124,134,.09)" points="'+X(0)+','+Y(0)+' '+ap.join(" ")+' '+X(S.L)+','+Y(0)+'"/>';
+  s+='<polyline fill="none" stroke="#0e7c86" stroke-width="2.2" points="'+ap.join(" ")+'"/>';
+  s+='<text x="'+(W-pr-4)+'" y="'+(pt+14)+'" fill="#0a5f68" font-size="12" text-anchor="end">действителен профил</text>';
+ }
+ if(MANUAL.profile.length){
+  var mp=MANUAL.profile.map(function(p){return X(p.z).toFixed(1)+","+Y(p.d).toFixed(1)}).join(" ");
+  s+='<polyline fill="none" stroke="rgba(47,59,54,.35)" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(0.8,0.8)" points="'+mp+'"/>';
+  s+='<polyline fill="none" stroke="#2f3b36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="'+mp+'"/>';
+  MANUAL.profile.forEach(function(p){s+=pencilMark(X(p.z),Y(p.d),5)});
+  s+='<text x="'+(pl+8)+'" y="'+(pt+14)+'" fill="#2f3b36" font-size="12">ръчен чертеж'+(MANUAL.targetActive?" (цел)":"")+'</text>';
+ }
+ svg.innerHTML=s;
+ var info=$("boardInfo"),list=$("boardPts");
+ if(!MANUAL.profile.length){
+  info.textContent="Няма начертани точки. Кликни върху мрежата, за да поставиш първата — например началото на стъпало при z = 60 mm, Ø54.";
+  list.textContent="";return;
+ }
+ var maxDev=0,sum=0;
+ MANUAL.profile.forEach(function(p){
+  var dev=Math.abs(2*radiusAt(clamp(p.z,0,S.L))-p.d);
+  maxDev=Math.max(maxDev,dev);sum+=dev;
+ });
+ info.innerHTML="Точки: <b>"+MANUAL.profile.length+"</b>. Отклонение на действителния профил от чертежа в точките: средно Ø"+fmt(sum/MANUAL.profile.length,2)+
+  " mm, максимално Ø"+fmt(maxDev,2)+" mm."+(MANUAL.targetActive?" Чертежът е активна цел — пунктиран е върху струга и „Измери детайла“ сравнява с него.":"");
+ list.textContent="Точки (z → Ø): "+MANUAL.profile.map(function(p){return fmt(p.z,0)+" → Ø"+fmt(p.d,1)}).join(" · ");
+}
+function boardAddPoint(z,d){
+ z=clamp(Math.round(z),0,BOARD.xMax);
+ d=clamp(Math.round(d*2)/2,0,BOARD.yMax);
+ for(var i=0;i<MANUAL.profile.length;i++){
+  if(Math.abs(MANUAL.profile[i].z-z)<=0.6){MANUAL.profile[i].d=d;renderBoard();return}
+ }
+ if(MANUAL.profile.length>=240)return;
+ var pt={z:z,d:d};
+ MANUAL.profile.push(pt);MANUAL.profileOrder.push(pt);
+ MANUAL.profile.sort(function(a,b){return a.z-b.z});
+ renderBoard();
+}
+function boardFromEvent(e){
+ var svg=$("boardSvg"),r=svg.getBoundingClientRect();
+ var vx=(e.clientX-r.left)*BOARD.W/r.width,vy=(e.clientY-r.top)*BOARD.H/r.height;
+ var z=(vx-BOARD.pl)/(BOARD.W-BOARD.pl-BOARD.pr)*BOARD.xMax;
+ var d=(BOARD.H-BOARD.pb-vy)/(BOARD.H-BOARD.pt-BOARD.pb)*BOARD.yMax;
+ return{z:z,d:d};
+}
+function renderMetroManual(){
+ var svg=$("metroSvg");if(!svg)return;
+ var nominal=parseFloat($("nominalD").value)||54;
+ var cls=$("tolClass").value,lim=toleranceLimits(nominal,cls);
+ var W=1000,H=300,pl=66,pr=16,pt=16,pb=42,xMax=Math.max(40,S.L);
+ var devs=MANUAL.metro.map(function(p){return p.d-nominal});
+ var yRange=Math.max(0.05,Math.abs(lim.lo-nominal),Math.abs(lim.hi-nominal));
+ devs.forEach(function(d){yRange=Math.max(yRange,Math.abs(d))});
+ yRange*=1.35;
+ function X(z){return pl+(W-pl-pr)*z/xMax}
+ function Y(dev){return pt+(H-pt-pb)*(0.5-dev/(2*yRange))}
+ var s="",v,stepX=xMax<=220?5:10;
+ for(v=0;v<=xMax+0.001;v+=stepX){
+  var strong=Math.abs(v%20)<0.001;
+  s+='<line x1="'+X(v)+'" y1="'+pt+'" x2="'+X(v)+'" y2="'+(H-pb)+'" stroke="rgba(30,110,120,'+(strong?0.36:0.14)+')"/>';
+  if(strong)s+='<text x="'+X(v)+'" y="'+(H-pb+18)+'" fill="#54685e" font-size="11" text-anchor="middle">'+fmt(v,0)+'</text>';
+ }
+ var steps=[0.01,0.02,0.05,0.1,0.2,0.5,1],yStep=1;
+ for(var i=0;i<steps.length;i++)if(2*yRange/steps[i]<=14){yStep=steps[i];break}
+ for(v=-Math.floor(yRange/yStep)*yStep;v<=yRange+0.0001;v+=yStep){
+  s+='<line x1="'+pl+'" y1="'+Y(v)+'" x2="'+(W-pr)+'" y2="'+Y(v)+'" stroke="rgba(30,110,120,.16)"/>';
+  s+='<text x="'+(pl-7)+'" y="'+(Y(v)+4)+'" fill="#54685e" font-size="11" text-anchor="end">'+(v>0?"+":"")+fmt(v,yStep<0.1?2:1)+'</text>';
+ }
+ s+='<rect x="'+pl+'" y="'+Y(lim.hi-nominal)+'" width="'+(W-pl-pr)+'" height="'+Math.max(1,Y(lim.lo-nominal)-Y(lim.hi-nominal))+'" fill="rgba(30,160,90,.14)"/>';
+ s+='<line x1="'+pl+'" y1="'+Y(lim.hi-nominal)+'" x2="'+(W-pr)+'" y2="'+Y(lim.hi-nominal)+'" stroke="#1e8a4c" stroke-dasharray="6 4"/>';
+ s+='<line x1="'+pl+'" y1="'+Y(lim.lo-nominal)+'" x2="'+(W-pr)+'" y2="'+Y(lim.lo-nominal)+'" stroke="#1e8a4c" stroke-dasharray="6 4"/>';
+ s+='<line x1="'+pl+'" y1="'+Y(0)+'" x2="'+(W-pr)+'" y2="'+Y(0)+'" stroke="#43584e" stroke-width="1.8"/>';
+ s+='<line x1="'+pl+'" y1="'+pt+'" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#43584e" stroke-width="1.8"/>';
+ s+='<text x="'+((W+pl)/2)+'" y="'+(H-6)+'" fill="#33463e" font-size="12" text-anchor="middle">сечение z от патронника, mm</text>';
+ s+='<text x="22" y="'+(H/2)+'" fill="#33463e" font-size="12" text-anchor="middle" transform="rotate(-90 22 '+(H/2)+')">откл. от Ø'+fmt(nominal,1)+', mm</text>';
+ s+='<text x="'+(W-pr-4)+'" y="'+(pt+14)+'" fill="#177245" font-size="12" text-anchor="end">поле '+cls+'</text>';
+ if(MANUAL.metro.length){
+  var sorted=MANUAL.metro.slice().sort(function(a,b){return a.z-b.z});
+  s+='<polyline fill="none" stroke="rgba(47,59,54,.55)" stroke-width="1.8" stroke-dasharray="7 5" stroke-linejoin="round" points="'+
+   sorted.map(function(p){return X(p.z).toFixed(1)+","+Y(p.d-nominal).toFixed(1)}).join(" ")+'"/>';
+  MANUAL.metro.forEach(function(p){s+=pencilMark(X(p.z),Y(p.d-nominal),5.5)});
+ }
+ svg.innerHTML=s;
+ var list=$("metroPts");
+ if(!MANUAL.metro.length){list.textContent="Няма ръчно нанесени измервания.";return}
+ list.textContent="Нанесени точки: "+MANUAL.metro.map(function(p){
+  var dev=p.d-nominal,ok=p.d>=lim.lo&&p.d<=lim.hi;
+  return "z="+fmt(p.z,0)+" → Ø"+fmt(p.d,2)+" ("+(dev>=0?"+":"")+fmt(dev,2)+", "+(ok?"в допуск":"ИЗВЪН")+")";
+ }).join(" · ");
+}
+function renderGraphPts(){
+ var el=$("graphPts");if(!el)return;
+ if(!MANUAL.ra.length&&!MANUAL.pc.length){el.textContent="Няма ръчно нанесени точки по графиките.";return}
+ el.textContent="Ръчни точки — Ra(f): "+(MANUAL.ra.map(function(p){return "("+fmt(p[0],2)+"; "+fmt(p[1],1)+")"}).join(" ")||"—")+
+  " · Pc(Vc): "+(MANUAL.pc.map(function(p){return "("+fmt(p[0],0)+"; "+fmt(p[1],2)+")"}).join(" ")||"—");
+}
+function graphClick(which){
+ return function(e){
+  if(!MANUAL.graphManual)return;
+  var svg=e.currentTarget,r=svg.getBoundingClientRect(),sc=GRAPH_SCALE[which];
+  var vx=(e.clientX-r.left)*520/r.width,vy=(e.clientY-r.top)*300/r.height;
+  var x=(vx-66)/(520-66-14)*sc.xMax,y=(300-42-vy)/(300-16-42)*sc.yMax;
+  if(x<0||y<0||x>sc.xMax||y>sc.yMax)return;
+  if(which==="ra"){x=Math.round(x*100)/100;y=Math.round(y*10)/10}
+  else{x=Math.round(x/5)*5;y=Math.round(y*20)/20}
+  MANUAL[which].push([x,y]);MANUAL.graphOrder.push(which);
+  renderGraphPts();updateScience();
+  log("Ръчно нанесена точка върху "+(which==="ra"?"Ra(f): f="+fmt(x,2)+" mm/rev, Ra="+fmt(y,1)+" µm":"Pc(Vc): Vc="+fmt(x,0)+" m/min, Pc="+fmt(y,2)+" kW")+".","ok");
+ };
+}
+function initManual(){
+ var svg=$("boardSvg"),lastZ=null;
+ svg.addEventListener("pointerdown",function(e){
+  MANUAL.boardDrag=true;svg.setPointerCapture(e.pointerId);
+  var p=boardFromEvent(e);lastZ=Math.round(p.z);boardAddPoint(p.z,p.d);e.preventDefault();
+ });
+ svg.addEventListener("pointermove",function(e){
+  if(!MANUAL.boardDrag)return;
+  var p=boardFromEvent(e);
+  if(Math.abs(Math.round(p.z)-lastZ)>=1){lastZ=Math.round(p.z);boardAddPoint(p.z,p.d)}
+ });
+ function endDrag(){MANUAL.boardDrag=false;renderBoard()}
+ svg.addEventListener("pointerup",endDrag);
+ svg.addEventListener("pointercancel",endDrag);
+ $("btnBoardUndo").addEventListener("click",function(){
+  var pt=MANUAL.profileOrder.pop();
+  if(pt)MANUAL.profile=MANUAL.profile.filter(function(p){return p!==pt});
+  renderBoard();
+ });
+ $("btnBoardClear").addEventListener("click",function(){
+  MANUAL.profile=[];MANUAL.profileOrder=[];renderBoard();
+  log("Ръчният чертеж е изтрит от дъската.","warn");
+ });
+ $("btnBoardTarget").addEventListener("click",function(){
+  if(MANUAL.profile.length<2){log("Първо начертай поне две точки на чертожната дъска.","warn");return}
+  MANUAL.targetActive=!MANUAL.targetActive;
+  this.classList.toggle("on",MANUAL.targetActive);
+  this.textContent=MANUAL.targetActive?"Цел: ръчният чертеж (вкл.)":"Използвай като цел на упражнението";
+  renderBoard();
+  log(MANUAL.targetActive?"Ръчният чертеж е цел: пунктиран е върху детайла, а „Измери детайла“ сравнява с него.":
+   "Ръчният чертеж вече не е цел; важи заданието на упражнението.","ok");
+ });
+ $("btnBoardActual").addEventListener("click",function(){
+  MANUAL.showActual=!MANUAL.showActual;
+  this.classList.toggle("on",MANUAL.showActual);
+  this.textContent="Действителен профил: "+(MANUAL.showActual?"покажи":"скрий");
+  renderBoard();
+ });
+ /* метрология: ръчни измервания */
+ $("btnMetroAdd").addEventListener("click",function(){
+  var z=parseFloat(String($("metroZ").value).replace(",","."));
+  var d=parseFloat(String($("metroD").value).replace(",","."));
+  if(!(z>=0)||!(d>0)){log("Въведи сечение z и измерен диаметър Ø, после нанеси точката.","warn");return}
+  MANUAL.metro.push({z:clamp(z,0,S.L),d:d});
+  renderMetroManual();
+  log("Нанесена измервателна точка: z="+fmt(z,0)+" mm, Ø"+fmt(d,2)+" mm.","ok");
+ });
+ $("btnMetroFromSim").addEventListener("click",function(){
+  var z=clamp(parseFloat($("metroZ").value)||0,0,S.L);
+  $("metroD").value=(2*radiusAt(z)).toFixed(2);
+  log("Полето е попълнено с действителния диаметър в сечение z="+fmt(z,0)+" mm — натисни „Нанеси точката“, за да я поставиш върху графиката.","");
+ });
+ $("btnMetroUndo").addEventListener("click",function(){MANUAL.metro.pop();renderMetroManual()});
+ $("btnMetroClear").addEventListener("click",function(){MANUAL.metro=[];renderMetroManual()});
+ ["nominalD","tolClass"].forEach(function(id){
+  $(id).addEventListener("change",renderMetroManual);
+  $(id).addEventListener("input",renderMetroManual);
+ });
+ /* графики: ръчни точки */
+ $("graphRa").addEventListener("click",graphClick("ra"));
+ $("graphPc").addEventListener("click",graphClick("pc"));
+ $("btnGraphManual").addEventListener("click",function(){
+  MANUAL.graphManual=!MANUAL.graphManual;
+  this.classList.toggle("on",MANUAL.graphManual);
+  this.textContent="✎ Ръчно нанасяне на точки: "+(MANUAL.graphManual?"вкл. — кликай върху графиката":"изкл.");
+  $("graphRa").classList.toggle("manual-on",MANUAL.graphManual);
+  $("graphPc").classList.toggle("manual-on",MANUAL.graphManual);
+ });
+ $("btnGraphCurve").addEventListener("click",function(){
+  MANUAL.showCurve=!MANUAL.showCurve;
+  this.classList.toggle("on",MANUAL.showCurve);
+  this.textContent="Автоматична крива: "+(MANUAL.showCurve?"покажи":"скрий");
+  updateScience();
+ });
+ $("btnGraphPointNow").addEventListener("click",function(){
+  var c=calcScience();
+  MANUAL.ra.push([Math.round(c.f*100)/100,Math.round(c.Ra*10)/10]);MANUAL.graphOrder.push("ra");
+  MANUAL.pc.push([Math.round(c.Vc/5)*5,Math.round(c.Pc*20)/20]);MANUAL.graphOrder.push("pc");
+  renderGraphPts();updateScience();
+  log("Текущият режим е нанесен като точка и на двете графики: f="+fmt(c.f,2)+", Ra="+fmt(c.Ra,1)+" µm; Vc="+fmt(c.Vc,0)+" m/min, Pc="+fmt(c.Pc,2)+" kW.","ok");
+ });
+ $("btnGraphUndo").addEventListener("click",function(){
+  var which=MANUAL.graphOrder.pop();
+  if(which)MANUAL[which].pop();
+  renderGraphPts();updateScience();
+ });
+ $("btnGraphClear").addEventListener("click",function(){
+  MANUAL.ra=[];MANUAL.pc=[];MANUAL.graphOrder=[];
+  renderGraphPts();updateScience();
+ });
+ renderBoard();renderMetroManual();renderGraphPts();
 }
 
 /* ---------- Старт ---------- */
@@ -2383,6 +2826,7 @@ buildUI();
 window.addEventListener("resize",syncFeedLever);
 newBlank(60,160,true);
 initScience();
+initManual();
 syncFeedBtn();
 var lastT=performance.now();
 function frame(now){
