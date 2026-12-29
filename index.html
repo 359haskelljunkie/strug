@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
-<meta name="author" content="Sam Lin <samlin0925@gmail.com>">
+<meta name="author" content="Sam Lin">
 <meta name="description" content="3D conventional lathe simulator for teaching: handwheels, levers, DRO, demos. Traditional Chinese / Simplified Chinese / English.">
 <title>Пулт за управление на Струга на Еви — Optimum D 420 × 1500 DPA</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -129,8 +129,11 @@ body.noscroll{overflow:hidden}
 .cv2d.hide{display:none}
 .stage.mode2d .hud,.stage.mode2d .camchips,.stage.mode2d .camsel,
 .stage.mode2d #bCam,.stage.mode2d #bCamReset,.stage.mode2d .pip,
+.stage.mode2d #bPip,.stage.mode2d #bLock,
 .stage.mode2d #labels,.stage.mode2d .fmark{display:none!important}
-.v2bar{position:absolute;left:10px;top:10px;z-index:7;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 190px)}
+.v2bar{position:absolute;left:10px;top:10px;z-index:7;display:flex;flex-wrap:nowrap;gap:5px;max-width:calc(100% - 190px);overflow-x:auto;scrollbar-width:none}
+.v2bar::-webkit-scrollbar{display:none}
+.v2bar button{flex:none}
 .v2bar.hide{display:none}
 .v2bar button{background:rgba(29,42,48,.88);color:#fff;border:1px solid rgba(255,255,255,.25);
   border-radius:7px;padding:7px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:36px}
@@ -1019,6 +1022,37 @@ html,body{overscroll-behavior:none!important}
   body.noscroll .dock .estop{padding:6px 12px!important;font-size:12.5px!important}
   body.noscroll .dock .seg button,body.noscroll .dock .big{padding:4px 8px!important;font-size:12px!important}
 }
+
+/* Телефон 2D v7: ЕДНА компактна лента, нищо не се застъпва.
+   Преди в 2D на телефон се наслагваха три неща: лентата v2bar горе вляво
+   (Захранване/Ход/Стоп/Обрат/Охлаждане/Авариен стоп, преливаща на втори
+   ред), бутоните на сцената горе вдясно (3D/Детайл А/Шублер/Цял екран/
+   Панел) и овалните Напред/Стоп/Назад/Авариен стоп на пулта (v4) вляво
+   по средата — машината беше скрита зад бутони.
+   Сега в 2D на телефон: пултът (докът) и жълтата лента изчезват изцяло,
+   горе остава един ред — v2bar вляво, 3D/Шублер/Цял екран/Панел вдясно,
+   машината се вижда цяла, ръчките Z/X долу са свободни. */
+@media (pointer:coarse) and (max-width:760px),
+       (pointer:coarse) and (orientation:landscape) and (max-height:640px) and (max-width:1200px){
+  .cmain:has(.stage.mode2d) .dock{display:none!important}
+  .cmain:has(.stage.mode2d) .nextbar{display:none!important}
+  .stage.mode2d .v2bar{left:6px!important;top:6px!important;right:auto!important;
+    max-width:calc(100% - 286px)!important;gap:4px!important}
+  .stage.mode2d .v2bar button{min-height:34px!important;padding:4px 8px!important;
+    font-size:11.5px!important;border-radius:999px!important}
+  .stage.mode2d .v2bar .v2tx{display:none!important}
+  .stage.mode2d .stagebtns{top:6px!important;right:6px!important;left:auto!important;
+    max-width:none!important;flex-wrap:nowrap!important;gap:4px!important}
+  .stage.mode2d .stagebtns button{min-height:34px!important;padding:4px 8px!important;
+    font-size:11.5px!important}
+  .stage.mode2d .calbar{bottom:54px!important}
+}
+/* Телефон 2D портрет: лентата е цял ред горе, бутоните на сцената са
+   втори ред вдясно — пак без застъпване, машината започва под тях. */
+@media (pointer:coarse) and (max-width:760px) and (orientation:portrait){
+  .stage.mode2d .v2bar{left:6px!important;right:6px!important;max-width:none!important}
+  .stage.mode2d .stagebtns{top:46px!important}
+}
 /* dark.css — Тъмна тема за менютата (като mechsimulator). Само интерфейсът;
    3D сцената не се пипа. Включва се с html[data-theme="dark"]. */
 html[data-theme="dark"]{
@@ -1098,11 +1132,11 @@ html[data-theme="dark"] .calc-est{background:var(--amber2);color:#f0d48a}
       </div>
       <canvas id="cv2d" class="cv2d hide" data-noi18n aria-label="2D изглед на струга"></canvas>
       <div class="v2bar hide" id="v2bar" data-noi18n>
-        <button data-v2="power" title="Главно захранване (шалтер)">⏻ Захранване</button>
+        <button data-v2="power" title="Главно захранване (шалтер)">⏻<span class="v2tx"> Захранване</span></button>
         <button data-v2="fwd" title="Шпиндел напред">▲ Ход</button>
         <button data-v2="stop" title="Шпиндел стоп">■ Стоп</button>
         <button data-v2="rev" title="Шпиндел обратно">▼ Обрат</button>
-        <button data-v2="cool" title="Охлаждаща течност">💧 Охлаждане</button>
+        <button data-v2="cool" title="Охлаждаща течност">💧<span class="v2tx"> Охлаждане</span></button>
         <button data-v2="estop" class="v2estop" title="Авариен стоп">Авариен стоп</button>
       </div>
       <div class="stagebtns">
@@ -3517,8 +3551,10 @@ function updWear(){
    開啟時：解析度上限 1 倍、不畫陰影、最多約 30 fps、工件網格較粗且較少重建。
    反鋸齒只能在建立 WebGL 時決定，所以重新整理頁面後才會跟著關掉。 */
 const GFX={low:(()=>{try{return localStorage.getItem('lathe-gfx-low')==='1';}catch(e){return false;}})(),hooks:[]};
+/* Сила на ambient occlusion (0 при ниско качество) — споделен uniform за шейдърите. */
+const AO={value:GFX.low?0:1};
 function setLowGfx(on){
-  GFX.low=!!on;try{localStorage.setItem('lathe-gfx-low',GFX.low?'1':'0');}catch(e){}
+  GFX.low=!!on;AO.value=GFX.low?0:1;try{localStorage.setItem('lathe-gfx-low',GFX.low?'1':'0');}catch(e){}
   GFX.hooks.forEach(f=>f(GFX.low));
 }
 function onGfx(f){GFX.hooks.push(f);}
@@ -3639,6 +3675,79 @@ function mergeStatic(root,keep){
   });
 }
 function hash(a,b){const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s);}
+/* ---------- Ambient occlusion (лек, baked стил) ----------
+   SSAO postprocessing е тежък за телефон и чупи MSAA, затова AO се смята
+   в шейдъра на материала върху НЕпряката светлина (като истински aoMap):
+   повърхности надолу и ниско до пода (цокли, под леглото, ъгли) получават
+   по-малко околна светлина. Без допълнителни render pass-ове; силата е
+   споделен uniform и става 0 при ниско качество. */
+function aoPatch(mat){
+  if(!mat||!mat.isMeshStandardMaterial||mat.userData.aoPatched)return mat;
+  mat.userData.aoPatched=true;
+  const prev=mat.onBeforeCompile;
+  mat.onBeforeCompile=(shader,renderer)=>{
+    if(prev)prev(shader,renderer);
+    shader.uniforms.uAoK=AO;
+    shader.vertexShader='varying vec3 vAoWPos;varying vec3 vAoWNor;\n'+shader.vertexShader.replace(
+      '#include <worldpos_vertex>',
+      `#include <worldpos_vertex>
+       { vec4 aoWP=modelMatrix*vec4(transformed,1.0);
+         vec3 aoWN=mat3(modelMatrix)*objectNormal;
+         #ifdef USE_INSTANCING
+           aoWP=modelMatrix*instanceMatrix*vec4(transformed,1.0);
+           aoWN=mat3(modelMatrix)*mat3(instanceMatrix)*objectNormal;
+         #endif
+         vAoWPos=aoWP.xyz; vAoWNor=normalize(aoWN); }`);
+    shader.fragmentShader='varying vec3 vAoWPos;varying vec3 vAoWNor;uniform float uAoK;\n'+shader.fragmentShader.replace(
+      '#include <aomap_fragment>',
+      `#include <aomap_fragment>
+       { float aoDown=clamp(vAoWNor.y,-1.0,1.0)*0.5+0.5;              /* надолу=0, нагоре=1 */
+         float aoH=smoothstep(-1010.0,-320.0,vAoWPos.y);              /* 0 при пода, 1 нагоре */
+         float aoVert=1.0-abs(vAoWNor.y);                             /* вертикални стени */
+         float ao=mix(0.66,1.0,aoDown);                               /* подове/долни страни по-тъмни */
+         ao*=mix(1.0,mix(0.60,1.0,aoH),aoVert);                       /* цокли и стени при пода */
+         ao=mix(1.0,ao,uAoK);
+         reflectedLight.indirectDiffuse*=ao;
+         #if defined( USE_ENVMAP ) && defined( STANDARD )
+           float aoDotNV=saturate(dot(geometryNormal,geometryViewDir));
+           reflectedLight.indirectSpecular*=computeSpecularOcclusion(aoDotNV,ao,material.roughness);
+         #endif
+       }`);
+  };
+  mat.customProgramCacheKey=()=>'ao1';
+  return mat;
+}
+function applySceneAO(scene){
+  const seen=new Set();
+  scene.traverse(o=>{
+    const ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    ms.forEach(m=>{if(!seen.has(m.uuid)){seen.add(m.uuid);aoPatch(m);}});
+  });
+}
+/* Контактна сянка: мека тъмна елипса на пода под машина/мебел (baked AO).
+   renderOrder и depthWrite=false, за да не се бие с пода и линиите. */
+let aoBlobTex=null,aoStripTex=null;
+function contactShadow(parent,w,d,x,z,opacity=0.45,y=-995.5){
+  if(!aoBlobTex)aoBlobTex=canvasTex(256,256,(g)=>{
+    const gr=g.createRadialGradient(128,128,10,128,128,128);
+    gr.addColorStop(0,'rgba(0,0,0,0.85)');gr.addColorStop(0.55,'rgba(0,0,0,0.45)');
+    gr.addColorStop(0.82,'rgba(0,0,0,0.16)');gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.fillRect(0,0,256,256);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
+    new THREE.MeshBasicMaterial({map:aoBlobTex,transparent:true,opacity,depthWrite:false}));
+  m.rotation.x=-PI/2;m.position.set(x,y,z);m.renderOrder=2;parent.add(m);return m;
+}
+/* AO ивица в ъгъла стена/под: тъмно долу, избледнява нагоре. */
+function aoWallStrip(parent,w,h,x,y,z,ry=0,opacity=0.5){
+  if(!aoStripTex)aoStripTex=canvasTex(64,256,(g)=>{
+    const gr=g.createLinearGradient(0,256,0,0);
+    gr.addColorStop(0,'rgba(0,0,0,0.8)');gr.addColorStop(0.45,'rgba(0,0,0,0.32)');
+    gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.fillRect(0,0,64,256);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:aoStripTex,transparent:true,opacity,depthWrite:false}));
+  m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=2;parent.add(m);return m;
+}
 /* ===== render/three/workshop.js ===== */
 /**
  * Уютна работилничка около струга — само сцена/фон, като в mechsimulator.com.
@@ -4029,6 +4138,14 @@ function buildWorkshop(scene,M){
   const warm=new THREE.PointLight(0xffd9a0,2.6e5,3400,1.9);
   warm.position.set(120,620,-120);scene.add(warm);
 
+  /* Контактни сенки под мебелите (baked AO) — в detail, крият се при ниско качество */
+  contactShadow(detail,940,600,1285,-375,0.46);   /* тезгях */
+  contactShadow(detail,640,440,-1270,-515,0.5);   /* рафт/шкаф */
+  contactShadow(detail,500,380,1205,-55,0.44);    /* сандък */
+  contactShadow(detail,360,360,1060,335,0.4);     /* кофа за стружки */
+  contactShadow(detail,420,340,1250,-95,0.36);    /* стойка с пръти */
+  contactShadow(detail,300,300,930,-555,0.4);      /* кофа до стената */
+
   /* Ниско качество: дреболиите изчезват, стените/подът/лампата остават */
   const applyQ=low=>{detail.visible=!low;warm.intensity=low?1.2e5:2.6e5;};
   applyQ(GFX.low);onGfx(applyQ);
@@ -4082,7 +4199,7 @@ function init3D(){
   let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:!GFX.low});}catch(e){stage.insertAdjacentHTML('beforeend','<div class="err3d">此瀏覽器無法啟用 WebGL 3D 顯示，請改用電腦版 Chrome／Edge／Safari。</div>');return;}
   renderer.setPixelRatio(Math.min(GFX.low?1:2,window.devicePixelRatio||1));
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
   stage.prepend(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color('#d9ded2');scene.fog=new THREE.Fog('#d9ded2',5600,11500);
@@ -4094,10 +4211,10 @@ function init3D(){
   strip(0,6,2,10,1.6,14);strip(-6,3,4,7,1.1,8,0xeef1f3);strip(6,2.5,-3,7,1.1,6,0xe8ecef);strip(0,1,7,12,1.2,4);
   scene.environment=pm.fromScene(envScene,0.06).texture;
   const cam=new THREE.PerspectiveCamera(32,1.6,10,12000);
-  const hemi=new THREE.HemisphereLight(0xf5efe2,0x55504a,0.78);scene.add(hemi);
-  const sun=new THREE.DirectionalLight(0xfff0d8,2.55);sun.position.set(-1250,1850,1050);sun.castShadow=!GFX.low;{const sm=Math.min(screen.width,screen.height)<=600?1024:2048;sun.shadow.mapSize.set(sm,sm);}
+  const hemi=new THREE.HemisphereLight(0xf5efe2,0x55504a,0.66); /* по-малко запълване = по-дълбоки, реалистични сенки */scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xfff0d8,2.75);sun.position.set(-1250,1850,1050);sun.castShadow=!GFX.low;{const mn=Math.min(screen.width,screen.height),sm=mn<=600?1024:(mn<=900?2048:3072);sun.shadow.mapSize.set(sm,sm);} /* по-голяма shadow карта на десктоп, лека на телефон */
   Object.assign(sun.shadow.camera,{left:-1600,right:1600,top:1400,bottom:-1400,near:200,far:5200});sun.shadow.bias=-0.0002;sun.shadow.normalBias=1.2;sun.shadow.radius=9;scene.add(sun);
-  const fill=new THREE.DirectionalLight(0xdfe8ee,0.72);fill.position.set(1300,520,1000);scene.add(fill);
+  const fill=new THREE.DirectionalLight(0xdfe8ee,0.52);fill.position.set(1300,520,1000);scene.add(fill);
   const rim=new THREE.DirectionalLight(0xfff4e0,0.62);rim.position.set(-400,900,-1400);scene.add(rim);
   const work=new THREE.PointLight(0xf3efe4,0,1800,1.6);work.position.set(120,420,420);scene.add(work);
   const P=PAINTS[MACHINE.paint];
@@ -4127,9 +4244,19 @@ function init3D(){
   buildWorkshop(scene,M);   /* красива работилничка + светлосенки; камера/управление не се пипат */
   /* 地板與安全線 */
   const fl=addMesh(G,new THREE.PlaneGeometry(3700,2800),M.floor,260,-1000,240,false);fl.rotation.x=-PI/2;fl.receiveShadow=true;
-  const blobTex=canvasTex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,20,128,128,128);gr.addColorStop(0,'rgba(0,0,0,0.42)');gr.addColorStop(0.65,'rgba(0,0,0,0.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
-  const blob=new THREE.Mesh(new THREE.PlaneGeometry(2100,950),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false}));
-  blob.rotation.x=-PI/2;blob.position.set(190,-996,0);G.add(blob);
+  /* Контактни сенки (baked AO): мека голяма сянка, изместена по посоката на
+     слънцето (+x/-z), по-тъмни петна под основите и AO в ъглите стена/под.
+     Групата се крие при ниско качество. */
+  const aoG=new THREE.Group();aoG.name='contactAO';scene.add(aoG);
+  contactShadow(aoG,2350,1080,320,-70,0.42,-996);
+  contactShadow(aoG,560,600,-195,10,0.5,-995.5);
+  contactShadow(aoG,520,600,585,10,0.5,-995.5);
+  contactShadow(aoG,980,560,195,-10,0.34,-995.8);
+  aoWallStrip(aoG,4600,460,200,-775,-709,0,0.5);
+  contactShadow(aoG,4600,560,200,-455,0.36,-995.8);
+  aoWallStrip(aoG,1900,460,-1638,-775,180,PI/2,0.45);
+  aoWallStrip(aoG,2100,460,1808,-775,120,-PI/2,0.45);
+  aoG.visible=!GFX.low;onGfx(low=>{aoG.visible=!low;});
   [[-560,980,-480,-450],[-560,980,560,590],[-560,-530,-480,590],[950,980,-480,590]].forEach(([x0,x1,z0,z1])=>{const l=addMesh(G,new THREE.PlaneGeometry(x1-x0,z1-z0),M.line,(x0+x1)/2,-997,(z0+z1)/2,false);l.rotation.x=-PI/2;});
   /* Основи: Optimum — шкафове с лилава лента; С11МТ — тежки ляти основи
      с цокли, вратички и свързваща греда с ниша за стружки (по рендера). */
@@ -4273,7 +4400,7 @@ function init3D(){
   const shade=new THREE.ConeGeometry(34,46,24,1,true);const sh=addMesh(lampG,shade,M.paint2,-60,305,-95);sh.material=std('#3d454b',0.3,0.5,{side:THREE.DoubleSide});sh.rotation.x=-0.5;
   const bulb=sph(lampG,M.bulb,14,-60,298,-88);
   setIA(lampG,'lamp','工作燈','點一下 開／關');
-  const spot=new THREE.SpotLight(0xfff0d0,0,1800,0.55,0.5,1.2);spot.position.set(-60,295,-85);spot.castShadow=false;scene.add(spot);scene.add(spot.target);
+  const spot=new THREE.SpotLight(0xfff0d0,0,1800,0.55,0.5,1.2);spot.position.set(-60,295,-85);spot.castShadow=false;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=60;spot.shadow.camera.far=1400;spot.shadow.bias=-0.0004;spot.shadow.normalBias=1.5;scene.add(spot);scene.add(spot.target); /* сянка от работната лампа, включва се със самата лампа (workpiece-mesh) */
   /* 掛輪箱、油窗、櫃門、進給方向手柄 */
   box(G,M.paint,-352,-322,-187,125,-145,145,10);
   plate(G,canvasTex(256,64,(g,w,h)=>{g.fillStyle='#f4f1e8';g.fillRect(0,0,w,h);g.strokeStyle='#111';g.lineWidth=5;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#111';g.font='800 34px '+PLATE_FONT;g.textAlign='center';plateText(g,'掛輪箱',w/2,52,w-20,true);}),60,15,-353,60,0,-PI/2);
@@ -4489,6 +4616,7 @@ function init3D(){
   ctl.addEventListener('start',()=>{R3.follow=false;camFree();});
   R3.ctl=ctl;setTimeout(initMobileView,0);
   applyPaint(MACHINE.paint);setCam('op',true);rebuildJaws();buildTool();buildWork();
+  applySceneAO(scene);Object.values(M).forEach(aoPatch); /* ambient occlusion върху всички материали */
 }
 function applyPaint(k){const P=PAINTS[k],M=R3.M;
   if(k==='c11'&&M._worn){[M.paint,M.paint2,M.base,M.trim].forEach(m=>{m.map=M._worn;m.needsUpdate=true;});
@@ -4756,7 +4884,7 @@ function sync3D(){
     R3.drillG.position.x=S.tz-g.tsZ;R3.twheel.rotation.z=-(hwPos('z')/TW)*2*PI;}
   else R3.twheel.rotation.z=TC.wa;   // 頂心模式：手輪轉到哪就停在哪（centre.js centreWheel）
   // 燈
-  R3.bulb.material.emissiveIntensity=S.light?2.5:0;R3.spot.intensity=S.light?3.5e4:0;R3.spot.target.position.set(S.tz,0,S.tx);
+  R3.bulb.material.emissiveIntensity=S.light?2.5:0;R3.spot.intensity=S.light?3.5e4:0;R3.spot.castShadow=!!S.light&&!GFX.low;R3.spot.target.position.set(S.tz,0,S.tx);
   R3.scene.background.set(S.light?'#cdd5db':'#9aa3aa');
   drawDRO();
   {const m=S.toolMat==='carb'?M.insert:M.hss;m.emissive.set('#ff3c00');m.emissiveIntensity=wearOn()&&!ACC.broken?Math.max(0,WEAR.heat-0.65)*3:0;}   // 刀尖過熱：燒紅
@@ -6173,7 +6301,8 @@ function demoStart(id){
   if(S.running&&!S.demo){msg('請先暫停目前的加工。','warn');return;}
   if(TASK){setTask(null);taskUI();log('已結束加工任務（開始 DEMO）','info');}
   S.demo=null;abortProg();accReset();
-  Object.assign(S,{mat:d.mat,D:d.D,L:d.L,toolMat:'carb',tail:false,estop:false,autoFeed:0,halfNut:false,hnWait:false,op:'turn',sim:20});
+  // Демо на 2× (не 20×): спокойно, да се вижда рязането; потребителят може да ускори от selSim.
+  Object.assign(S,{mat:d.mat,D:d.D,L:d.L,toolMat:'carb',tail:false,estop:false,autoFeed:0,halfNut:false,hnWait:false,op:'turn',sim:2});
   $('#selTool').value='carb';FJ.on=false;S.rear=0;newStock(true);
   Object.assign(S,{power:true,keyIn:false,grip:100,guard:true,coolant:d.mat!=='fc250',spindle:1});
   syncCondUI();opgrid();updToolbar();syncManualUI();
@@ -7822,14 +7951,19 @@ function draw2D(){
   for(let y=0.5;y<H;y+=26){g.moveTo(0,y);g.lineTo(W,y);}
   g.stroke();
 
-  /* геометрия: z по хоризонтала (патронникът е при z=0), радиус по вертикала */
-  const wheelR=clamp(Math.min(W,H)*0.155,42,80);
-  const wheelY=H-wheelR-40;
-  const topPad=58,availH=wheelY-wheelR-14-topPad;
-  const axisY=topPad+availH*0.40,bedY=axisY+availH*0.40,baseBot=topPad+availH;
+  /* геометрия: z по хоризонтала (патронникът е при z=0), радиус по вертикала.
+     На телефон (compact) горе има само един ред бутони, ръчките са по-малки
+     и машината получава цялата средна височина, без да влиза под бутоните. */
+  const compact=H<500||W<760,portrait=compact&&W<680;
+  const wheelR=compact?clamp(Math.min(W*0.13,H*0.125),36,52)
+                       :clamp(Math.min(W,H)*0.155,42,80);
+  const wheelY=H-wheelR-(compact?34:40);
+  const topPad=portrait?108:compact?48:58,availH=wheelY-wheelR-12-topPad;
+  const axisY=topPad+availH*(compact?0.44:0.40);
+  const bedY=topPad+availH*(compact?0.78:0.80),baseBot=topPad+availH;
   const zMin=-200,zMax=Math.max(ST.L0+185,S.tz+95);
   const sx=(W-24)/(zMax-zMin),ox=12-zMin*sx;
-  const sy=Math.min(sx*2.4,availH*0.32/Math.max(ST.R0,12));
+  const sy=Math.min(sx*2.4,availH*(compact?0.27:0.32)/Math.max(ST.R0,12));
   const X=z=>ox+z*sx,Y=r=>axisY+r*sy;
   const e=endZ(),mat=MAT[S.mat];
 
@@ -7837,7 +7971,8 @@ function draw2D(){
   g.fillStyle=paintD;g.strokeStyle=C.line;g.lineWidth=1.5;
   for(const[zx1,zx2]of[[-192,-30],[ST.L0+35,ST.L0+165]]){
     v2rr(g,X(zx1),bedY+16,(zx2-zx1)*sx,baseBot-bedY-16,5);g.fill();g.stroke();
-    g.strokeRect(X(zx1)+7,bedY+26,(zx2-zx1)*sx-14,baseBot-bedY-42);}
+    if(baseBot-bedY>52)
+      g.strokeRect(X(zx1)+7,bedY+26,(zx2-zx1)*sx-14,baseBot-bedY-42);}
   if(!c11){g.fillStyle='#c2188b';g.fillRect(X(-192),bedY+16,(ST.L0+357)*sx,7);}
   g.fillStyle=paint;v2rr(g,X(-198),bedY-8,(zMax+198)*sx-4,26,4);g.fill();g.stroke();
   g.fillStyle=C.steel;g.fillRect(X(-198),bedY-13,(zMax+198)*sx-4,5);   /* направляващи */
@@ -7848,28 +7983,30 @@ function draw2D(){
   for(let z=-176;z<zMax-10;z+=7){g.moveTo(X(z),bedY+26);g.lineTo(X(z+4),bedY+34);}
   g.stroke();
 
-  /* бабка */
-  const hbTop=axisY-Math.max(52,ST.R0*sy+30);
+  /* бабка (върхът никога не влиза под реда с бутоните) */
+  const hbTop=Math.max(topPad-4,axisY-Math.max(52,ST.R0*sy+30));
   g.fillStyle=paint;v2rr(g,X(-196),hbTop,X(-40)-X(-196),bedY+16-hbTop,8);g.fill();
   g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();
   g.fillStyle=paintD;v2rr(g,X(-196),hbTop,X(-40)-X(-196),16,8);g.fill();
   /* табелка на машината */
+  const plateY=hbTop+(compact?20:24);
   g.fillStyle='#f4f1e8';const pw=Math.min(X(-40)-X(-196)-16,190);
-  g.fillRect(X(-188),hbTop+24,pw,22);g.strokeStyle='#1d2a30';g.lineWidth=2;
-  g.strokeRect(X(-188),hbTop+24,pw,22);
-  v2txt(g,MACHINE.plate,X(-188)+pw/2,hbTop+36,Math.min(12,pw*1.65/MACHINE.plate.length),'#14181a');
-  /* панел с таблица и бутони */
+  g.fillRect(X(-188),plateY,pw,22);g.strokeStyle='#1d2a30';g.lineWidth=2;
+  g.strokeRect(X(-188),plateY,pw,22);
+  v2txt(g,MACHINE.plate,X(-188)+pw/2,plateY+12,Math.min(12,pw*1.65/MACHINE.plate.length),'#14181a');
+  /* панел с таблица и бутони (на телефон по-нисък, да не излиза от бабката) */
+  const panY=plateY+28,panH=compact?34:44;
   g.fillStyle=dark?'#22333f':'#d8d2c2';
-  g.fillRect(X(-188),hbTop+54,pw*0.62,44);g.strokeStyle=C.line;g.lineWidth=1;
-  g.strokeRect(X(-188),hbTop+54,pw*0.62,44);
+  g.fillRect(X(-188),panY,pw*0.62,panH);g.strokeStyle=C.line;g.lineWidth=1;
+  g.strokeRect(X(-188),panY,pw*0.62,panH);
   g.beginPath();
-  for(let i=1;i<4;i++){g.moveTo(X(-188)+4,hbTop+54+i*11);g.lineTo(X(-188)+pw*0.62-4,hbTop+54+i*11);}
+  for(let i=1;i<4;i++){g.moveTo(X(-188)+4,panY+i*panH/4);g.lineTo(X(-188)+pw*0.62-4,panY+i*panH/4);}
   g.stroke();
   for(const[dx,col]of[[0,'#2e9e5b'],[1,'#c62f2a'],[2,'#1b1f22']]){
-    g.beginPath();g.arc(X(-188)+pw*0.72+dx*17,hbTop+66,6.5,0,PI*2);
+    g.beginPath();g.arc(X(-188)+pw*0.72+dx*17,panY+11,6.5,0,PI*2);
     g.fillStyle=S.power&&dx===0?'#54e08a':col;g.fill();g.strokeStyle=C.line;g.stroke();}
-  v2txt(g,`${S.N} об/мин`,X(-188)+pw*0.72+17,hbTop+90,11,C.ink);
-  if(S.estop)v2txt(g,'АВАРИЕН СТОП',X(-118),hbTop+112,12,'#ff5a4d');
+  v2txt(g,`${S.N} об/мин`,X(-188)+pw*0.72+17,panY+panH-8,11,C.ink);
+  if(S.estop&&!compact)v2txt(g,'АВАРИЕН СТОП',X(-118),panY+panH+14,12,'#ff5a4d');
 
   /* патронник */
   const rCh=Math.max(ST.R0+17,44);
@@ -7951,8 +8088,10 @@ function draw2D(){
     const cx=X(carZ()),tipX=X(S.tz),tipY=Y(S.tx);
     g.fillStyle=paintD;g.strokeStyle=C.line;g.lineWidth=1.5;
     v2rr(g,cx-52*sx-16,bedY-16,104*sx+32,20,4);g.fill();g.stroke();       /* седло */
-    v2rr(g,cx-46*sx-12,bedY+4,92*sx+24,58,5);g.fill();g.stroke();        /* фартук */
-    g.beginPath();g.arc(cx-30*sx-8,bedY+34,15,0,PI*2);g.lineWidth=6;g.strokeStyle=C.steel;g.stroke();
+    const apH=clamp(availH*0.30,28,58);                                     /* фартук */
+    v2rr(g,cx-46*sx-12,bedY+4,92*sx+24,apH,5);g.fill();g.stroke();
+    g.beginPath();g.arc(cx-30*sx-8,bedY+4+apH/2,Math.min(15,apH*0.34),0,PI*2);
+    g.lineWidth=6;g.strokeStyle=C.steel;g.stroke();
     g.fillStyle=paint;v2rr(g,tipX-30,tipY+20,60,bedY-16-(tipY+20),4);g.fill();
     g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();                       /* напречен супорт */
     g.fillStyle='#3a4248';v2rr(g,tipX-17,tipY+2,36,34,3);g.fill();g.stroke(); /* ножодържач */
@@ -7977,15 +8116,28 @@ function draw2D(){
   const iE=clamp(Math.round(e/ST.dz),0,ST.n-1),rE=ST.r[iE]||ST.R0;
   if(e>4)v2dim(g,X(e)+18,Y(-rE),X(e)+18,Y(rE),`Ø${(2*rE).toFixed(2)}`,C.dim);
 
-  /* DRO панел */
-  const dv=droVals(),dw=168,dh=76,dx0=W-dw-10,dy0=52;
-  g.fillStyle='rgba(10,19,14,.92)';v2rr(g,dx0,dy0,dw,dh,9);g.fill();
-  g.strokeStyle=C.line;g.lineWidth=1;g.stroke();
-  v2txt(g,S.dro.diam?'XØ':'XR',dx0+12,dy0+20,14,'#ffb43a','left');
-  v2txt(g,dv.x,dx0+dw-12,dy0+20,19,'#5dff8f','right');
-  v2txt(g,'Z',dx0+12,dy0+46,14,'#ffb43a','left');
-  v2txt(g,dv.z,dx0+dw-12,dy0+46,19,'#5dff8f','right');
-  v2txt(g,`S ${Math.round(Math.abs(S.rpm))} rpm · f ${S.f}`,dx0+dw/2,dy0+66,11,'#7fd9ff');
+  /* DRO панел: на телефон хоризонтално е долу в средата между ръчките
+     (свободното място), в портрет е малък горе вляво под лентата, а на
+     десктоп си остава горе вдясно — никога върху машината/задното седло. */
+  const dv=droVals();
+  if(compact&&!portrait){
+    const dw=Math.min(264,W-2*(wheelR+20)-150),dh=40,dx0=(W-dw)/2,dy0=H-dh-6;
+    g.fillStyle='rgba(10,19,14,.92)';v2rr(g,dx0,dy0,dw,dh,9);g.fill();
+    g.strokeStyle=C.line;g.lineWidth=1;g.stroke();
+    v2txt(g,`${S.dro.diam?'XØ':'XR'} ${dv.x}`,dx0+dw*0.27,dy0+14,15,'#5dff8f');
+    v2txt(g,`Z ${dv.z}`,dx0+dw*0.74,dy0+14,15,'#5dff8f');
+    v2txt(g,`S ${Math.round(Math.abs(S.rpm))} rpm · f ${S.f}`,dx0+dw/2,dy0+31,10.5,'#7fd9ff');
+  }else{
+    const dw=portrait?118:168,dh=portrait?56:76;
+    const dx0=portrait?6:W-dw-10,dy0=portrait?46:52;
+    g.fillStyle='rgba(10,19,14,.92)';v2rr(g,dx0,dy0,dw,dh,9);g.fill();
+    g.strokeStyle=C.line;g.lineWidth=1;g.stroke();
+    v2txt(g,S.dro.diam?'XØ':'XR',dx0+10,dy0+dh*0.26,13,'#ffb43a','left');
+    v2txt(g,dv.x,dx0+dw-10,dy0+dh*0.26,portrait?14:19,'#5dff8f','right');
+    v2txt(g,'Z',dx0+10,dy0+dh*0.60,13,'#ffb43a','left');
+    v2txt(g,dv.z,dx0+dw-10,dy0+dh*0.60,portrait?14:19,'#5dff8f','right');
+    v2txt(g,`S ${Math.round(Math.abs(S.rpm))} rpm · f ${S.f}`,dx0+dw/2,dy0+dh*0.87,10.5,'#7fd9ff');
+  }
 
   /* ръчки Z (ляво) и X (дясно) с лимби */
   v2wheels=[

@@ -5,7 +5,7 @@
 ## Произход и лиценз
 
 - Оригинален проект: [samlin0925/lathe-simulator](https://github.com/samlin0925/lathe-simulator)
-- Оригинален автор: **Sam Lin** <samlin0925@gmail.com>
+- Оригинален автор: **Sam Lin**
 - Лиценз: **MIT License** — виж файла [LICENSE](LICENSE), който е запазен непокътнат.
 
 Оригиналният код е на Sam Lin. Нашето в тази версия е само:
