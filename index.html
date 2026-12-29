@@ -1053,9 +1053,6 @@ html,body{overscroll-behavior:none!important}
   .stage.mode2d .v2bar{left:6px!important;right:6px!important;max-width:none!important}
   .stage.mode2d .stagebtns{top:46px!important}
 }
-
-.preview-stamp{position:fixed;left:10px;bottom:8px;z-index:60;background:rgba(20,26,29,.82);color:#e8f2ec;padding:4px 10px;border-radius:999px;font:600 12px system-ui,sans-serif;pointer-events:none}
-@media (pointer:coarse){.preview-stamp{bottom:58px}}
 /* dark.css — Тъмна тема за менютата (като mechsimulator). Само интерфейсът;
    3D сцената не се пипа. Включва се с html[data-theme="dark"]. */
 html[data-theme="dark"]{
@@ -1497,7 +1494,6 @@ html[data-theme="dark"] .calc-est{background:var(--amber2);color:#f0d48a}
   <p style="font-size:12.5px;color:var(--muted);margin:6px 0 0">本模擬器為教學用途，數值為簡化模型估算，機台外觀為通用造型示意；實際加工請依機台手冊、刀具廠商建議與現場師傅指導。</p>
   <div class="mact"><button class="big" data-close>關閉</button></div>
 </div></div>
-<div class="preview-stamp" data-noi18n>Preview · 30.12.2026</div>
 <div class="foot"><b>不能取代實機訓練。</b>本模擬器為教學用途，數值為簡化模型估算，機台外觀為通用造型示意；實際加工請依機台手冊、刀具廠商建議與現場師傅指導。<br><span data-noi18n>© 2026 Sam Lin · MIT License</span></div>
 <script>if("serviceWorker"in navigator&&!/\/src\//.test(location.pathname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <!-- Built by tools/build.py from src/ — edit the files in src/, not this file. -->
