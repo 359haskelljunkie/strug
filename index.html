@@ -122,6 +122,22 @@ body.noscroll{overflow:hidden}
 .calbar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
   border-radius:7px;padding:6px 10px;cursor:pointer;min-width:38px;min-height:36px}
 @media (max-width:760px){.calbar{flex-wrap:wrap;bottom:8px}.calbar .cal-pos{order:5;width:100%;text-align:center}}
+
+/* 2D изглед: платно върху сцената, лента с основни бутони, без камера/DRO HUD */
+.cv2d{position:absolute;inset:0;z-index:4;touch-action:none;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cv2d.hide{display:none}
+.stage.mode2d .hud,.stage.mode2d .camchips,.stage.mode2d .camsel,
+.stage.mode2d #bCam,.stage.mode2d #bCamReset,.stage.mode2d .pip,
+.stage.mode2d #labels,.stage.mode2d .fmark{display:none!important}
+.v2bar{position:absolute;left:10px;top:10px;z-index:7;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 190px)}
+.v2bar.hide{display:none}
+.v2bar button{background:rgba(29,42,48,.88);color:#fff;border:1px solid rgba(255,255,255,.25);
+  border-radius:7px;padding:7px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:36px}
+.v2bar button.on{background:#2e9e5b;border-color:#54e08a}
+.v2bar button.v2estop{background:#c62f2a;font-weight:700}
+.stagebtns button.on{background:#2e9e5b;border-color:#54e08a}
+@media (max-width:700px){.v2bar{max-width:calc(100% - 120px)}.v2bar button{padding:6px 8px;font-size:12px}}
 /* dialogs.css — Modal dialogs, stock presets and the DEMO grid. */
 .hide{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(15,25,30,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -1080,7 +1096,17 @@ html[data-theme="dark"] .calc-est{background:var(--amber2);color:#f0d48a}
         <div><span class="hk">Z</span><span id="droZ">0.000</span></div>
         <div class="hs"><span>S <b id="droS">0 rpm</b></span><span>刻度 <b id="droDial">0 格</b></span></div>
       </div>
+      <canvas id="cv2d" class="cv2d hide" data-noi18n aria-label="2D изглед на струга"></canvas>
+      <div class="v2bar hide" id="v2bar" data-noi18n>
+        <button data-v2="power" title="Главно захранване (шалтер)">⏻ Захранване</button>
+        <button data-v2="fwd" title="Шпиндел напред">▲ Ход</button>
+        <button data-v2="stop" title="Шпиндел стоп">■ Стоп</button>
+        <button data-v2="rev" title="Шпиндел обратно">▼ Обрат</button>
+        <button data-v2="cool" title="Охлаждаща течност">💧 Охлаждане</button>
+        <button data-v2="estop" class="v2estop" title="Авариен стоп">Авариен стоп</button>
+      </div>
       <div class="stagebtns">
+        <button id="bView2d" data-noi18n title="2D изглед отпред като чертеж — удобен на телефон">2D</button>
         <button id="bLock" class="hide">🔒</button>
         <button id="bCamReset" data-noi18n title="Върни камерата в операторския изглед">⟲ Върни изгледа</button>
         <button id="bCam" class="camonly">視角：操作者 ▾</button>
@@ -7653,6 +7679,336 @@ function updTouchWheels(){
   const th=S.op==='thread';$('#tdMini').classList.toggle('hide',!th);
   if(th){const m=tdM();if($('#tdMini').dataset.m!==String(m))tdMiniBuild(m);$('#tdMiniG').setAttribute('transform',`rotate(${-tdTurn()*360})`);}
 }
+/* ===== render/view2d.js ===== */
+/**
+ * 2D изглед отпред (профил като чертеж): същата симулация, без 3D.
+ * Струг, патронник, заготовка по реалния профил, нож, супорт, задно седло,
+ * големи ръчки Z/X с лимби за пръст — особено удобен на телефон.
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+
+const V2={on:false};
+let v2cv=null,v2wheels=[],v2barKey='';
+
+function setView2D(on){
+  V2.on=!!on;
+  const stage=$('#stage');if(!stage)return;
+  stage.classList.toggle('mode2d',V2.on);
+  if(v2cv)v2cv.classList.toggle('hide',!V2.on);
+  const bar=$('#v2bar');if(bar)bar.classList.toggle('hide',!V2.on);
+  const b=$('#bView2d');if(b){b.textContent=V2.on?'3D':'2D';b.classList.toggle('on',V2.on);}
+  try{localStorage.setItem('lathe-view2d',V2.on?'1':'0');}catch(_){}
+  if(V2.on)draw2D();
+}
+function initView2D(){
+  v2cv=$('#cv2d');if(!v2cv)return;
+  const b=$('#bView2d');if(b)b.onclick=()=>setView2D(!V2.on);
+  $$('#v2bar [data-v2]').forEach(btn=>btn.onclick=()=>{
+    const k=btn.dataset.v2;
+    if(k==='power')$('#bPower').click();
+    else if(k==='cool')$('#bCool').click();
+    else if(k==='estop')$('#bEstop').click();
+    else{const sp=document.querySelector(`[data-sp="${k==='fwd'?1:k==='rev'?-1:0}"]`);if(sp)sp.click();}
+    v2barKey='';draw2D();
+  });
+  /* Ръчките се въртят с пръст/мишка като пулта: мъртва зона в центъра,
+     ограничен ход на събитие и забавена чувствителност за Z на тъч. */
+  let drag=null;
+  const pos=e=>{const r=v2cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  v2cv.addEventListener('pointerdown',e=>{
+    if(drag)return;const p=pos(e);
+    const w=v2wheels.find(w=>Math.hypot(p.x-w.x,p.y-w.y)<=w.r+16);
+    if(!w)return;
+    e.preventDefault();e.stopPropagation();
+    const dx=p.x-w.x,dy=p.y-w.y;
+    drag={id:e.pointerId,w,touch:e.pointerType!=='mouse',
+      a:Math.hypot(dx,dy)>=14?Math.atan2(dy,dx):null};
+    try{v2cv.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  v2cv.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    e.preventDefault();e.stopPropagation();
+    const p=pos(e),dx=p.x-drag.w.x,dy=p.y-drag.w.y;
+    if(Math.hypot(dx,dy)<14){drag.a=null;return;}
+    const a=Math.atan2(dy,dx);if(drag.a===null){drag.a=a;return;}
+    let d=a-drag.a;if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;drag.a=a;
+    d=clamp(d,-0.65,0.65);
+    if(drag.touch)d=drag.w.id==='cw'?clamp(d,-0.35,0.35):clamp(d*0.45,-0.22,0.22);
+    turnWheel(drag.w.id==='aw'&&isTailOp()?'tw':drag.w.id,d);
+    draw2D();
+  });
+  const end=e=>{if(drag&&e.pointerId===drag.id){e.preventDefault();drag=null;}};
+  v2cv.addEventListener('pointerup',end);
+  v2cv.addEventListener('pointercancel',end);
+  v2cv.addEventListener('lostpointercapture',end);
+  v2cv.addEventListener('wheel',e=>{
+    const p=pos(e),w=v2wheels.find(w=>Math.hypot(p.x-w.x,p.y-w.y)<=w.r+16);
+    if(!w)return;e.preventDefault();e.stopPropagation();
+    turnWheel(w.id==='aw'&&isTailOp()?'tw':w.id,(e.deltaY>0?1:-1)*0.05*(e.shiftKey?5:1));
+    draw2D();
+  },{passive:false});
+  v2cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  v2cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  v2cv.addEventListener('contextmenu',e=>e.preventDefault());
+  let saved=false;try{saved=localStorage.getItem('lathe-view2d')==='1';}catch(_){}
+  if(saved)setView2D(true);
+}
+
+/* ---------- рисуване ---------- */
+function v2rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);}
+function v2txt(g,t,x,y,size,col,align='center',bold=true){
+  g.font=`${bold?'700 ':''}${size}px "IBM Plex Mono",monospace`;
+  g.fillStyle=col;g.textAlign=align;g.textBaseline='middle';g.fillText(t,x,y);}
+function v2dim(g,x1,y1,x2,y2,label,col){
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);
+  for(const[x,y,s]of[[x1,y1,1],[x2,y2,-1]]){
+    g.beginPath();g.moveTo(x,y);
+    g.lineTo(x+s*7*Math.cos(a-0.42),y+s*7*Math.sin(a-0.42));
+    g.lineTo(x+s*7*Math.cos(a+0.42),y+s*7*Math.sin(a+0.42));
+    g.closePath();g.fill();}
+  v2txt(g,label,(x1+x2)/2,(y1+y2)/2-9,11.5,col);
+}
+function v2wheel(g,w,angle,divs,label,value,C){
+  const{x,y,r}=w;
+  /* лимб: пръстен с деления, върти се с ръчката; червеният показалец е горе */
+  g.beginPath();g.arc(x,y,r,0,PI*2);g.fillStyle=C.limb;g.fill();
+  g.lineWidth=2;g.strokeStyle=C.line;g.stroke();
+  g.strokeStyle=C.ink;g.fillStyle=C.ink;
+  for(let k=0;k<divs;k++){
+    const a=-PI/2+angle+k/divs*PI*2,big=k%10===0;
+    g.lineWidth=big?2:1;
+    g.beginPath();
+    g.moveTo(x+Math.cos(a)*(r-(big?11:6)),y+Math.sin(a)*(r-(big?11:6)));
+    g.lineTo(x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2));g.stroke();
+    if(big&&r>46)v2txt(g,String(k),x+Math.cos(a)*(r-20),y+Math.sin(a)*(r-20),10,C.ink);
+  }
+  g.fillStyle='#c62f2a';g.beginPath();
+  g.moveTo(x-6,y-r-7);g.lineTo(x+6,y-r-7);g.lineTo(x,y-r+3);g.closePath();g.fill();
+  /* маховик: обръч, спици, главина, дръжка */
+  const rr=r-26;
+  g.beginPath();g.arc(x,y,rr,0,PI*2);g.lineWidth=9;g.strokeStyle=C.steel;g.stroke();
+  g.lineWidth=1.5;g.strokeStyle=C.line;g.beginPath();g.arc(x,y,rr+5,0,PI*2);g.stroke();
+  g.beginPath();g.arc(x,y,rr-5,0,PI*2);g.stroke();
+  g.lineWidth=7;g.strokeStyle=C.steel;g.lineCap='round';
+  for(let k=0;k<3;k++){const a=angle+k*PI*2/3;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*(rr-3),y+Math.sin(a)*(rr-3));g.stroke();}
+  g.beginPath();g.arc(x,y,13,0,PI*2);g.fillStyle=C.steel;g.fill();
+  g.lineWidth=2;g.strokeStyle=C.line;g.stroke();
+  const ha=angle-PI/2;
+  g.beginPath();g.arc(x+Math.cos(ha)*rr,y+Math.sin(ha)*rr,9,0,PI*2);
+  g.fillStyle='#1b1f22';g.fill();g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();
+  v2txt(g,label,x,y+r+13,12.5,C.ink);
+  v2txt(g,value,x,y+r+29,13,C.accent);
+}
+function draw2D(){
+  if(!V2.on||!v2cv||!ST)return;
+  const stage=$('#stage'),W=stage.clientWidth,H=stage.clientHeight;
+  if(W<50||H<50)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(v2cv.width!==Math.round(W*dpr)||v2cv.height!==Math.round(H*dpr)){
+    v2cv.width=Math.round(W*dpr);v2cv.height=Math.round(H*dpr);}
+  const g=v2cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const dark=document.documentElement.dataset.theme!=='light';
+  const c11=MACHINE.id==='c11';
+  const C=dark?{bg:'#16222b',grid:'rgba(140,180,200,.10)',ink:'#dbe7ec',line:'#5b7180',
+      limb:'#22333f',steel:'#aeb9bf',accent:'#5dff8f',dim:'#8fd0ff'}
+    :{bg:'#edf1ee',grid:'rgba(60,90,80,.10)',ink:'#1d2a30',line:'#7d8b90',
+      limb:'#f7f5ec',steel:'#9aa6ac',accent:'#14532d',dim:'#14507a'};
+  const paint=c11?'#33664a':'#e3e0d6',paintD=c11?'#264c36':'#c9c5b8';
+  g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+  g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();
+  for(let x=0.5;x<W;x+=26){g.moveTo(x,0);g.lineTo(x,H);}
+  for(let y=0.5;y<H;y+=26){g.moveTo(0,y);g.lineTo(W,y);}
+  g.stroke();
+
+  /* геометрия: z по хоризонтала (патронникът е при z=0), радиус по вертикала */
+  const wheelR=clamp(Math.min(W,H)*0.155,42,80);
+  const wheelY=H-wheelR-40;
+  const topPad=58,availH=wheelY-wheelR-14-topPad;
+  const axisY=topPad+availH*0.40,bedY=axisY+availH*0.40,baseBot=topPad+availH;
+  const zMin=-200,zMax=Math.max(ST.L0+185,S.tz+95);
+  const sx=(W-24)/(zMax-zMin),ox=12-zMin*sx;
+  const sy=Math.min(sx*2.4,availH*0.32/Math.max(ST.R0,12));
+  const X=z=>ox+z*sx,Y=r=>axisY+r*sy;
+  const e=endZ(),mat=MAT[S.mat];
+
+  /* основи и легло */
+  g.fillStyle=paintD;g.strokeStyle=C.line;g.lineWidth=1.5;
+  for(const[zx1,zx2]of[[-192,-30],[ST.L0+35,ST.L0+165]]){
+    v2rr(g,X(zx1),bedY+16,(zx2-zx1)*sx,baseBot-bedY-16,5);g.fill();g.stroke();
+    g.strokeRect(X(zx1)+7,bedY+26,(zx2-zx1)*sx-14,baseBot-bedY-42);}
+  if(!c11){g.fillStyle='#c2188b';g.fillRect(X(-192),bedY+16,(ST.L0+357)*sx,7);}
+  g.fillStyle=paint;v2rr(g,X(-198),bedY-8,(zMax+198)*sx-4,26,4);g.fill();g.stroke();
+  g.fillStyle=C.steel;g.fillRect(X(-198),bedY-13,(zMax+198)*sx-4,5);   /* направляващи */
+  /* ходов винт и вал */
+  g.strokeStyle=C.steel;g.lineWidth=3;
+  g.beginPath();g.moveTo(X(-180),bedY+30);g.lineTo(X(zMax-8),bedY+30);g.stroke();
+  g.lineWidth=1;g.beginPath();
+  for(let z=-176;z<zMax-10;z+=7){g.moveTo(X(z),bedY+26);g.lineTo(X(z+4),bedY+34);}
+  g.stroke();
+
+  /* бабка */
+  const hbTop=axisY-Math.max(52,ST.R0*sy+30);
+  g.fillStyle=paint;v2rr(g,X(-196),hbTop,X(-40)-X(-196),bedY+16-hbTop,8);g.fill();
+  g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();
+  g.fillStyle=paintD;v2rr(g,X(-196),hbTop,X(-40)-X(-196),16,8);g.fill();
+  /* табелка на машината */
+  g.fillStyle='#f4f1e8';const pw=Math.min(X(-40)-X(-196)-16,190);
+  g.fillRect(X(-188),hbTop+24,pw,22);g.strokeStyle='#1d2a30';g.lineWidth=2;
+  g.strokeRect(X(-188),hbTop+24,pw,22);
+  v2txt(g,MACHINE.plate,X(-188)+pw/2,hbTop+36,Math.min(12,pw*1.65/MACHINE.plate.length),'#14181a');
+  /* панел с таблица и бутони */
+  g.fillStyle=dark?'#22333f':'#d8d2c2';
+  g.fillRect(X(-188),hbTop+54,pw*0.62,44);g.strokeStyle=C.line;g.lineWidth=1;
+  g.strokeRect(X(-188),hbTop+54,pw*0.62,44);
+  g.beginPath();
+  for(let i=1;i<4;i++){g.moveTo(X(-188)+4,hbTop+54+i*11);g.lineTo(X(-188)+pw*0.62-4,hbTop+54+i*11);}
+  g.stroke();
+  for(const[dx,col]of[[0,'#2e9e5b'],[1,'#c62f2a'],[2,'#1b1f22']]){
+    g.beginPath();g.arc(X(-188)+pw*0.72+dx*17,hbTop+66,6.5,0,PI*2);
+    g.fillStyle=S.power&&dx===0?'#54e08a':col;g.fill();g.strokeStyle=C.line;g.stroke();}
+  v2txt(g,`${S.N} об/мин`,X(-188)+pw*0.72+17,hbTop+90,11,C.ink);
+  if(S.estop)v2txt(g,'АВАРИЕН СТОП',X(-118),hbTop+112,12,'#ff5a4d');
+
+  /* патронник */
+  const rCh=Math.max(ST.R0+17,44);
+  g.fillStyle='#b2b8bc';v2rr(g,X(-40),Y(-rCh),X(-4)-X(-40),2*rCh*sy,4);g.fill();
+  g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();
+  g.strokeStyle='rgba(40,50,56,.45)';g.lineWidth=2;
+  for(let k=0;k<3;k++){const yy=Y(-rCh)+(k+0.5)*2*rCh*sy/3+Math.sin(S.angle+k*2.1)*3;
+    g.beginPath();g.moveTo(X(-38),yy);g.lineTo(X(-6),yy);g.stroke();}
+  const r0=ST.r[0]||ST.R0;
+  g.fillStyle='#8f969b';g.strokeStyle=C.line;g.lineWidth=1.5;
+  for(const s of[-1,1]){   /* челюсти горе/долу */
+    const y1=s<0?Y(-r0)-15:Y(r0)-2;
+    g.fillRect(X(-8),y1,X(15)-X(-8),17);g.strokeRect(X(-8),y1,X(15)-X(-8),17);
+    g.fillRect(X(8),s<0?Y(-r0)-4:Y(r0)-13,X(15)-X(8),17);
+    g.strokeRect(X(8),s<0?Y(-r0)-4:Y(r0)-13,X(15)-X(8),17);}
+  if(S.keyIn){g.strokeStyle=C.steel;g.lineWidth=5;g.lineCap='round';
+    g.beginPath();g.moveTo(X(-22),Y(-rCh)-4);g.lineTo(X(-22),Y(-rCh)-34);g.stroke();
+    g.beginPath();g.arc(X(-22),Y(-rCh)-40,7,0,PI*2);g.stroke();}
+  if(S.guard){g.fillStyle='rgba(120,190,230,.20)';g.strokeStyle='rgba(120,190,230,.8)';
+    v2rr(g,X(-46),Y(-rCh-9),X(24)-X(-46),2*(rCh+9)*sy,10);g.fill();g.lineWidth=2;g.stroke();}
+  /* стрелка за въртене */
+  if(Math.abs(S.rpm)>1){g.strokeStyle=C.accent;g.lineWidth=2.5;
+    const a0=S.angle%(PI*2);
+    g.beginPath();g.arc(X(-22),axisY,rCh*sy+11,a0,a0+1.5,S.rpm<0);g.stroke();
+    v2txt(g,`${Math.round(Math.abs(S.rpm))} rpm`,X(-22),Y(-rCh)-24,11.5,C.accent);}
+
+  /* заготовка по реалния профил */
+  const prof=new Path2D();
+  for(let i=0;i<ST.n;i++){const x=X(i*ST.dz),y=Y(-ST.r[i]);i?prof.lineTo(x,y):prof.moveTo(x,y);}
+  for(let i=ST.n-1;i>=0;i--)prof.lineTo(X(i*ST.dz),Y(ST.r[i]));
+  prof.closePath();
+  const bore=new Path2D();
+  for(let i=0;i<ST.n;i++){const x=X(i*ST.dz),y=Y(-ST.ri[i]);i?bore.lineTo(x,y):bore.moveTo(x,y);}
+  for(let i=ST.n-1;i>=0;i--)bore.lineTo(X(i*ST.dz),Y(ST.ri[i]));
+  bore.closePath();
+  const grad=g.createLinearGradient(0,Y(-ST.R0),0,Y(ST.R0));
+  grad.addColorStop(0,mat.cut);grad.addColorStop(0.5,mat.raw);grad.addColorStop(1,mat.cut);
+  g.fillStyle=grad;g.fill(prof,'evenodd');
+  g.save();g.clip(prof,'evenodd');
+  g.fillStyle='rgba(255,255,255,.35)';   /* обработените участъци са по-светли */
+  for(let i=0;i<ST.n;i++)if(ST.cut[i]&&ST.r[i]>0)
+    g.fillRect(X(i*ST.dz),Y(-ST.r[i]),ST.dz*sx+1,2*ST.r[i]*sy);
+  g.strokeStyle='rgba(40,50,56,.55)';g.lineWidth=1;   /* резба */
+  g.beginPath();
+  for(let i=0;i<ST.n;i++)if(ST.th[i]>0.05&&ST.r[i]>0){
+    g.moveTo(X(i*ST.dz),Y(-ST.r[i]));g.lineTo(X(i*ST.dz+ST.dz),Y(-ST.r[i]+ST.th[i]));
+    g.moveTo(X(i*ST.dz),Y(ST.r[i]));g.lineTo(X(i*ST.dz+ST.dz),Y(ST.r[i]-ST.th[i]));}
+  g.stroke();g.restore();
+  g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke(prof);g.stroke(bore);
+  /* осова линия */
+  g.strokeStyle=dark?'rgba(255,120,110,.65)':'rgba(190,40,30,.55)';g.lineWidth=1;
+  g.setLineDash([16,5,3,5]);g.beginPath();
+  g.moveTo(X(-205),axisY);g.lineTo(X(zMax-4),axisY);g.stroke();g.setLineDash([]);
+
+  /* задно седло / инструмент от опашката */
+  const tail=isTailOp();
+  const tsZ=ST.L0+58;
+  g.fillStyle=paint;v2rr(g,X(tsZ),hbTop+18,X(tsZ+92)-X(tsZ),bedY+16-hbTop-18,8);g.fill();
+  g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();
+  g.fillStyle=C.steel;
+  const quillTo=tail?S.tz+tailTool().len:(S.tail?e+2:e+30);
+  g.fillRect(X(quillTo),axisY-9,X(tsZ)-X(quillTo),18);
+  g.strokeRect(X(quillTo),axisY-9,X(tsZ)-X(quillTo),18);
+  if(tail){const tt=tailTool(),tipX=X(S.tz);
+    g.fillStyle='#c8ced2';g.strokeStyle=C.line;
+    g.beginPath();g.moveTo(tipX,axisY);g.lineTo(X(S.tz+tt.len),Y(-tt.D/2));
+    g.lineTo(X(S.tz+tt.len),Y(tt.D/2));g.closePath();g.fill();g.stroke();
+    g.strokeStyle='rgba(40,50,56,.6)';g.lineWidth=1.5;g.beginPath();
+    for(let z=S.tz+3;z<S.tz+tt.len-2;z+=4){
+      g.moveTo(X(z),Y(-tt.D/2));g.lineTo(X(z+3),Y(tt.D/2));}
+    g.stroke();}
+  else{g.fillStyle='#c8ced2';g.strokeStyle=C.line;   /* жив център */
+    g.beginPath();g.moveTo(X(quillTo-16),axisY);g.lineTo(X(quillTo),axisY-8);
+    g.lineTo(X(quillTo),axisY+8);g.closePath();g.fill();g.stroke();}
+  g.beginPath();g.arc(X(tsZ+104),axisY+6,17,0,PI*2);g.lineWidth=6;g.strokeStyle=C.steel;g.stroke();
+
+  /* супорт и нож (върхът е при S.tz / S.tx под оста) */
+  if(!tail){
+    const cx=X(carZ()),tipX=X(S.tz),tipY=Y(S.tx);
+    g.fillStyle=paintD;g.strokeStyle=C.line;g.lineWidth=1.5;
+    v2rr(g,cx-52*sx-16,bedY-16,104*sx+32,20,4);g.fill();g.stroke();       /* седло */
+    v2rr(g,cx-46*sx-12,bedY+4,92*sx+24,58,5);g.fill();g.stroke();        /* фартук */
+    g.beginPath();g.arc(cx-30*sx-8,bedY+34,15,0,PI*2);g.lineWidth=6;g.strokeStyle=C.steel;g.stroke();
+    g.fillStyle=paint;v2rr(g,tipX-30,tipY+20,60,bedY-16-(tipY+20),4);g.fill();
+    g.strokeStyle=C.line;g.lineWidth=1.5;g.stroke();                       /* напречен супорт */
+    g.fillStyle='#3a4248';v2rr(g,tipX-17,tipY+2,36,34,3);g.fill();g.stroke(); /* ножодържач */
+    g.strokeStyle=C.steel;g.lineWidth=7;g.lineCap='round';
+    g.beginPath();g.moveTo(tipX+16,tipY+16);g.lineTo(tipX+1,tipY+2);g.stroke();
+    g.fillStyle='#f2c230';g.strokeStyle='#8a6d1a';g.lineWidth=1;           /* жълта пластина */
+    g.beginPath();g.moveTo(tipX,tipY);g.lineTo(tipX+11,tipY+3);g.lineTo(tipX+3,tipY+11);
+    g.closePath();g.fill();g.stroke();
+    g.fillStyle='#c62f2a';g.beginPath();g.arc(tipX,tipY,2.6,0,PI*2);g.fill();
+    if(S.coolant&&S.power){g.strokeStyle='rgba(80,170,240,.85)';g.lineWidth=3;
+      g.beginPath();g.moveTo(tipX+34,tipY-30);g.quadraticCurveTo(tipX+12,tipY-14,tipX,tipY);g.stroke();}
+    if(performance.now()-S.lastCut<160){g.strokeStyle='#ffb43a';g.lineWidth=2;
+      g.beginPath();
+      for(let k=0;k<7;k++){const a=-0.4-k*0.32,l=9+((k*37)%11);
+        g.moveTo(tipX,tipY);g.lineTo(tipX+Math.cos(a)*l,tipY+Math.sin(a)*l);}
+      g.stroke();}
+  }
+
+  /* размери */
+  const dimY=Y(-ST.R0)-20;
+  if(e>4)v2dim(g,X(0),dimY,X(e),dimY,`L ${e.toFixed(1)}`,C.dim);
+  const iE=clamp(Math.round(e/ST.dz),0,ST.n-1),rE=ST.r[iE]||ST.R0;
+  if(e>4)v2dim(g,X(e)+18,Y(-rE),X(e)+18,Y(rE),`Ø${(2*rE).toFixed(2)}`,C.dim);
+
+  /* DRO панел */
+  const dv=droVals(),dw=168,dh=76,dx0=W-dw-10,dy0=52;
+  g.fillStyle='rgba(10,19,14,.92)';v2rr(g,dx0,dy0,dw,dh,9);g.fill();
+  g.strokeStyle=C.line;g.lineWidth=1;g.stroke();
+  v2txt(g,S.dro.diam?'XØ':'XR',dx0+12,dy0+20,14,'#ffb43a','left');
+  v2txt(g,dv.x,dx0+dw-12,dy0+20,19,'#5dff8f','right');
+  v2txt(g,'Z',dx0+12,dy0+46,14,'#ffb43a','left');
+  v2txt(g,dv.z,dx0+dw-12,dy0+46,19,'#5dff8f','right');
+  v2txt(g,`S ${Math.round(Math.abs(S.rpm))} rpm · f ${S.f}`,dx0+dw/2,dy0+66,11,'#7fd9ff');
+
+  /* ръчки Z (ляво) и X (дясно) с лимби */
+  v2wheels=[
+    {id:'aw',x:wheelR+20,y:wheelY,r:wheelR},
+    {id:'cw',x:W-wheelR-20,y:wheelY,r:wheelR}];
+  v2wheel(g,v2wheels[0],(hwPos('z')/25)*PI*2,50,
+    tail?'ЗАДНО СЕДЛО':'Z · надлъжно',tail?`${Math.max(0,e-S.tz).toFixed(2)}`:`Z ${dv.z}`,C);
+  v2wheel(g,v2wheels[1],-(hwPos('x')/2.5)*PI*2,100,
+    'X · напречно',`${S.dro.diam?'Ø':'R'}${dv.x}`,C);
+  v2txt(g,`${MACHINE.name} · 2D`,W/2,wheelY-16,12.5,C.ink);
+  v2txt(g,`${T(OPS[S.op].name)} · ${T(mat.name||'')}`,W/2,wheelY+4,11.5,C.dim);
+
+  /* състояние на лентата с бутони */
+  const key=[S.power,S.spindle,S.coolant,S.estop].join('|');
+  if(key!==v2barKey){v2barKey=key;
+    $$('#v2bar [data-v2]').forEach(b=>{
+      const k=b.dataset.v2;
+      b.classList.toggle('on',
+        (k==='power'&&S.power)||(k==='cool'&&S.coolant)||
+        (k==='fwd'&&S.spindle===1)||(k==='stop'&&S.spindle===0)||(k==='rev'&&S.spindle===-1));
+    });}
+}
 /* ===== features/tour.js ===== */
 /**
  * Screen tour (opened from the Lessons tab): a few cards that point at the main parts of the screen, then offer lesson 1.
@@ -7755,9 +8111,10 @@ function frame(now){
   if(Math.abs(S.rpm)<1&&!ACC.busy&&!ACC.open)masterStep();
   stepParticles(dt);
   step3D(dt);stepAccident(dt);stepCam(dt);
-  const redraw=(S.view==='sim'||S.view==='parts')&&need3D(now);
+  const redraw=(S.view==='sim'||S.view==='parts')&&!V2.on&&need3D(now);
   if(redraw){perf3D(now);render3D();}
   if(S.view==='sim') updTouchWheels();
+  if(V2.on&&S.view==='sim') draw2D();
   if(S.view==='sim'){
     if(redraw&&!$('#pip').classList.contains('hide'))drawDetail();
     if(FOCUS)updFocus();
@@ -8052,7 +8409,7 @@ function initCaliper(){
 /* ---------- 啟動 ---------- */
 initUI();bind();newStock(true);
 try{init3D();}catch(err){console.error(err);$('#stage').insertAdjacentHTML('beforeend','<div class="err3d">3D 顯示載入失敗：'+err.message+'</div>');}
-initParts();initTouchWheels();initCockpit();demoUI();taskUI();lessonUI();galInit();trueBind();updToolbar();updStart();updReadouts();
+initParts();initTouchWheels();initCockpit();initView2D();demoUI();taskUI();lessonUI();galInit();trueBind();updToolbar();updStart();updReadouts();
 log('歡迎使用！請直接在 3D 車床上操作，或依右側「開機檢查」步驟進行。','info');
 msg('開機步驟：點電氣箱「總電源」→ 取下夾頭扳手 → 關上夾頭護罩 → 主軸操作桿扳「正轉」→ 轉動手輪切削。','info');
 requestAnimationFrame(frame);
