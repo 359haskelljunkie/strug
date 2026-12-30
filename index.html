@@ -1344,6 +1344,9 @@ html[data-theme="dark"] #historyPage{color:#1c2b3a}
     repeating-linear-gradient(0deg,transparent 0 49px,rgba(38,40,44,.18) 49px 50px),
     repeating-linear-gradient(90deg,transparent 0 49px,rgba(38,40,44,.18) 49px 50px),
     #f3f3ef}
+/* Шапката с логото е само горе и се скролва с листа, не стои залепена
+   върху списъка (Еви, 2026-12-30). */
+#theoryPage,#machinePick,#historyPage,#drawPage,#orderPage{background-attachment:local}
 #theoryPage .theory-box,#historyPage .theory-box{padding-top:min(185px,26vw)}
 #machinePick .pick-box{padding-top:min(200px,28vw)}
 #drawPage .draw-box{padding-top:min(330px,50vw)}
@@ -10295,24 +10298,37 @@ function kremAssets(){
   for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}
     for(const r of rules){const t=r.cssText||'';
       if(!font&&t.includes('KremType')){const m=t.match(/url\("(data:font\/[^"]+)"\)/)||t.match(/url\((data:font\/[^)]+)\)/);if(m)font=m[1];}
-      if(r.selectorText==='#drawPage'){const m=t.match(/url\("(data:image\/[^"]+)"\)/)||t.match(/url\((data:image\/[^)]+)\)/);if(m)head=m[1];}}}
+      if(!head&&(r.selectorText||'').includes('#theoryPage')){const m=t.match(/url\("(data:image\/[^"]+)"\)/)||t.match(/url\((data:image\/[^)]+)\)/);if(m)head=m[1];}}}
   return {head,font};
 }
-function printSheet(title,bodyHTML){
+function printSheet(title,bodyHTML,fitOnePage){
   const {head:KREM_HEAD,font:KREM_FONT}=kremAssets();
   const html=`<!doctype html><html lang="bg"><head><meta charset="utf-8"><title>${title}</title>
   <style>@font-face{font-family:'KremType';src:url(${KREM_FONT})}
-  @page{size:A4 landscape;margin:10mm}body{font-family:'KremType','Courier New',monospace;color:#23262b;
+  @page{size:A4 landscape;margin:0}
+  *{box-sizing:border-box}html,body{height:100%}
+  body{font-family:'KremType','Courier New',monospace;color:#23262b;margin:0;
   background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(35,38,43,.10) 9px 10px),
   repeating-linear-gradient(90deg,transparent 0 9px,rgba(35,38,43,.10) 9px 10px),
   repeating-linear-gradient(0deg,transparent 0 49px,rgba(35,38,43,.18) 49px 50px),
-  repeating-linear-gradient(90deg,transparent 0 49px,rgba(35,38,43,.18) 49px 50px),#f7f7f4;margin:0;padding:14px 18px}
-  .krem-head{width:100%;max-height:120px;object-fit:cover;object-position:top;display:block}
-  h1{font-size:20px;font-weight:400;letter-spacing:.02em;margin:8px 0 4px}p{font-size:14px}
-  svg{width:100%;height:auto}table{border-collapse:collapse;font-size:14px}
-  td{border:1px solid #23262b;padding:4px 10px}</style></head>
-  <body><img class="krem-head" src="${KREM_HEAD}" alt="KREMIKOVTZI · ПРЕДСТАВЯ: СТРУГ И ФРЕЗА"><h1>${title}</h1>${bodyHTML}
-  <script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`;
+  repeating-linear-gradient(90deg,transparent 0 49px,rgba(35,38,43,.18) 49px 50px),#f7f7f4;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet{padding:8mm 10mm;display:flex;flex-direction:column}
+  ${fitOnePage?'.sheet{height:100vh;overflow:hidden;page-break-inside:avoid}':''}
+  .krem-head{width:min(${fitOnePage?'118mm':'148mm'},72%);height:auto;object-fit:contain;display:block;flex:none}
+  h1{font-size:19px;font-weight:400;letter-spacing:.02em;margin:4mm 0 1mm;flex:none}
+  p{font-size:13px;margin:0 0 2mm;flex:none}
+  svg{width:100%;height:auto;display:block;page-break-inside:avoid}
+  ${fitOnePage?'svg{height:100mm;width:auto;max-width:100%;margin:0 auto;flex:none}':''}
+  table{border-collapse:collapse;font-size:${fitOnePage?'11px':'12px'};flex:none;page-break-inside:avoid;margin-top:2mm}
+  td{border:1px solid #23262b;padding:${fitOnePage?'1px 6px':'2px 8px'}}
+  .print-note{position:fixed;left:0;right:0;bottom:0;background:#23262b;color:#f7f7f4;
+  font-size:13px;padding:10px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .print-note button{font:inherit;background:#f7f7f4;color:#23262b;border:0;padding:6px 16px;cursor:pointer}
+  @media print{.print-note{display:none!important}}</style></head>
+  <body><div class="sheet"><img class="krem-head" src="${KREM_HEAD}" alt="KREMIKOVTZI · ПРЕДСТАВЯ: СТРУГ И ФРЕЗА"><h1>${title}</h1>${bodyHTML}</div>
+  <div class="print-note"><span>За чист PDF: A4 хоризонтално (landscape), изключи „Headers and footers“, включи „Background graphics“.</span><button onclick="print()">Печат / PDF</button></div>
+  <script>addEventListener('load',()=>setTimeout(()=>print(),500))<\/script></body></html>`;
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const w=open(url,'_blank'); if(!w)location.href=url;
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -10320,7 +10336,7 @@ function printSheet(title,bodyHTML){
 }
 function taskPDF(t){
   return printSheet('Чертеж - '+t.name,
-   `<p>${t.sub}</p>${drawingSVG(t)}<table>${t.dims.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td></tr>`).join('')}</table>`);
+   `<p>${t.sub}</p>${drawingSVG(t)}<table>${t.dims.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td></tr>`).join('')}</table>`,true);
 }
 /* Избор на струг преди задача (Еви): С11МТ в цеха или Optimum у дома */
 function chooseMachine(taskId,enterFn,hideEl){
