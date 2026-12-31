@@ -1440,6 +1440,17 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
 .theory-svg text{font-size:13.5px;fill:#23262b}
 .theory-svg .titleblock rect,.theory-svg .titleblock line{fill:none;stroke:#23262b;stroke-width:.9}
 .theory-svg .titleblock text{font-size:9.5px;letter-spacing:.04em}
+/* Майсторски функции: панел с люнет, метчик/плашка, заточване, микрометър, челюсти/центрове */
+.mf .mfsec{border-top:1px solid var(--line,#d8dee2);padding:10px 0 4px}
+.mf .mfsec h3{margin:0 0 4px;font-size:15px}
+.mf .mfout{font-size:13px;color:var(--muted,#5b6a72);margin:4px 0 8px;line-height:1.45}
+.mf .mfrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.mf .mfrow input[type=range]{flex:1;min-width:140px}
+.mf .mfrow select{padding:7px;border-radius:8px}
+.mf .mfbar{height:10px;background:#e3e8ec;border-radius:5px;overflow:hidden;flex:1;min-width:120px}
+.mf .mfbar i{display:block;height:100%;background:#3f9e57;transition:width .3s}
+.mf .btn.on{background:#24507a;color:#fff}
+#mMissing{z-index:80}
 </style>
 </head>
 <body>
@@ -1487,6 +1498,7 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
         <button id="bCam" class="camonly">視角：操作者 ▾</button>
         <button id="bPip">放大圖 A</button>
         <button id="bCal" title="Измерване на диаметъра с шублер (при спрял шпиндел)">📏 Шублер</button>
+        <button id="bMissing" data-noi18n title="Люнет, индикатор за 4-челюстен патронник, метчик/плашка, заточване, микрометър, челюсти и центрове">🧰 Майсторски</button>
         <button id="bFull">⛶ 全螢幕</button>
         <button id="bFsStop" class="stop hide">■ 停止 DEMO</button>
         <button id="bDrawer" class="drawer-tg">☰ 面板</button>
@@ -1777,6 +1789,61 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
   <label>調整 <b id="tjSel">第 1 爪</b></label>
   <div class="tjbtns"><select id="tjStep"><option value="2">2 mm</option><option value="0.5">0.5 mm</option><option value="0.1">0.1 mm</option><option value="0.05" selected>0.05 mm</option><option value="0.01">0.01 mm</option></select><button class="btn" id="tjIn">鎖緊這一爪（工件推離這一爪）</button><button class="btn" id="tjOut">放鬆這一爪（工件往這一爪靠）</button></div>
   <div class="mact"><button class="btn" data-close>關閉</button><button class="big" id="tjDone">完成找正</button></div>
+</div></div>
+<div class="modal" id="mMissing" data-noi18n><div class="mbox mf" style="max-width:640px;max-height:92vh;overflow:auto">
+  <h2>🧰 Майсторски функции</h2>
+  <div class="sub">Люнет, центриране с индикатор, метчик и плашка, заточване, микрометър, челюсти и центрове. Смяна и мерене — само при напълно спрял шпиндел.</div>
+  <div class="mfsec"><h3>🎯 Центриране на 4-челюстен патронник с индикатор</h3>
+    <div class="mfout" id="mfRunout"></div>
+    <div class="mfrow"><button class="btn" id="mfTrue">4-челюстен патронник + индикатор (центриране)</button></div>
+    <div class="mfout">Въртиш патронника на ръка, индикаторът (0,01 mm) показва биенето, затягаш/отпускаш челюстите, докато биенето падне под 0,02 mm.</div></div>
+  <div class="mfsec"><h3>🛟 Люнет (подпора за дълъг детайл)</h3>
+    <div class="mfout" id="mfSteadyOut"></div>
+    <div class="mfrow"><button class="btn" id="mfSteadyBtn">Постави люнета</button>
+      <input type="range" id="mfSteadyZ" min="15" max="200" step="5" value="60" aria-label="Позиция на люнета"></div></div>
+  <div class="mfsec"><h3>🔪 Ножове: накатка · разстъргване · отрязване · резба</h3>
+    <div class="mfout" id="mfToolsOut"></div>
+    <div class="mfrow">
+      <button class="btn" data-op="knurl">Накатка</button>
+      <button class="btn" data-op="bore">Разстъргване (вътрешен нож)</button>
+      <button class="btn" data-op="part">Отрязване</button>
+      <button class="btn" data-op="thread">Резбов нож 60°</button>
+      <button class="big" id="mfAuto">▶ Автоматичен проход</button></div></div>
+  <div class="mfsec"><h3>🌀 Метчик (вътрешна резба) и плашка (външна резба)</h3>
+    <div class="mfout" id="mfTapOut"></div>
+    <div class="mfrow"><label>Резба <select id="mfM">
+      <option>8</option><option>10</option><option>12</option><option>14</option><option>16</option>
+      <option selected>20</option><option>24</option><option>30</option><option>36</option><option>42</option></select></label>
+      <label>Дълбочина/дължина <b id="mfLenV">25 mm</b></label>
+      <input type="range" id="mfLen" min="8" max="60" step="1" value="25" aria-label="Дълбочина на резбата"></div>
+    <div class="mfrow"><button class="btn" id="mfTap">Нарежи с метчик (в отвора)</button>
+      <button class="btn" id="mfDie">Нарежи с плашка (отвън)</button></div>
+    <div class="mfout">Метчикът иска отвор Ø = M − P (пробий/разстържи първо). Плашката иска шийка Ø ≈ M − 0,1. Реже се на ръка при спрял шпиндел, с въртока.</div></div>
+  <div class="mfsec"><h3>✨ Заточване на ножа</h3>
+    <div class="mfout" id="mfSharpOut"></div>
+    <div class="mfrow"><span class="mfbar"><i id="mfSharpBar"></i></span>
+      <button class="btn" id="mfSharpBtn">Заточи ножа</button></div>
+    <div class="mfout">Тъпият нож реже с повече сила, повърхнината загрубява и детайлът се огъва повече. HSS се заточва на шмиргел, пластината се обръща/сменя.</div></div>
+  <div class="mfsec"><h3>📐 Микрометър (0,01 mm)</h3>
+    <div class="mfout" id="mfMicOut"></div>
+    <div class="mfrow"><button class="btn" id="mfMicBtn">Постави микрометъра</button>
+      <input type="range" id="mfMicX" min="2" max="200" step="0.25" value="50" aria-label="Позиция на микрометъра"></div>
+    <div class="mfout">Отчитане: цели mm по втулката + 0,5 mm черта + деления на барабана × 0,01. Затягай само с тресчотката.</div></div>
+  <div class="mfsec"><h3>🦷 Смяна на челюсти</h3>
+    <div class="mfout" id="mfJawOut"></div>
+    <div class="mfrow"><select id="mfJaw">
+      <option value="hard-out">Твърди външни (обикновени)</option>
+      <option value="hard-in">Твърди вътрешни (обърнати, за пръстени/тръби)</option>
+      <option value="soft">Меки (разстъргани по размер, без следи)</option></select>
+      <button class="btn" id="mfJawBtn">Смени челюстите</button></div></div>
+  <div class="mfsec"><h3>📍 Смяна на център (задно седло)</h3>
+    <div class="mfout" id="mfCentreOut"></div>
+    <div class="mfrow"><select id="mfCentre">
+      <option value="live">Въртящ се център (лагери, високи обороти)</option>
+      <option value="dead">Неподвижен център (трие, иска смазка)</option>
+      <option value="half">Полуцентър (изрязан, челно до центъра)</option></select>
+      <button class="btn" id="mfCentreBtn">Смени центъра</button></div></div>
+  <div class="mact"><button class="big" data-close>Затвори</button></div>
 </div></div>
 <div class="modal" id="mStock"><div class="mbox">
   <h2>裝夾新料</h2>
@@ -2083,6 +2150,86 @@ const S={rpm:0,remAcc:0,cutRate:0,cutLoad:0,dro:{x0:0,z0:0,inc:false,diam:true,i
 /* 背隙（mm，滑台座標；x 為半徑值）、導螺桿螺距 */
 const BL={z:0.15,x:0.05,c:0.04}, LS=6;
 const blOf=ax=>BL[ax]*S.blk;
+/* ===== sim/mfstate.js ===== */
+/**
+ * Майсторски функции (missing functions): люнет, челюсти, центрове, метчик/плашка,
+ * заточване, микрометър. Само състояние и чисти формули — без DOM/three, за да се тества с node.
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+/* jaw: hard-out твърди външни | hard-in твърди вътрешни (обърнати) | soft меки (разстъргани по размер)
+   centre: live въртящ се | dead неподвижен | half полуцентър (изрязан, за челно струговане до центъра) */
+const MF={
+  steady:{on:false,z:60},          // люнет: включен и позиция по детайла, mm от патронника
+  jaw:'hard-out',
+  centre:'live',
+  sharpCount:0,                    // колко пъти е заточван ножът на това шлайфане/живот
+  tap:null,                        // {M,pitch,depth,quality} вътрешна резба с метчик
+  die:null,                        // {M,pitch,len,quality} външна резба с плашка
+  mic:{on:false,x:0},              // микрометър
+};
+function mfResetWork(){MF.tap=null;MF.die=null;MF.mic.on=false;}
+
+/* Люнетът подпира детайла в точка z_s: огъването там пада до ~12% (ролици + легло не са абсолютно твърди),
+   а далеч от люнета помощта намалява плавно. Връща множител 0..1 за deflect(). */
+function steadyFactor(z){
+  if(!MF.steady.on)return 1;
+  const d=Math.abs(z-MF.steady.z),reach=Math.max(40,0.6*MF.steady.z);
+  return 0.12+0.88*Math.min(1,d/reach);
+}
+/* Челюсти: множител на затягащия момент и типично биене на 3-челюстен патронник (mm).
+   Меките челюсти се разстъргват на място → почти без биене и пълен контакт, но по-мек материал.
+   Вътрешните държат за отвора (пръстени/тръби) — по-малка контактна площ. */
+const JAWS={
+  'hard-out':{k:1.00,runout:0.04,name:'Твърди външни челюсти'},
+  'hard-in': {k:0.85,runout:0.05,name:'Твърди вътрешни челюсти (обърнати)'},
+  'soft':    {k:1.20,runout:0.01,name:'Меки челюсти (разстъргани по размер)'},
+};
+const jawK=()=> (JAWS[MF.jaw]||JAWS['hard-out']).k;
+/* Центрове: множител на триенето/нагряването в центъра.
+   Неподвижният трие в центровото отверстие → грее ~2.2×, иска смазка и ниски обороти.
+   Полуцентърът е изрязан от едната страна → ножът стига до центъра при челно, но подпира по-слабо. */
+const CENTRES={
+  live:{heatK:1.0,supK:1.0,name:'Въртящ се център'},
+  dead:{heatK:2.2,supK:1.05,name:'Неподвижен център'},
+  half:{heatK:1.6,supK:0.8,name:'Полуцентър (изрязан)'},
+};
+const centreHeatK=()=> (CENTRES[MF.centre]||CENTRES.live).heatK;
+const centreSupK=()=> (CENTRES[MF.centre]||CENTRES.live).supK;
+
+/* Метрична едра резба: M → стъпка P (mm) */
+const COARSE={6:1,8:1.25,10:1.5,12:1.75,14:2,16:2,18:2.5,20:2.5,22:2.5,24:3,27:3,30:3.5,33:3.5,36:4,39:4,42:4.5};
+const tapDrill=(M,P)=>M-P;                       // отвор преди метчик ≈ M − P
+const tapMinor=(M,P)=>M-1.0825*P;                // вътрешен диаметър на вътрешна резба
+const threadDepth=P=>0.6134*P;                   // дълбочина на профила (както при резбовия нож)
+/* Проверка за метчик: boreD = диаметър на отвора. quality 0..1 = височина на профила.
+   Отвор твърде малък → метчикът се чупи (ok:false). Твърде голям → плитка резба. */
+function tapCheck(M,P,boreD){
+  const drill=tapDrill(M,P);
+  if(!(boreD>0))return {ok:false,why:'Няма отвор. Първо пробий/разстържи отвор Ø'+drill.toFixed(1)+' mm (M − P).'};
+  if(boreD<drill-0.4)return {ok:false,why:`Отворът Ø${boreD.toFixed(2)} е малък за M${M}×${P}: трябва Ø${drill.toFixed(1)} (M − P). Метчикът ще се счупи.`};
+  const quality=Math.max(0,Math.min(1,(M-boreD)/(1.0825*P)));
+  return {ok:true,quality,drill};
+}
+/* Проверка за плашка: od = външен диаметър на шийката. Трябва ≈ M, малко под номинала. */
+function dieCheck(M,P,od){
+  if(!(od>0))return {ok:false,why:'Няма детайл.'};
+  if(od>M+0.15)return {ok:false,why:`Шийката Ø${od.toFixed(2)} е по-голяма от M${M}: плашката няма да тръгне. Струговай до Ø${(M-0.1).toFixed(1)}.`};
+  if(od<M-0.6)return {ok:false,why:`Шийката Ø${od.toFixed(2)} е много под M${M}: резбата ще е плитка и хлабава. Трябва Ø${(M-0.1).toFixed(1)}.`};
+  const quality=Math.max(0,Math.min(1,(od-(M-2*threadDepth(P)))/(2*threadDepth(P))));
+  return {ok:true,quality};
+}
+/* Заточване: износването пада до 12% от предишното (не до нула — ръбът не е фабричен),
+   острота = 1 − износване. Тъпият нож реже с повече сила: множител за силата на рязане. */
+const sharpenWear=wear=>wear*0.12;
+const sharpness=wear=>Math.max(0,Math.min(1,1-wear));
+const dullForceK=wear=>1+0.5*Math.max(0,Math.min(1,wear));
+/* Микрометър 0,01 mm: разлагане на отчитането — цели mm по втулката, 0,5 mm черта и деления на барабана. */
+function micRead(d){
+  const total=Math.round(d*100)/100;
+  const mm=Math.floor(total),half=(total-mm)>=0.5?0.5:0;
+  const div=Math.round((total-mm-half)*100);
+  return {total,mm,half,div,range:d<=25?'0–25':d<=50?'25–50':d<=75?'50–75':d<=100?'75–100':null};
+}
 /* ===== sim/fourjaw.js ===== */
 /**
  * Four-jaw independent chuck: random eccentricity after loading, dial-indicator reading and jaw adjustment (truing).
@@ -2149,13 +2296,13 @@ function setST(st){ST=st;}
 function newStock(silent){
   const dz=0.25,L=S.L,R=S.D/2,n=Math.round(L/dz)+1;
   ST={dz,n,L0:L,R0:R,r:new Float32Array(n).fill(R),ri:new Float32Array(n),th:new Float32Array(n),
-      kn:new Uint8Array(n),cut:new Uint8Array(n),cutIn:new Uint8Array(n),pitch:S.pitch,
+      kn:new Uint8Array(n),cut:new Uint8Array(n),cutIn:new Uint8Array(n),pitch:S.pitch,thi:new Float32Array(n),   // thi: вътрешна резба (метчик), дълбочина на канала
       th2:new Float32Array(n),ph2:0,thPsi:null,thBad:false,ra:new Float32Array(n),rai:new Float32Array(n),cm:new Float32Array(n),sx:new Float32Array(n).fill(1e9)};   // cm：振紋深淺 0～1（chatter.js，畫面用）；sx：這一格最後一次車削時的刀尖半徑（cutting.js 的讓刀用）；ra／rai：外徑／內孔最後一刀留下的粗糙度（µm），ra 0 = 未車削的黑皮
   if(TASK) TASK.piece=null;
   if(S.op==='bore') predrill(true);
   abortProg();S.autoFeed=0;S.halfNut=S.hnWait=false;S.cutTime=0;S.passes=0;S.falling=null;S.chips=[];S.chipT=20;
   S.grip=(S.demo||TASK)?100:GRIP_HAND;
-  if(S.demo||TASK){FJ.on=false;S.rear=0;}whirlReset();nestReset();heatReset();centreReset();if(FJ.on)fjLoad();   // 四爪夾頭：新料偏心，要用百分表找正（DEMO 與任務用三爪）   // 新料只用手轉緊，要用扳手鎖緊；DEMO 與任務視為已鎖緊
+  if(S.demo||TASK){FJ.on=false;S.rear=0;}whirlReset();nestReset();heatReset();centreReset();mfResetWork();if(FJ.on)fjLoad();   // 四爪夾頭：新料偏心，要用百分表找正（DEMO 與任務用三爪）   // 新料只用手轉緊，要用扳手鎖緊；DEMO 與任務視為已鎖緊
   homeTool();syncManualUI();ST.dirty=true;recReset();S.dro.x0=0;S.dro.z0=ST.L0;S.dro.inc=false;
   if(typeof R3!=='undefined'&&R3){rebuildJaws();R3.chips=[];R3.pieces.forEach(p=>R3.pieceGroup.remove(p.mesh));R3.pieces=[];R3.toolKey='';}
   if(!silent) log(`重新裝夾：${MAT[S.mat].name}，Ø${S.D} × 伸出 ${S.L} mm${FJ.on?'（四爪夾頭）':''}`,'info');
@@ -2404,7 +2551,7 @@ function applyTool(tx,tz,dry){
     for(let i=i0;i<=i1;i++){ if(r[i]<=0||tx<=ri[i]+1e-4) continue;
       if(ri[i]<=0){crash='搪孔刀撞到實心端面！請先預鑽孔或把刀退出。';break;}
       const thr=tx>=r[i]-0.3; rem+=(thr?r[i]-ri[i]:tx-ri[i])*dz;
-      if(!dry){ if(thr){r[i]=0;ri[i]=0;} else {ri[i]=tx;st.cutIn[i]=1;st.rai[i]=ra;} } }
+      if(!dry){ if(thr){r[i]=0;ri[i]=0;} else {ri[i]=tx;st.cutIn[i]=1;st.rai[i]=ra;if(st.thi)st.thi[i]=0;} } }   // разстъргването изтрива вътрешната резба
   }else if(T==='thread'){
     if(S.halfNut){ const [i0,i1]=rng(tz-0.5,tz+0.5),h=0.6134*S.pitch;
       const has=st.thPsi!==null&&st.th.some(v=>v>0.01);
@@ -2448,7 +2595,7 @@ function obstacle(tx,tz){
   if(T!=='bore'&&tz<postZ(tx)) return '刀座撞到夾頭！移動已停止。';
   /* 細長型活頂心：60° 尖端、前段 Ø9 長 22 mm，小直徑工件才有空間下刀；後面是 Ø32 本體 */
   if(S.tail && T!=='bore'){ const zr=tz+(T==='turn'?12:T==='chamfer'?6:T==='radius'?RT+1:T==='polish'?EMERY:2); const L0=ST.L0;
-    if(zr>L0){ const s=zr-L0,cr=s<8?s*0.57:s<22?4.5:16; if(tx<cr) return TAIL_HIT; } }
+    if(zr>L0){ const s=zr-L0,cr=(s<8?s*0.57:s<22?4.5:16)*(MF.centre==='half'?0.55:1); if(tx<cr) return TAIL_HIT; } }   // полуцентър: изрязан, ножът стига по-близо до центъра
   return null;
 }
 function spinning(){return S.power&&!S.estop&&S.spindle!==0;}
@@ -2527,7 +2674,7 @@ function workInertia(){
   return I;
 }
 /* 夾持扭矩容量（N·mm） */
-function gripCap(){return ST?S.grip/100*GRIP_K*JAW_LEN*ST.R0:0;}
+function gripCap(){return ST?S.grip/100*GRIP_K*JAW_LEN*ST.R0*jawK():0;}   // меки/вътрешни челюсти държат различно
 /* 夾持負載 = 需求 ／ 容量（1 = 剛好抓不住）。Fc 切削力 N、r 切削半徑 mm、z 切削點離夾頭端面 mm */
 function gripLoad(Fc,r,z){
   const need=Fc*(Math.max(r,0)+(S.tail?0.25-0.2*TC.sup:0.25)*Math.max(z,0)),cap=gripCap();
@@ -2719,9 +2866,9 @@ function detachCheck(){
   if(!any) return;
   if(S.tail&&accidentMode()){triggerAccident('pinch','尾座頂心還頂著就切斷，切縫夾死切斷刀！');return;}
   let s=gap;while(s<ST.n&&r[s]<=0)s++;
-  const piece={z0:s*ST.dz,r:Array.from(r.slice(s)),ri:Array.from(ST.ri.slice(s)),th:Array.from(ST.th.slice(s)),th2:Array.from(ST.th2.slice(s)),cutIn:Array.from(ST.cutIn.slice(s)),kn:Array.from(ST.kn.slice(s)),cut:Array.from(ST.cut.slice(s)),
+  const piece={z0:s*ST.dz,r:Array.from(r.slice(s)),ri:Array.from(ST.ri.slice(s)),th:Array.from(ST.th.slice(s)),th2:Array.from(ST.th2.slice(s)),thi:Array.from((ST.thi||[]).slice(s)),cutIn:Array.from(ST.cutIn.slice(s)),kn:Array.from(ST.kn.slice(s)),cut:Array.from(ST.cut.slice(s)),
     ra:Array.from(ST.ra.slice(s)),rai:Array.from(ST.rai.slice(s)),pitch:ST.pitch,thBad:ST.thBad,t:0};
-  for(let i=s;i<ST.n;i++){r[i]=0;ST.ri[i]=0;ST.th[i]=0;ST.th2[i]=0;ST.kn[i]=0;ST.ra[i]=0;ST.rai[i]=0;ST.cm[i]=0;}
+  for(let i=s;i<ST.n;i++){r[i]=0;ST.ri[i]=0;ST.th[i]=0;ST.th2[i]=0;if(ST.thi)ST.thi[i]=0;ST.kn[i]=0;ST.ra[i]=0;ST.rai[i]=0;ST.cm[i]=0;}
   S.falling=piece;if(R3)dropPiece3D(piece);recPartOff(piece);trayAddParted(piece,R3&&R3.pieces.length?R3.pieces[R3.pieces.length-1].mesh:null);
   if(TASK){TASK.piece=piece;taskUI();}
   let e=0;for(let i=0;i<piece.r.length;i++) if(piece.r[i]>0) e=i;
@@ -3056,13 +3203,13 @@ function deflect(F,z,sup=TC.sup,amp=TC.amp){
     const s=i*ST.dz,r=ST.r[i],ri=ST.ri[i];if(r<=0){if(s<=cut)return 0;C=0;break;}   // 已切開：頂心幫不上忙
     const w=(i?d:d/2)/(PI/4*Math.max(0.01,r**4-ri**4)),a=z-s,b=L-s;
     if(s<=cut){A+=a*a*w;B+=a*b*w;}if(s<L)C+=b*b*w;}
-  return F/(MAT[S.mat].E*1000)*Math.max(0,C>0?(A-sup*B*B/C)*amp:A);
+  return F/(MAT[S.mat].E*1000)*Math.max(0,C>0?(A-sup*B*B/C)*amp:A)*steadyFactor(z);   // люнетът подпира: огъването при него пада рязко
 }
 /* motion.js 每一小步切削前呼叫（後果模式）：記下功率，並檢查工件會不會被推彎。回傳 true = 可以繼續 */
 function hazardCut(x,z,engage){
   const T=toolType(),w=T==='part'?3:T==='radius'?2*RT:T==='turn'||T==='profile'?engage:0;   // w：切屑寬度 mm
   if(!(w>0)||engage<=0)return true;
-  const F=MAT[S.mat].kc*w*S.f,P=motorKW(F,2*PI*Math.max(x+engage/2,1)*Math.abs(S.rpm)/1000);
+  const F=MAT[S.mat].kc*w*S.f*dullForceK(WEAR.wear),P=motorKW(F,2*PI*Math.max(x+engage/2,1)*Math.abs(S.rpm)/1000);
   if(P>HZ.P||HZ.t<=0)HZ.P=P;HZ.t=0.15;
   const d=deflect(F,z);
   if(d>1)return triggerAccident('bend',`工件太細長，切削力把它推彎了約 ${Math.min(d,99).toFixed(1)} mm，工件爬到車刀上！`);
@@ -3233,7 +3380,7 @@ function centreWheel(turns){
 }
 /* 切削力 Fc（N）作用在 z 時，頂心至少要多少推力：反力用一端固定、一端頂住的梁計算 */
 function centreNeed(Fc,z){const e=endZ(),u=e>0?clamp(z/e,0,1):0;return 0.6*1.04*Fc*u*u*(3-u)/2;}
-function centreSup(Fc,z){const n=centreOn()?centreNeed(Fc,z):0;return n>0?clamp(TC.F/n,0,1):1;}
+function centreSup(Fc,z){const n=centreOn()?centreNeed(Fc,z):0;return n>0?clamp(TC.F*centreSupK()/n,0,1):1;}   // полуцентърът подпира по-слабо
 /* motion.js 每一小步切削前呼叫：c 是 cutForce 的結果 */
 function centreCut(c){TC.sup=c?centreSup(c[0],c[2]):1;TC.t=0.15;}
 /* 頂心太鬆時的晃動，和顫振的 q 同一個尺度（大於 1 就會振動） */
@@ -3248,7 +3395,7 @@ function stepCentre(dt,sdt){
     if((TC.next-=dt)<=0){TC.next=0.25;const d=toolType()==='part'?0:deflect(1,0.6*L,1,1);TC.pcr=d>0?0.1977*L/d:Infinity;}   // 等直徑時等於 20.19·EI／L²；切斷的細頸不算
     TC.rho=TC.F/TC.pcr;TC.amp=1/(1-Math.min(0.9,TC.rho));
   }else{TC.rho=0;TC.amp=1;}
-  TC.heat+=((on?TC.F/5000*n/1000:0)-TC.heat)*Math.min(1,sdt/20);
+  TC.heat+=((on?TC.F/5000*n/1000*centreHeatK():0)-TC.heat)*Math.min(1,sdt/20);   // неподвижният център трие и грее повече
   if(!on||n<30){TC.warn=0;return;}
   if(TC.heat>0.6){
     TC.warn+=dt;hazTip('centre',`頂心發燙冒煙：壓得太緊${TH.dT-TC.ref>5?'（工件受熱伸長，越頂越緊）':''}。請把頂心放鬆一點，或降低轉速。`);
@@ -5032,6 +5179,17 @@ function rebuildJaws(){
       for(let t=0;t<7;t++) box(j,M.steel,-7,0,r-0.01,r+0.7,-9+t*2.7,-7.6+t*2.7); /* назъбване */
       hexBolt(j,M.steelD,-10,r+17,0,4.5,6,'y');hexBolt(j,M.steelD,-11,r+26,0,4,5,'y');
       cylY(j,M.black,80,83,4.5,-44,0,4);   // 外緣的調整螺桿方孔
+    }else if(MF.jaw==='soft'){   // меки челюсти: широки, гладки, разстъргани по диаметъра на детайла
+      const a=k*2*PI/3+PI/2;j.rotation.x=a;
+      box(j,M.steel,-16,2,R0,R0+16,-13,13,2);box(j,M.jaw,-14,-6,R0+16,R0+28,-8,8,1.5);
+      box(j,M.steelD,-15,-13,R0+2,R0+26,-9,9,1);
+      hexBolt(j,M.steelD,-10,R0+22,0,4.5,6,'y');
+    }else if(MF.jaw==='hard-in'){   // твърди вътрешни (обърнати): стъпалото гледа навън, държат за отвора
+      const a=k*2*PI/3+PI/2;j.rotation.x=a;
+      box(j,M.jaw,-14,-6,R0,R0+12,-8,8,1.5);box(j,M.jaw,-14,2,R0+12,R0+26,-8,8,1.5);
+      box(j,M.steelD,-15,-13,R0+2,R0+24,-9,9,1);
+      for(let t=0;t<7;t++) box(j,M.steelD,-6,0,R0+11.3,R0+12,-8+t*2.35,-6.8+t*2.35);   /* назъбване навън */
+      hexBolt(j,M.steelD,-10,R0+20,0,4.5,6,'y');
     }else{
       const a=k*2*PI/3+PI/2;j.rotation.x=a;
       box(j,M.jaw,-14,0,R0,R0+14,-8,8,1.5);box(j,M.jaw,-14,-6,R0+14,R0+26,-8,8,1.5);
@@ -5115,7 +5273,7 @@ function grow(a,n){if(a.length>=n)return a;let L=a.length;while(L<n)L*=2;const b
 /* 旋轉體幾何：st 是工件輪廓（ST 或作品集的紀錄），held＝夾在夾頭上（第 0 片往夾頭內延伸 40 mm），low＝低畫質（圓周分段較少） */
 function workGeo(st,m,held,low=false){
   const dz=st.dz;
-  const hasTh=st.th.some(v=>v>0)||st.th2.some(v=>v>0),SEG=hasTh?(low?96:128):(low?48:72);
+  const hasTh=st.th.some(v=>v>0)||st.th2.some(v=>v>0)||(st.thi&&st.thi.some(v=>v>0)),SEG=hasTh?(low?96:128):(low?48:72);
   const cs=new Float32Array(SEG),sn=new Float32Array(SEG);for(let j=0;j<SEG;j++){const a=j/SEG*2*PI;cs[j]=Math.cos(a);sn[j]=Math.sin(a);}
   const cRaw=new THREE.Color(m.raw),cCut=new THREE.Color(m.cut),cIn=new THREE.Color(m.cut).multiplyScalar(0.8);
   let np=0,ni=0;
@@ -5124,7 +5282,7 @@ function workGeo(st,m,held,low=false){
     // 簡化：去除無變化的中間點
     const q=[pts[0]];for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];
       if(b.cm>0&&(b.cm!==a.cm||b.cm!==c.cm||i%4===0)) q.push(b);   // 振紋：每 1 mm 留一點，才畫得出波紋
-      else if(b.th>0||a.th>0||c.th>0||b.th2>0||a.th2>0||c.th2>0||b.raw!==a.raw||b.raw!==c.raw||b.c!==a.c||b.c!==c.c||Math.abs((b.r-a.r)-(c.r-b.r))>1e-4||Math.abs(b.x-a.x-(c.x-b.x))>1e-4) q.push(b);
+      else if(b.th>0||a.th>0||c.th>0||b.th2>0||a.th2>0||c.th2>0||b.thi>0||a.thi>0||c.thi>0||b.raw!==a.raw||b.raw!==c.raw||b.c!==a.c||b.c!==c.c||Math.abs((b.r-a.r)-(c.r-b.r))>1e-4||Math.abs(b.x-a.x-(c.x-b.x))>1e-4) q.push(b);
       else if(b.raw&&Math.floor(b.x/4)!==Math.floor(a.x/4)) q.push(b);}
     q.push(pts[pts.length-1]);
     const base=np/3;
@@ -5134,7 +5292,9 @@ function workGeo(st,m,held,low=false){
         let thShade=1;
         if(p.th>0||p.th2>0){const u0=p.x/st.pitch-j/SEG,u=frac(u0);let g=(p.th||0)*(1-Math.abs(2*u-1));
           if(p.th2>0){const v=frac(u0+st.ph2);g=Math.max(g,p.th2*(1-Math.abs(2*v-1)));}r-=g;
-          thShade=1.10-0.68*Math.min(1,g/Math.max(p.th,p.th2,0.01));} /* резба: светъл гребен, тъмен канал — чете се като референцията */
+          thShade=1.10-0.68*Math.min(1,g/Math.max(p.th,p.th2,0.01));}
+        if(p.thi>0){const u=frac(p.x/st.pitch-j/SEG),g=p.thi*(1-Math.abs(2*u-1));r+=g;   // вътрешна резба (метчик): каналът влиза в стената
+          thShade=1.05-0.55*Math.min(1,g/Math.max(p.thi,0.01));} /* резба: светъл гребен, тъмен канал — чете се като референцията */
         let k=p.raw?0.8+0.25*hash(j>>2,Math.floor(p.x/4)):1;
         if(cm){const w=Math.sin(2*PI*(nw*j/SEG-p.x/9));r+=0.05*cm*w;k*=1-0.22*cm*(1+w);}   // 振紋：沿圓周的小波浪，斜斜地排列（起伏放大過，只供辨認）
         PB[np]=p.x;PB[np+1]=r*cs[j];PB[np+2]=r*sn[j];CB[np]=p.c.r*k*thShade;CB[np+1]=p.c.g*k*thShade;CB[np+2]=p.c.b*k*thShade;np+=3;}}
@@ -5160,7 +5320,7 @@ function workGeo(st,m,held,low=false){
     strip([{x:b*dz,r:st.r[b],c:ec,th:0},{x:b*dz,r:st.ri[b],c:ec,th:0}]);
     // 內孔
     let anyIn=false;for(let i=a;i<=b;i++)if(st.ri[i]>0){anyIn=true;break;}
-    if(anyIn){const I=[];for(let i=b;i>=a;i--)I.push({x:i*dz,r:st.ri[i],c:st.cutIn[i]?cCut:cIn,th:0});if(held&&a===0)I.push({x:-40,r:st.ri[0],c:cIn,th:0});
+    if(anyIn){const I=[];for(let i=b;i>=a;i--)I.push({x:i*dz,r:st.ri[i],c:st.cutIn[i]?cCut:cIn,th:0,thi:st.thi?st.thi[i]:0});if(held&&a===0)I.push({x:-40,r:st.ri[0],c:cIn,th:0});
       let cu=[I[0]];for(let i=1;i<I.length;i++){const p=I[i-1],q=I[i];
         if(Math.abs(q.r-p.r)>0.09&&p.x-q.x<=dz+1e-6){const xm=(p.x+q.x)/2;cu.push({x:xm,r:p.r,c:p.c,th:0});strip(cu);strip([{x:xm,r:p.r,c:cCut},{x:xm,r:q.r,c:cCut}]);cu=[{x:xm,r:q.r,c:q.c,th:0},q];}
         else cu.push(q);}
@@ -10088,6 +10248,301 @@ function initCaliper(){
   $('#calClose').onclick=closeCaliper;
   $('#calSlider').addEventListener('input',ev=>{calX=parseFloat(ev.target.value);updCaliper();});
 }
+/* ===== features/missing.js ===== */
+/**
+ * Майсторски функции: центриране на 4-челюстен патронник с индикатор (reuse truing/fourjaw),
+ * люнет, ножове за накатка/разстъргване/отрязване/резба (reuse OPS), метчик и плашка,
+ * заточване на ножа (reuse toolwear), микрометър 0,01 (reuse caliperDia), смяна на челюсти и центрове.
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+
+const mfStopped=()=>!spinning()&&Math.abs(S.rpm)<=1&&S.spindle===0;
+const needStop=what=>{if(mfStopped())return true;msg('Спри шпиндела напълно, преди '+what+'!','danger');return false;};
+const fmtBg=(v,d=2)=>(+v).toFixed(d).replace('.',',');
+let steadyG=null,micG=null,toolG=null,busy=false;
+
+const MATS=()=>({
+  steel:new THREE.MeshStandardMaterial({color:0xb9c2c9,metalness:0.9,roughness:0.28}),
+  dark:new THREE.MeshStandardMaterial({color:0x2b3338,metalness:0.6,roughness:0.45}),
+  paint:new THREE.MeshStandardMaterial({color:0x3f6b4f,metalness:0.35,roughness:0.5}),
+  accent:new THREE.MeshStandardMaterial({color:0xf2b705,metalness:0.4,roughness:0.4}),
+  blue:new THREE.MeshStandardMaterial({color:0x24507a,metalness:0.5,roughness:0.42}),
+});
+function clearG(g){if(!g)return;g.traverse(o=>o.geometry?.dispose());g.parent?.remove(g);}
+
+/* ---------- Люнет (steady rest): пръстен с 3 ролки около детайла, основа до леглото ---------- */
+function buildSteady(){
+  clearG(steadyG);steadyG=null;
+  if(!MF.steady.on||!R3||!ST)return;
+  const m=MATS(),z=MF.steady.z,r=Math.max(4,maxRin(z-3,z+3));
+  steadyG=new THREE.Group();steadyG.position.x=z;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r+17,7,14,56),m.paint);
+  ring.geometry.rotateY(Math.PI/2);ring.castShadow=true;steadyG.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(r+17,3.2,10,56),m.dark);
+  ring2.geometry.rotateY(Math.PI/2);ring2.position.x=9;steadyG.add(ring2);
+  for(const deg of [90,210,330]){                       // 3 ролки: отгоре и долу отстрани
+    const a=deg*Math.PI/180,cy=Math.cos(a),sz=Math.sin(a);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(10,r+12,9),m.steel);
+    arm.position.set(0,cy*(r+11)/1,sz*(r+11));arm.position.y=cy*(r/2+8);arm.position.z=sz*(r/2+8);
+    arm.rotation.x=-a+Math.PI/2;arm.castShadow=true;steadyG.add(arm);
+    const rol=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,11,28),m.dark);
+    rol.geometry.rotateZ(Math.PI/2);rol.position.set(0,cy*(r+6.5),sz*(r+6.5));rol.castShadow=true;steadyG.add(rol);
+    const screw=new THREE.Mesh(new THREE.CylinderGeometry(3,3,20,14),m.accent);
+    screw.position.set(0,cy*(r+24),sz*(r+24));screw.rotation.x=-a+Math.PI/2;steadyG.add(screw);
+  }
+  const base=new THREE.Mesh(new THREE.BoxGeometry(26,Math.max(10,150-r),64),m.paint);
+  base.position.set(0,-(r+150)/2-6,0);base.castShadow=true;steadyG.add(base);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(34,14,110),m.dark);
+  foot.position.set(0,-158,0);steadyG.add(foot);
+  R3.scene.add(steadyG);wake3D();
+}
+function setSteady(on,z){
+  if(z!=null)MF.steady.z=Math.max(15,Math.min(Math.max(20,endZ()-5),z));
+  MF.steady.on=!!on;buildSteady();
+  if(on)log(`Люнет поставен на ${fmtBg(MF.steady.z,0)} mm от патронника: дългият детайл е подпрян, огъването там пада до ~12%.`,'ok');
+  refresh();
+}
+
+/* ---------- Микрометър: C-рама, наковалня отдолу, шпиндел + барабан отгоре, 0,01 mm ---------- */
+function scaleTex(n,label){
+  const cv=document.createElement('canvas');cv.width=512;cv.height=128;
+  const c=cv.getContext('2d');c.fillStyle='#dfe5e9';c.fillRect(0,0,512,128);c.fillStyle='#222';
+  for(let i=0;i<n;i++){const x=i/n*512;c.fillRect(x,0,i%5?2:4,i%5?34:58);
+    if(i%5===0){c.font='bold 30px monospace';c.textAlign='center';c.fillText(String(i),x+8,102);}}
+  c.font='22px sans-serif';c.fillText(label,430,102);
+  const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;return t;
+}
+function buildMic(){
+  clearG(micG);micG=null;
+  if(!MF.mic.on||!R3||!ST)return;
+  const m=MATS(),x=MF.mic.x,d=caliperDia(x),r=Math.max(3,d/2);
+  micG=new THREE.Group();micG.position.x=x;
+  const pts=[[0,-r-4,0],[0,-r-16,20],[0,-r*0.35,r+40],[0,r*0.55,r+40],[0,r+18,18],[0,r+18,0]]
+    .map(p=>new THREE.Vector3(...p));
+  const frame=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,7.5,12),m.blue);
+  frame.castShadow=true;micG.add(frame);
+  const cyl=(mat,y0,y1,rad,tex)=>{const mm=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,y1-y0,36),
+    tex?new THREE.MeshStandardMaterial({map:tex,metalness:0.7,roughness:0.35}):mat);
+    mm.position.y=(y0+y1)/2;mm.castShadow=true;micG.add(mm);return mm;};
+  cyl(m.steel,-r-14,-r,5);                                  // наковалня (долу)
+  cyl(m.steel,r,r+20,4.5);                                  // шпиндел (горе, опира в детайла)
+  cyl(m.dark,r+18,r+34,8.5,scaleTex(10,'mm'));              // втулка с mm деления
+  const th=cyl(m.steel,r+32,r+64,11.5,scaleTex(50,'0,01')); // барабан: 50 деления × 0,01
+  th.rotation.y=micRead(d).div/50*2*Math.PI;
+  cyl(m.accent,r+64,r+78,6.5);                              // тресчотка
+  R3.scene.add(micG);wake3D();
+}
+function setMic(on,x){
+  if(on&&!needStop('да мериш с микрометър'))return;
+  if(x!=null)MF.mic.x=Math.max(2,Math.min(Math.max(2,endZ()-1),x));
+  MF.mic.on=!!on;buildMic();
+  if(on){S.meas++;camTo([MF.mic.x+40,200,380],[MF.mic.x,0,0]);}
+  refresh();
+}
+
+/* ---------- Метчик / плашка: 3D инструмент + анимация, резбата се пише в профила ---------- */
+function animateTool(build,fromX,toX,onStep,done){
+  clearG(toolG);toolG=build();R3.scene.add(toolG);busy=true;
+  const t0=performance.now(),dur=2200;
+  const iv=setInterval(()=>{
+    const k=Math.min(1,(performance.now()-t0)/dur),e=k<0.75?k/0.75:1-(k-0.75)/0.25; // напред, после обратно
+    toolG.position.x=fromX+(toX-fromX)*Math.min(1,k/0.75);
+    toolG.rotation.x=k*14*Math.PI;
+    onStep(Math.min(1,k/0.75));
+    if(ST)ST.dirty=true;wake3D(300);
+    if(k>=1){clearInterval(iv);clearG(toolG);toolG=null;busy=false;done&&done();refresh();}
+  },40);
+}
+function tapBuild(M){
+  const m=MATS(),g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(M/2-0.4,M/2-1.6,70,28),m.steel);
+  body.geometry.rotateZ(Math.PI/2);body.position.x=35;body.castShadow=true;g.add(body);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;
+    const fl=new THREE.Mesh(new THREE.BoxGeometry(62,2.2,3.4),m.dark);
+    fl.position.set(34,Math.cos(a)*(M/2-0.8),Math.sin(a)*(M/2-0.8));fl.rotation.x=-a;g.add(fl);}
+  const shank=new THREE.Mesh(new THREE.BoxGeometry(16,9,9),m.dark);shank.position.x=78;g.add(shank);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,150,16),m.accent);
+  bar.position.x=84;g.add(bar);                              // върток (T-ръкохватка)
+  for(const s of[-1,1]){const knob=new THREE.Mesh(new THREE.SphereGeometry(7,18,14),m.dark);
+    knob.position.set(84,s*75,0);g.add(knob);}
+  return g;
+}
+function dieBuild(M){
+  const m=MATS(),g=new THREE.Group();
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(M/2+11,8,14,44),m.dark);
+  ring.geometry.rotateY(Math.PI/2);ring.castShadow=true;g.add(ring);
+  const die=new THREE.Mesh(new THREE.CylinderGeometry(M/2+7,M/2+7,12,36,1,true),m.steel);
+  die.geometry.rotateZ(Math.PI/2);g.add(die);
+  for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(4,4,105,16),m.accent);
+    h.position.set(0,s*(M/2+58),0);g.add(h);
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(7.5,18,14),m.dark);
+    knob.position.set(0,s*(M/2+112),0);g.add(knob);}
+  return g;
+}
+function doTap(M,depth){
+  if(busy||!needStop('да режеш с метчик на ръка'))return false;
+  const P=COARSE[M],e=endZ(),iE=Math.min(ST.n-1,Math.round(e/ST.dz));
+  const boreD=2*(ST.ri[iE]||0),chk=tapCheck(M,P,boreD);
+  if(!chk.ok){msg(chk.why,'warn');return false;}
+  depth=Math.max(6,Math.min(depth,e-4));
+  const minor=tapMinor(M,P)/2,groove=(M/2-minor)*Math.max(0.25,chk.quality);
+  animateTool(()=>tapBuild(M),e+8,e-depth,k=>{
+    const tip=e-depth*k;
+    for(let i=0;i<ST.n;i++){const z=i*ST.dz;
+      if(z>=tip&&z<=e&&ST.r[i]>0){ST.ri[i]=Math.max(ST.ri[i],minor);ST.thi[i]=groove;ST.cutIn[i]=1;ST.rai[i]=3.2;}}
+    ST.pitch=P;
+  },()=>{
+    MF.tap={M,pitch:P,depth,quality:chk.quality};
+    log(`Вътрешна резба M${M}×${P} с метчик, дълбочина ${fmtBg(depth,0)} mm, профил ${Math.round(chk.quality*100)}%.`,'ok');
+    msg(`Готово: вътрешна резба M${M}×${P}, дълбочина ${fmtBg(depth,0)} mm (профил ${Math.round(chk.quality*100)}%).`,'ok');
+  });
+  return true;
+}
+function doDie(M,len){
+  if(busy||!needStop('да режеш с плашка на ръка'))return false;
+  const P=COARSE[M],e=endZ(),iE=Math.min(ST.n-1,Math.round((e-2)/ST.dz));
+  const od=2*(ST.r[iE]||0),chk=dieCheck(M,P,od);
+  if(!chk.ok){msg(chk.why,'warn');return false;}
+  len=Math.max(6,Math.min(len,e-4));
+  const depth=threadDepth(P)*Math.max(0.25,chk.quality);
+  animateTool(()=>dieBuild(M),e+6,e-len,k=>{
+    const front=e-len*k;
+    for(let i=0;i<ST.n;i++){const z=i*ST.dz;
+      if(z>=front&&z<=e&&ST.r[i]>0){ST.r[i]=Math.min(ST.r[i],M/2);ST.th[i]=depth;ST.cut[i]=1;ST.kn[i]=0;}}
+    ST.pitch=P;
+  },()=>{
+    MF.die={M,pitch:P,len,quality:chk.quality};
+    log(`Външна резба M${M}×${P} с плашка, дължина ${fmtBg(len,0)} mm, профил ${Math.round(chk.quality*100)}%.`,'ok');
+    msg(`Готово: външна резба M${M}×${P}, дължина ${fmtBg(len,0)} mm (профил ${Math.round(chk.quality*100)}%).`,'ok');
+  });
+  return true;
+}
+
+/* ---------- Заточване / пластина ---------- */
+function sharpen(){
+  if(!needStop('да заточваш ножа'))return false;
+  if(S.toolMat!=='hss'){                       // твърдосплавна пластина не се заточва — обръща се/сменя се
+    wearReset();updReadouts();
+    msg('Твърдосплавната пластина не се заточва на шмиргел: обърнах/смених я, ножът е остър (100%). За заточване избери HSS нож.','ok');
+    log('Пластина обърната/сменена: острота 100%.','ok');refresh();return true;}
+  if(WEAR.wear<0.03){msg('Ножът е още остър ('+Math.round(sharpness(WEAR.wear)*100)+'%), няма нужда от заточване.','info');return false;}
+  WEAR.wear=sharpenWear(WEAR.wear);WEAR.heat=0;WEAR.wornTip=false;MF.sharpCount++;
+  updReadouts();
+  msg(`Ножът е заточен на шмиргела (заточване №${MF.sharpCount}): острота ${Math.round(sharpness(WEAR.wear)*100)}%, повърхнината пак ще е гладка, силата на рязане пада.`,'ok');
+  log(`HSS нож заточен: износване ${Math.round(WEAR.wear*100)}%, острота ${Math.round(sharpness(WEAR.wear)*100)}%.`,'ok');
+  refresh();return true;
+}
+
+/* ---------- Челюсти и центрове ---------- */
+function setJaw(kind){
+  if(!needStop('да сменяш челюсти'))return false;
+  MF.jaw=kind;
+  if(FJ.on){FJ.on=false;log('Свален 4-челюстният патронник: монтиран 3-челюстен с '+JAWS[kind].name.toLowerCase()+'.','info');}
+  S.grip=30;                                   // след смяна детайлът се затяга наново
+  if(R3)rebuildJaws();wake3D();updToolbar();
+  msg(`${JAWS[kind].name}: биене ~${fmtBg(JAWS[kind].runout)} mm, затягане ×${fmtBg(JAWS[kind].k)}. Затегни патронника с ключа (сега е на ръка, 30%).`,'ok');
+  refresh();return true;
+}
+function rebuildCentreVisual(){
+  if(!R3||!R3.centerG)return;
+  const g=R3.centerG,m=MATS();
+  g.children.forEach(o=>o.geometry?.dispose());g.clear();
+  const cyl=(mat,x0,x1,r,r2)=>{const mm=new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,x1-x0,28),mat);
+    mm.geometry.rotateZ(-Math.PI/2);mm.position.x=(x0+x1)/2;mm.castShadow=true;g.add(mm);return mm;};
+  if(MF.centre==='dead'){                       // плътен, по-дълъг, с масльонка
+    cyl(m.dark,22,42,17);cyl(m.steel,8,22,5);cyl(m.steel,0,8,0.5,5);
+    const cup=new THREE.Mesh(new THREE.SphereGeometry(4.5,16,12),m.accent);cup.position.set(30,19,0);g.add(cup);
+  }else if(MF.centre==='half'){                 // изрязан отпред: ножът стига до центъра
+    cyl(m.steel,22,40,16);
+    const cone=new THREE.Mesh(new THREE.CylinderGeometry(0.5,5,22,28,1,false,0,Math.PI),m.steel);
+    cone.geometry.rotateZ(-Math.PI/2);cone.position.x=11;cone.rotation.x=Math.PI;cone.castShadow=true;g.add(cone);
+  }else{                                        // въртящ се: тяло + лагерен пръстен (както досега, но четливо)
+    cyl(m.steel,22,40,16);cyl(m.steel,8,22,4.5);cyl(m.steel,0,8,0.5,4.5);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(16.5,2.6,10,36),m.accent);
+    ring.geometry.rotateY(Math.PI/2);ring.position.x=24;g.add(ring);
+  }
+  wake3D();
+}
+function setCentre(kind){
+  if(!needStop('да сменяш центъра'))return false;
+  MF.centre=kind;rebuildCentreVisual();
+  const c=CENTRES[kind];
+  msg(`${c.name}: нагряване ×${fmtBg(c.heatK,1)}, подпиране ×${fmtBg(c.supK)}.`+
+    (kind==='dead'?' Смажи центровото отверстие и не вдигай много обороти — трие и грее.':
+     kind==='half'?' Изрязан е отпред: при челно струговане ножът стига до самия център.':
+     ' Върти се с детайла на лагери — за високи обороти.'),'ok');
+  log('Монтиран '+c.name.toLowerCase()+'.','info');refresh();return true;
+}
+
+/* ---------- Центриране с индикатор (съществуващият truing) ---------- */
+function centreFourJaw(){
+  if(!needStop('да центрираш с индикатор'))return false;
+  if(!FJ.on){FJ.on=true;FJ.rough=false;fjLoad();S.grip=30;
+    if(R3)rebuildJaws();updToolbar();
+    log(`Монтиран 4-челюстен независим патронник: биене ${fmtBg(fjRunout())} mm, трябва центриране с индикатор.`,'warn');}
+  $('#mMissing').classList.remove('on');
+  openTrue();return true;
+}
+
+/* ---------- Панел ---------- */
+function boreAtEnd(){const e=endZ();return 2*(ST.ri[Math.min(ST.n-1,Math.round(e/ST.dz))]||0);}
+function odAtEnd(){const e=endZ();return 2*(ST.r[Math.min(ST.n-1,Math.round(Math.max(0,e-2)/ST.dz))]||0);}
+function refresh(){
+  const box=$('#mMissing');if(!box||!ST)return;
+  const e=endZ(),M=+($('#mfM')?.value||20),P=COARSE[M];
+  const knLen=ST.kn.reduce((a,v,i)=>a+(v&&ST.r[i]>0?ST.dz:0),0);
+  const thLen=ST.th.reduce((a,v,i)=>a+(v>0.01&&ST.r[i]>0?ST.dz:0),0);
+  const thiLen=(ST.thi||[]).reduce((a,v,i)=>a+(v>0.01&&ST.r[i]>0?ST.dz:0),0);
+  const micD=caliperDia(MF.mic.x),mr=micRead(micD);
+  const set=(id,t)=>{const el=$(id);if(el)el.textContent=t;};
+  set('#mfRunout',FJ.on?`4-челюстен патронник · биене ${fmtBg(fjRunout(),3)} mm ${fjRunout()<0.02?'✓ центриран':'— трябва центриране (цел < 0,02 mm)'}`
+                        :`3-челюстен патронник · биене ~${fmtBg(JAWS[MF.jaw].runout)} mm (${JAWS[MF.jaw].name.toLowerCase()})`);
+  set('#mfSteadyOut',MF.steady.on?`Поставен на ${fmtBg(MF.steady.z,0)} mm · огъване в края ×${fmtBg(steadyFactor(e))} спрямо без люнет`
+                                  :'Свален. За дълъг тънък детайл (L/D > 8) люнетът спира огъването и вибрациите.');
+  set('#mfToolsOut',`Ø в края ${fmtBg(odAtEnd())} mm · отвор Ø${fmtBg(boreAtEnd())} mm · дължина ${fmtBg(e,1)} mm · накатка ${fmtBg(knLen,0)} mm · външна резба ${fmtBg(thLen,0)} mm · вътрешна резба ${fmtBg(thiLen,0)} mm`);
+  set('#mfTapOut',`M${M}×${P}: отвор преди метчик Ø${fmtBg(M-P,1)} (сега Ø${fmtBg(boreAtEnd())}) · шийка за плашка Ø${fmtBg(M-0.1,1)} (сега Ø${fmtBg(odAtEnd())})`+
+    (MF.tap?` · метчик: M${MF.tap.M}×${MF.tap.pitch} на ${fmtBg(MF.tap.depth,0)} mm`:'')+
+    (MF.die?` · плашка: M${MF.die.M}×${MF.die.pitch} на ${fmtBg(MF.die.len,0)} mm`:''));
+  set('#mfSharpOut',`${S.toolMat==='hss'?'HSS нож':'Твърдосплавна пластина'} · острота ${Math.round(sharpness(WEAR.wear)*100)}% · износване ${Math.round(WEAR.wear*100)}% · заточвания ${MF.sharpCount}`+
+    (WEAR.wear>0.6?' · тъп е: повърхнината загрубява, силата расте — заточи го.':''));
+  const bar=$('#mfSharpBar');if(bar)bar.style.width=Math.round(sharpness(WEAR.wear)*100)+'%';
+  set('#mfMicOut',MF.mic.on?`Ø ${fmtBg(mr.total)} mm = ${mr.mm} mm${mr.half?' + 0,5':''} + ${mr.div} деления × 0,01 · микрометър ${mr.range||'—'} mm · на ${fmtBg(e-MF.mic.x,1)} mm от края`
+                            :'Свален. Мери Ø с точност 0,01 mm при спрял шпиндел (по-точно от шублера за фини размери).');
+  set('#mfJawOut',`${JAWS[MF.jaw].name} · затягане ×${fmtBg(JAWS[MF.jaw].k)} · биене ~${fmtBg(JAWS[MF.jaw].runout)} mm · патронникът е затегнат ${S.grip}%`);
+  set('#mfCentreOut',`${CENTRES[MF.centre].name} · нагряване ×${fmtBg(CENTRES[MF.centre].heatK,1)} · подпиране ×${fmtBg(CENTRES[MF.centre].supK)}${S.tail?' · центърът е подпрян в детайла':' · центърът не е подпрян (бутон „Задно седло/център“ в панела)'}`);
+  const ss=$('#mfSteadyZ');if(ss){ss.max=Math.max(20,e-5);ss.value=MF.steady.z;}
+  const ms=$('#mfMicX');if(ms){ms.max=Math.max(2,e-1);ms.value=MF.mic.x;}
+  const sb=$('#mfSteadyBtn');if(sb)sb.textContent=MF.steady.on?'Свали люнета':'Постави люнета';
+  const mb=$('#mfMicBtn');if(mb)mb.textContent=MF.mic.on?'Свали микрометъра':'Постави микрометъра';
+  const shb=$('#mfSharpBtn');if(shb)shb.textContent=S.toolMat==='hss'?'Заточи HSS ножа на шмиргела':'Обърни/смени пластината';
+}
+function initMissing(){
+  const btn=$('#bMissing');if(!btn)return;
+  btn.onclick=()=>{refresh();openModal('#mMissing');};
+  setInterval(()=>{if($('#mMissing').classList.contains('on'))refresh();},800);
+  $('#mMissing').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    const M=+($('#mfM').value),len=+($('#mfLen').value);
+    if(b.id==='mfTrue')centreFourJaw();
+    else if(b.id==='mfSteadyBtn')setSteady(!MF.steady.on,+$('#mfSteadyZ').value);
+    else if(b.dataset.op){$('#mMissing').classList.remove('on');setOp(b.dataset.op);
+      msg('Ножът е монтиран. Завърти шпиндела и подай с ръчките — или „Автоматичен проход“ в Майсторските функции.','info');}
+    else if(b.id==='mfAuto'){$('#mMissing').classList.remove('on');$('#bStart').click();}
+    else if(b.id==='mfTap')doTap(M,len);
+    else if(b.id==='mfDie')doDie(M,len);
+    else if(b.id==='mfSharpBtn')sharpen();
+    else if(b.id==='mfMicBtn')setMic(!MF.mic.on,+$('#mfMicX').value);
+    else if(b.id==='mfJawBtn')setJaw($('#mfJaw').value);
+    else if(b.id==='mfCentreBtn')setCentre($('#mfCentre').value);
+  });
+  $('#mfSteadyZ').addEventListener('input',ev=>setSteady(MF.steady.on,+ev.target.value));
+  $('#mfMicX').addEventListener('input',ev=>setMic(MF.mic.on,+ev.target.value));
+  $('#mfM').addEventListener('change',refresh);
+  $('#mfLen').addEventListener('input',ev=>{$('#mfLenV').textContent=ev.target.value+' mm';});
+  /* за тестове и диагностика */
+  window.__strugMF={MF,S,get ST(){return ST;},FJ,WEAR,setSteady,setMic,doTap,doDie,sharpen,setJaw,setCentre,
+    centreFourJaw,refresh,steadyFactor,micRead,fjRunout,caliperDia};
+}
 /* ===== features/rechuck.js ===== */
 /**
  * Сваляне на детайла в тавата и повторно захващане (същия или обърнат).
@@ -11320,7 +11775,7 @@ initParts();initTouchWheels();initCockpit();initView2D();demoUI();taskUI();lesso
 log('歡迎使用！請直接在 3D 車床上操作，或依右側「開機檢查」步驟進行。','info');
 msg('開機步驟：點電氣箱「總電源」→ 取下夾頭扳手 → 關上夾頭護罩 → 主軸操作桿扳「正轉」→ 轉動手輪切削。','info');
 requestAnimationFrame(frame);
-initTour();initCalc();initCaliper();initStart();
+initTour();initCalc();initCaliper();initMissing();initStart();
 </script>
 </body>
 </html>
