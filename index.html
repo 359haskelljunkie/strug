@@ -118,30 +118,6 @@ body.noscroll{overflow:hidden}
 .calbar.hide{display:none}
 .calbar .cal-out{font-family:monospace;font-weight:700;font-size:17px;color:#7dffc4;white-space:nowrap}
 .calbar input[type=range]{flex:1;min-width:80px;height:36px;touch-action:pan-x;accent-color:#f2b705}
-/* Циферблатна връtка със скала (вместо жълтия плъзгач): •0 x1 x10, D, метална скала */
-.calbar{width:min(780px,96%)}
-.dialctl{flex:1;min-width:210px;outline:none}
-.dialctl:focus-visible{box-shadow:0 0 0 2px #54e08a;border-radius:8px}
-.dial-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:4px}
-.dial-top button{min-width:34px;min-height:28px;padding:2px 6px;font-weight:700;font-size:12px;white-space:nowrap}
-.dial-top button.on{background:#54e08a;color:#10240f;border-color:#54e08a}
-.dial-d{color:#dfe9ee;font-size:12px;white-space:nowrap;margin-left:2px}
-.dial-val{font-family:monospace;font-weight:700;font-size:13px;color:#fff;white-space:nowrap}
-.dial-scale{position:relative;height:44px;border-radius:5px;overflow:hidden;cursor:ew-resize;touch-action:none;
-  background:linear-gradient(180deg,#cfd8dc 0%,#9fb2ba 45%,#c3d0d6 70%,#8fa5ae 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 5px rgba(0,0,0,.35)}
-.dial-strip{position:absolute;inset:0}
-.dial-ticks{position:absolute;left:0;right:0;top:0;height:16px;
-  background-image:linear-gradient(90deg,rgba(20,30,35,.9) 1.5px,transparent 1.5px);
-  background-repeat:repeat-x;background-position:0 0}
-.dial-num{position:absolute;bottom:3px;transform:translateX(-50%);color:#16242b;
-  font:700 15px monospace;pointer-events:none}
-.dial-mark{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;
-  background:#c62f2a;box-shadow:0 0 3px rgba(0,0,0,.5);pointer-events:none}
-.dial-hint{margin-top:5px;color:#cfe0e8;font-size:12px;line-height:1.45}
-.dial-hint b{color:#fff}
-@media (max-width:760px){.dialctl{min-width:190px}.dial-scale{height:48px}.dial-val{font-size:13px}.dial-hint{font-size:11.5px}}
-
 .calbar .cal-pos{color:#c8d6dd;white-space:nowrap;font-size:12px}
 .calbar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
   border-radius:7px;padding:6px 10px;cursor:pointer;min-width:38px;min-height:36px}
@@ -177,6 +153,68 @@ body.noscroll{overflow:hidden}
 /* menus-in-viewport: нищо не излиза извън сцената (Еви) */
 .stage .pip{max-width:calc(100% - 20px);box-sizing:border-box}
 .stage .camsel,.stage .camchips{max-width:calc(100% - 20px);box-sizing:border-box}
+
+/* Циферблатна връtка със скала (вместо жълтия плъзгач): •0 x1 x10, D, метална скала */
+.calbar{width:min(780px,96%)}
+.dialctl{flex:1;min-width:210px;outline:none}
+.dialctl:focus-visible{box-shadow:0 0 0 2px #54e08a;border-radius:8px}
+.dial-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.dial-top button{min-width:34px;min-height:28px;padding:2px 6px;font-weight:700;font-size:12px;white-space:nowrap}
+.dial-top button.on{background:#54e08a;color:#10240f;border-color:#54e08a}
+.dial-d{color:#dfe9ee;font-size:12px;white-space:nowrap;margin-left:2px}
+.dial-val{font-family:monospace;font-weight:700;font-size:13px;color:#fff;white-space:nowrap}
+.dial-scale{position:relative;height:44px;border-radius:5px;overflow:hidden;cursor:ew-resize;touch-action:none;
+  background:linear-gradient(180deg,#cfd8dc 0%,#9fb2ba 45%,#c3d0d6 70%,#8fa5ae 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 5px rgba(0,0,0,.35)}
+.dial-strip{position:absolute;inset:0}
+.dial-ticks{position:absolute;left:0;right:0;top:0;height:16px;
+  background-image:linear-gradient(90deg,rgba(20,30,35,.9) 1.5px,transparent 1.5px);
+  background-repeat:repeat-x;background-position:0 0}
+.dial-num{position:absolute;bottom:3px;transform:translateX(-50%);color:#16242b;
+  font:700 15px monospace;pointer-events:none}
+.dial-mark{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;
+  background:#c62f2a;box-shadow:0 0 3px rgba(0,0,0,.5);pointer-events:none}
+.dial-hint{margin-top:5px;color:#cfe0e8;font-size:12px;line-height:1.45}
+.dial-hint b{color:#fff}
+@media (max-width:760px){.dialctl{min-width:190px}.dial-scale{height:48px}.dial-val{font-size:13px}.dial-hint{font-size:11.5px}}
+
+/* Фино въвеждане X/Z (Еви): точен размер вместо само маховик */
+.finebar{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:9;
+  display:flex;flex-direction:column;gap:5px;width:min(640px,96%);
+  background:rgba(16,24,28,.94);color:#fff;border:1px solid rgba(255,255,255,.25);
+  border-radius:10px;padding:8px 10px;font-size:13px;box-sizing:border-box}
+.finebar.hide{display:none}
+.fine-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fine-row b{width:34px}
+.fine-now{font-family:monospace;font-weight:700;color:#7dffc4;min-width:86px;white-space:nowrap}
+.finebar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
+  border-radius:7px;padding:6px 7px;cursor:pointer;min-height:34px;font-size:12.5px}
+.finebar button.fine-go{background:#2e9e5b;border-color:#54e08a;font-weight:700}
+.finebar input{width:74px;min-height:34px;border-radius:7px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.1);color:#fff;padding:4px 7px;font-size:14px;box-sizing:border-box}
+.fine-hint{color:#c8d6dd;font-size:11.5px;text-align:center}
+.stage:has(.finebar:not(.hide)) .camchips,.stage:has(.finebar:not(.hide)) .camsel{display:none}
+
+/* Каталог ножове */
+.toolspanel{position:absolute;right:10px;top:52px;z-index:9;width:min(430px,94%);
+  max-height:calc(100% - 70px);overflow:auto;background:rgba(16,24,28,.95);color:#fff;
+  border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px;box-sizing:border-box}
+.toolspanel.hide{display:none}
+.tools-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tools-head button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:5px 10px;cursor:pointer}
+.tools-group{font-weight:700;color:#7dffc4;margin:9px 0 5px;font-size:13px}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:5px}
+.tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+  background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.22);
+  border-radius:8px;padding:7px 8px;cursor:pointer;font-size:12.5px}
+.tool-card.on{background:#2e9e5b;border-color:#54e08a}
+.tool-card small{color:#c8d6dd}
+.tool-ico{display:block;width:34px;height:20px;position:relative}
+.tool-ico::before{content:"";position:absolute;left:2px;bottom:2px;width:26px;height:12px;
+  background:linear-gradient(135deg,#f2c14e,#b8860b);
+  clip-path:polygon(0 100%,45% 0,100% 55%,100% 100%);transform:scaleX(var(--d,1))}
+.tool-name{font-weight:700;line-height:1.2}
+.tools-desc{margin-top:9px;color:#e8f2ec;font-size:12.5px;line-height:1.4}
 /* dialogs.css — Modal dialogs, stock presets and the DEMO grid. */
 .hide{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(15,25,30,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -2173,7 +2211,7 @@ const MASTER_FACE=`<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="
 /* ---------- 狀態 ---------- */
 const S={rpm:0,remAcc:0,cutRate:0,cutLoad:0,dro:{x0:0,z0:0,inc:false,diam:true,inch:false},power:false,keyIn:true,guard:false,light:true,coolant:false,spindle:0,estop:false,labels:false,tail:false,
   op:'turn',mat:'s45c',toolMat:'carb',N:450,f:0.2,a:2,D:50,L:100,nose:0.8,pitch:1.5,taper:5,sim:5,
-  tx:0,tz:0,autoFeed:0,halfNut:false,prog:null,running:false,angle:0,cutTime:0,passes:0,
+  tx:0,tz:0,toolVar:'rough75r',autoFeed:0,halfNut:false,prog:null,running:false,angle:0,cutTime:0,passes:0,
   chips:[],cool:[],falling:null,chipAcc:0,lastCut:0,view:'sim',info:null,
   cu:0,blk:1,gap:{z:0,x:0,c:0},rev:0,ls:0,hnWait:false,hnA:0,hnPsi:0,blTip:0,
   meas:0,xDir:0,xFlips:0,dd:10,dp:20,rd:10,ch:1,park:{z:0,x:0},qh:0,tsz:0,dclr:0,dIn:false,walk:false,ralw:NaN,ppe:false,lesson:false,grip:100,rear:0,pol:'holder',chipT:20};   // dd 鑽頭直徑、dp 鑽孔／鉸孔深度、rd 鉸刀直徑、ch 倒角 C；xDir／xFlips 橫向手輪最後的方向與換向次數（教學課程用）；ppe 本次瀏覽已完成開機前個人防護檢查；lesson 教學課程進行中；grip 夾緊程度 %（grip.js）；rear 棒料從主軸後方伸出的長度 mm（whirl.js）；pol 砂布的拿法（holder 夾具、hand 徒手）；chipT 最近一次切屑的溫度 °C（particles.js）；其餘見 tailstock.js
@@ -5235,24 +5273,29 @@ function rebuildJaws(){
   });
 }
 function buildTool(){
-  const TT=isTailOp()?'turn':toolType(),key=TT+'|'+S.toolMat+'|'+(TT==='bore'?barLen().toFixed(0)+boreBarD().toFixed(1):'')+(TT==='polish'?S.pol+Math.round(maxRin(S.tz-EMERY,S.tz+EMERY)||R3.polR||ST.R0):'')+(ACC.broken?'|x':'');
+  const TT=isTailOp()?'turn':toolType(),TV=toolById(S.toolVar),key=TT+'|'+S.toolVar+'|'+S.toolMat+'|'+(TT==='bore'?barLen().toFixed(0)+boreBarD().toFixed(1):'')+(TT==='polish'?S.pol+Math.round(maxRin(S.tz-EMERY,S.tz+EMERY)||R3.polR||ST.R0):'')+(ACC.broken?'|x':'');
   if(key===R3.toolKey) return;R3.toolKey=key;
   const g=R3.toolG,M=R3.M;g.clear();
   const ins=S.toolMat==='carb'?M.insert:M.hss;
   const ext=(pts,thick)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const ge=new THREE.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:false});ge.rotateX(PI/2);return ge;};
   const clamp=(x,y,z)=>{if(S.toolMat!=='carb')return;box(g,M.post,x-7,x+7,y-3,y+1,z-3,z+15,1);hexBolt(g,M.steel,x,y+3,z+7,3.2,5,'y');};
   const screw=(x,y,z)=>{if(S.toolMat!=='carb')return;cylY(g,M.black,y-1,y+1.6,2.1,x,z,12);box(g,M.steelD,x-1.6,x+1.6,y+1.4,y+2,z-0.45,z+0.45);};
-  if(TT==='turn'){box(g,M.gold,-2,8,-12,-1,6,78,1);addMesh(g,ext([[0,0],[8,1],[9,7],[-1,7]],5),ins,0,0,0);clamp(3,-2,9);screw(3,0.6,5);} /* връх точно в (0,0,0)=повърхността, тяло 10x11, не едър (Еви) */
+  if(TT==='turn'){const a=TV.angle*Math.PI/180,d=TV.dir,w=Math.max(2,7*Math.tan(Math.min(a,1.45)/2));
+    box(g,M.gold,-2,8,-12,-1,6,78,1);
+    addMesh(g,ext([[0,0],[d*w,7],[d*(w+1),12],[-d*2,12],[-d*1,6]],5),ins,0,0,0);
+    clamp(3,-2,9);screw(3,0.6,5);} /* връх точно в (0,0,0)=повърхността, тяло 10x11, не едър (Еви) */
   else if(TT==='profile'){box(g,M.gold,-2,10,-14,-5,10,72,1);addMesh(g,ext([[0,0],[6,7.7],[4,14],[-0.8,8]],5),ins,0,0,0);clamp(5,-5,9);screw(3.5,0.4,8);}
-  else if(TT==='part'){box(g,M.hss,-1.5,1.5,-16,0,0.3,42);box(g,M.steelD,-1.5,18,-22,2,42,96,1);if(S.toolMat==='carb'){box(g,M.insert,-1.7,1.7,-5,0.4,0,5,0.6);screw(0,0.6,2.5);}box(g,M.post,-4,4,2,7,40,58,1);hexBolt(g,M.steel,0,9,49,3.5,5,'y');}
+  else if(TT==='part'){const pw=(TV.width||3)/2;box(g,M.hss,-pw,pw,-16,0,0.3,42);box(g,M.steelD,-1.5,18,-22,2,42,96,1);if(S.toolMat==='carb'){box(g,M.insert,-pw-0.2,pw+0.2,-5,0.4,0,5,0.6);screw(0,0.6,2.5);}box(g,M.post,-4,4,2,7,40,58,1);hexBolt(g,M.steel,0,9,49,3.5,5,'y');}
   else if(TT==='chamfer'){box(g,M.gold,-6,6,-14,-5,10,72,1);addMesh(g,ext([[0,0],[6,6],[6,12],[-6,12],[-6,6]],5),ins,0,0,0);clamp(0,-5,9);screw(0,0.4,8);}
   else if(TT==='radius'){const arc=[];for(let k=0;k<=16;k++){const t=k/16*PI;arc.push([RT*Math.cos(t),RT-RT*Math.sin(t)]);}   // 半圓刀刃，最低點是刀尖
     box(g,M.steelD,-RT-2,RT+2,-14,-5,10,72,1);addMesh(g,ext([...arc,[-RT,12],[RT,12]],5),ins,0,0,0);clamp(0,-5,9);screw(0,0.4,8);}
-  else if(TT==='thread'){box(g,M.gold,-5,7,-14,-5,10,72,1);addMesh(g,ext([[0,0],[3.2,5.5],[3.2,12],[-3.2,12],[-3.2,5.5]],5),ins,0,0,0);clamp(2,-5,9);screw(0,0.4,8);}
+  else if(TT==='thread'){const hw=Math.max(0.7,5.5*Math.tan(TV.angle*Math.PI/360));
+    box(g,M.gold,-5,7,-14,-5,10,72,1);
+    addMesh(g,ext([[0,0],[hw,5.5],[hw,12],[-hw,12],[-hw,5.5]],5),ins,0,0,0);clamp(2,-5,9);screw(0,0.4,8);}
   else if(TT==='polish'){R3.polR=Math.round(maxRin(S.tz-EMERY,S.tz+EMERY)||R3.polR||ST.R0);polishTool(g,R3.polR,S.pol==='hand',M);}
   else if(TT==='knurl'){const wg=new THREE.CylinderGeometry(10,10,10,40);wg.rotateZ(PI/2);const km=new THREE.MeshStandardMaterial({map:R3.knTex,bumpMap:R3.knTex,bumpScale:2,metalness:0.9,roughness:0.35});
     R3.knTex.repeat.set(1,8);addMesh(g,wg,km,0,0,10);cylX(g,M.steel,-8,8,3,0,10,12);box(g,M.steelD,-12,-6,-10,10,4,96,1);box(g,M.steelD,6,12,-10,10,4,96,1);box(g,M.steelD,-12,12,-10,10,60,96,1);}
-  else if(TT==='bore'){const bd=boreBarD(),bl=barLen();cylX(g,M.steelD,0.5,bl+30,bd/2,0,-(0.6+bd/2),24);addMesh(g,ext([[0,0],[3.6,-0.5],[3.6,-4],[0.5,-4]],4),ins,0,2,0);}
+  else if(TT==='bore'){const bd=boreBarD(),bl=barLen();cylX(g,M.steelD,0.5,bl+30,bd/2,0,-(0.6+bd/2),24);{const bw=TV.angle>=90?0.4:TV.angle<=45?3.2:2.2;addMesh(g,ext([[0,0],[3.6,-bw*0.3],[3.6,-4],[bw,-4]],4),ins,0,2,0);}}
   if(!['polish','knurl','bore'].includes(TT)){box(g,M.black,-3,9,-15,-13.8,14,76);box(g,M.steel,-3,9,-5.4,-4.6,14,76);} /* държач: канал и лъскав ръб */
   /* Ножът като истински (Еви): тънко златисто тяло от държача към
      детайла (-z към оста), пластина само при върха — НЕ златен куб
@@ -6940,14 +6983,26 @@ function bindPointer(cv){
     if(DRAG&&!DRAG.click){setHover(null);tip.style.display='none';}DRAG=null;MISS=null;
     if(R3.ctl&&!DOWN.size)R3.ctl.enabled=!S.viewLock;});
   cv.addEventListener('pointerleave',()=>{setHover(null);tip.style.display='none';});
+  /* Колелцето върху маховик е ФИНО и предпазено (Еви: малко да мръднеш
+     мишката и завъртиш колелцето — детайлът се изрязва повече и край).
+     Праг на натрупване срещу тъчпад/случайно докосване, най-много една
+     малка стъпка на събитие: X 0,01 mm по диаметър, Z 0,10 mm.
+     Shift = x5, не x10. За точен размер има „Фино X/Z“. */
+  let wheelAcc=0,wheelAccT=0;
   cv.addEventListener('wheel',e=>{
     if(!HOVER)return;const id=HOVER.userData.ia.id;
     if(!WHEELS.includes(id))return;
     e.preventDefault();e.stopPropagation();
-    const step=(e.shiftKey?10:1)*(e.deltaY>0?1:-1)*wheelSign(HOVER);
+    const now=performance.now();
+    if(now-wheelAccT>400)wheelAcc=0;
+    wheelAccT=now;
+    wheelAcc+=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+    if(Math.abs(wheelAcc)<50)return;
+    const dir=wheelAcc>0?1:-1;wheelAcc=0;
+    const step=(e.shiftKey?5:1)*dir*wheelSign(HOVER);
     if(id==='aw'&&isTailOp()) tailHint();
-    else if(id==='tw') twJog(-step*0.25);
-    else if(id==='aw') jog(0,step*0.5); else if(id==='cmw') jogC(step*0.025); else jog(-step*0.025*(toolType()==='bore'?-1:1),0);
+    else if(id==='tw') twJog(-step*0.05);
+    else if(id==='aw') jog(0,step*0.1); else if(id==='cmw') jogC(step*0.01); else jog(-step*0.005*(toolType()==='bore'?-1:1),0);
   },{passive:false,capture:true});
 }
 function popMenu(e,title,items){
@@ -7337,7 +7392,7 @@ function opgrid(){
 function setOp(k){
   if(S.running||S.prog){msg('請先暫停並完成目前的加工再換刀。','warn');if(S.running)return;abortProg();}
   if(isTailOp()&&ST&&S.tz<endZ()){msg(S.op==='ream'?'鉸刀還在孔內！請先在主軸正轉中轉尾座手輪把鉸刀退出孔外，再換刀。':'鑽頭還在孔內！請先轉尾座手輪把鑽頭退出孔外，再換刀。','warn');return;}
-  S.op=k;S.autoFeed=0;S.halfNut=S.hnWait=false;repairTool();
+  S.op=k;if(toolById(S.toolVar).op!==k)S.toolVar=defaultToolForOp(k);S.autoFeed=0;S.halfNut=S.hnWait=false;repairTool();
   if(isTailOp()&&S.tail){S.tail=false;updToolbar();log(`退開尾座活頂心，改裝${OPS[k].tn}`,'info');}
   if(k==='bore'&&ST&&!(ST.ri[Math.round(endZ()/ST.dz)]>0)) predrill(false);   // 端面還沒有孔才預鑽
   homeTool();opgrid();syncManualUI();updReadouts();
@@ -9604,7 +9659,11 @@ function initView2D(){
   v2cv.addEventListener('wheel',e=>{
     const p=pos(e),w=v2wheels.find(w=>Math.hypot(p.x-w.x,p.y-w.y)<=w.r+16);
     if(!w)return;e.preventDefault();e.stopPropagation();
-    turnWheel(w.id==='aw'&&isTailOp()?'tw':w.id,(e.deltaY>0?1:-1)*0.05*(e.shiftKey?5:1));
+    /* фино и предпазено като в 3D: праг + една малка стъпка */
+    const now=performance.now();if(now-(v2cv._wT||0)>400)v2cv._wAcc=0;v2cv._wT=now;
+    v2cv._wAcc=(v2cv._wAcc||0)+e.deltaY*(e.deltaMode===1?33:1);
+    if(Math.abs(v2cv._wAcc)<50)return;const dir=v2cv._wAcc>0?1:-1;v2cv._wAcc=0;
+    turnWheel(w.id==='aw'&&isTailOp()?'tw':w.id,dir*0.01*(e.shiftKey?5:1));
     draw2D();
   },{passive:false});
   v2cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
@@ -10184,16 +10243,17 @@ function initCalc(){
   updCalc();
   setInterval(()=>{const pane=document.querySelector('[data-pane="calc"]');if(pane&&pane.classList.contains('on'))updCalc();},400);
 }
-/* ===== features/caliper.js ===== */
+/* ===== features/dial-control.js ===== */
 /**
- * Шублер за измерване на детайла (български): 3D челюсти около диаметъра,
- * дигитално отчитане Ø с точност 0,01 mm, плъзгач по дължината на детайла.
- * Измерва се само при напълно спрял шпиндел — както е правилно и безопасно.
+ * Циферблатна връtка със скала вместо плъзгач (по снимка на Еви):
+ * бутони •0 / x1 / x10, метална скала с деления. Числата по скалата са
+ * милиметри от патронника, червената черта е мястото на мерене, а самият
+ * диаметър Ø се чете от голямото зелено число до името на уреда.
+ * x1: 1 деление = 0,05 mm (фино), x10: 1 деление = 1 mm (грубо).
+ * Скалата следва пръста като истински барабан: влачиш наляво — уредът
+ * отива към края на детайла, влачиш надясно — към патронника.
  * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
  */
-
-let calG=null,calJaw=null,calDisp=null,calTex=null,calOn=false,calX=0,calDial=null;
-
 function makeDial(el,opt){
   if(!el)return null;
   const min=opt.min??2;
@@ -10249,7 +10309,10 @@ function makeDial(el,opt){
     drag={x:e.clientX,v:value};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();});
   el.querySelector('.dial-scale').addEventListener('pointermove',e=>{
     if(!drag)return;
-    const ticks=Math.round((drag.x-e.clientX)/7);   // 7 px = едно деление; скалата следва пръста
+    /* Скалата следва пръста като барабан: влачиш надясно — числата тръгват
+       надясно и мястото се мести към патронника (стойността намалява);
+       влачиш наляво — към края на детайла (стойността расте). */
+    const ticks=Math.round((drag.x-e.clientX)/7);   // 7 px = едно деление
     set(drag.v+ticks*step());});
   const end=()=>{drag=null;};
   el.querySelector('.dial-scale').addEventListener('pointerup',end);
@@ -10272,6 +10335,15 @@ function makeDial(el,opt){
     get mode(){return mode;},
     render};
 }
+/* ===== features/caliper.js ===== */
+/**
+ * Шублер за измерване на детайла (български): 3D челюсти около диаметъра,
+ * дигитално отчитане Ø с точност 0,01 mm, плъзгач по дължината на детайла.
+ * Измерва се само при напълно спрял шпиндел — както е правилно и безопасно.
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+
+let calG=null,calJaw=null,calDisp=null,calTex=null,calOn=false,calX=0,calDial=null;
 
 function buildCaliper(){
   const steel=new THREE.MeshStandardMaterial({color:0xb9c2c9,metalness:0.9,roughness:0.28});
@@ -10358,7 +10430,8 @@ function initCaliper(){
   const b=$('#bCal');if(!b)return;
   b.onclick=openCaliper;
   $('#calClose').onclick=closeCaliper;
-  calDial=makeDial($('#calSlider'),{min:2,max:100,value:50,mode:'x10',label:'Позиция на шублера по детайла',onInput:v=>{calX=v;updCaliper();}});
+  calDial=makeDial($('#calSlider'),{min:2,max:100,value:50,mode:'x10',
+    label:'Позиция на шублера по детайла',onInput:v=>{calX=v;updCaliper();}});
 }
 /* ===== features/missing.js ===== */
 /**
@@ -10672,7 +10745,8 @@ function initMissing(){
   });
   $('#mfSteadyZ').addEventListener('input',ev=>setSteady(MF.steady.on,+ev.target.value));
   $('#mfMicX').addEventListener('input',ev=>setMic(MF.mic.on,+ev.target.value,false));
-  micDial=makeDial($('#micSlider'),{min:2,max:100,value:50,mode:'x1',label:'Позиция на микрометъра по детайла',onInput:v=>setMic(true,v,false)});
+  micDial=makeDial($('#micSlider'),{min:2,max:100,value:50,mode:'x1',
+    label:'Позиция на микрометъра по детайла',onInput:v=>setMic(true,v,false)});
   const mc=$('#micClose');if(mc)mc.onclick=()=>setMic(false);
   const calBtn=$('#bCal');
   if(calBtn){calBtn.textContent='📏 Изм. уреди ▾';calBtn.onclick=e=>{e.stopPropagation();
@@ -10685,6 +10759,181 @@ function initMissing(){
   /* за тестове и диагностика */
   window.__strugMF={MF,S,get ST(){return ST;},FJ,WEAR,setSteady,setMic,doTap,doDie,sharpen,setJaw,setCentre,
     centreFourJaw,refresh,steadyFactor,micRead,fjRunout,caliperDia};
+}
+/* ===== features/fine.js ===== */
+/**
+ * Фино въвеждане по X и Z (Еви): точен размер в mm вместо само въртене
+ * на маховик. X се въвежда като диаметър Ø, Z — mm от патронника.
+ * Стъпки 0,01 / 0,05 / 0,10 mm и бутон „Към размера“.
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+
+const fmt=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const parse=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null;};
+
+function goX(targetDia){
+  /* компенсация на луфта: повтаряме, докато ножът стигне точно Ø */
+  for(let i=0;i<4;i++){
+    const d=targetDia/2-S.tx;
+    if(Math.abs(d)<0.0005)break;
+    jog(d,0);
+  }
+  updReadouts();
+}
+function goZ(target){
+  for(let i=0;i<4;i++){
+    const d=target-S.tz;
+    if(Math.abs(d)<0.0005)break;
+    jog(0,d);
+  }
+  updReadouts();
+}
+
+function initFine(){
+  const stage=$('#stage');if(!stage||$('#fineBar'))return;
+  const btn=document.createElement('button');
+  btn.id='bFineXZ';btn.setAttribute('data-noi18n','');
+  btn.title='Фино въвеждане: точен диаметър Ø по X и точна позиция Z в mm';
+  btn.textContent='🎯 Фино X/Z';
+  const btns=stage.querySelector('.stagebtns');
+  if(btns)btns.appendChild(btn);
+  const bar=document.createElement('div');
+  bar.className='finebar hide';bar.id='fineBar';bar.setAttribute('data-noi18n','');
+  bar.innerHTML=
+    '<div class="fine-row"><b>X Ø</b><span class="fine-now" id="fineXNow">—</span>'+
+    '<button data-fx="-0.1">−0,10</button><button data-fx="-0.05">−0,05</button><button data-fx="-0.01">−0,01</button>'+
+    '<button data-fx="0.01">+0,01</button><button data-fx="0.05">+0,05</button><button data-fx="0.1">+0,10</button>'+
+    '<input id="fineXIn" inputmode="decimal" placeholder="Ø mm" aria-label="Целеви диаметър в mm">'+
+    '<button id="fineXGo" class="fine-go">Към Ø</button></div>'+
+    '<div class="fine-row"><b>Z</b><span class="fine-now" id="fineZNow">—</span>'+
+    '<button data-fz="-0.1">−0,10</button><button data-fz="-0.05">−0,05</button><button data-fz="-0.01">−0,01</button>'+
+    '<button data-fz="0.01">+0,01</button><button data-fz="0.05">+0,05</button><button data-fz="0.1">+0,10</button>'+
+    '<input id="fineZIn" inputmode="decimal" placeholder="Z mm" aria-label="Целева позиция Z в mm от патронника">'+
+    '<button id="fineZGo" class="fine-go">Към Z</button>'+
+    '<button id="fineClose" title="Затвори">✕</button></div>'+
+    '<div class="fine-hint">X = диаметър Ø на ножа · Z = mm от патронника · − по X реже по-дълбоко</div>';
+  stage.appendChild(bar);
+  const upd=()=>{
+    if(bar.classList.contains('hide'))return;
+    $('#fineXNow').textContent='Ø '+fmt(S.tx*2);
+    $('#fineZNow').textContent=fmt(S.tz)+' mm';
+  };
+  setInterval(upd,200);
+  btn.onclick=()=>{bar.classList.toggle('hide');btn.classList.toggle('on',!bar.classList.contains('hide'));upd();};
+  $('#fineClose').onclick=()=>{bar.classList.add('hide');btn.classList.remove('on');};
+  bar.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.fx)goX(S.tx*2+parseFloat(b.dataset.fx));
+    else if(b.dataset.fz)goZ(S.tz+parseFloat(b.dataset.fz));
+    upd();
+  });
+  $('#fineXGo').onclick=()=>{
+    const v=parse($('#fineXIn').value);
+    if(v===null||v<0||v>220){msg('Въведи диаметър Ø в mm, например 39,95.','warn');return;}
+    goX(v);upd();
+    msg('Ножът е на Ø '+fmt(S.tx*2)+' mm.','ok');
+  };
+  $('#fineZGo').onclick=()=>{
+    const v=parse($('#fineZIn').value);
+    if(v===null||v<-5||v>400){msg('Въведи Z в mm от патронника, например 42,50.','warn');return;}
+    goZ(v);upd();
+    msg('Суппортът е на Z '+fmt(S.tz)+' mm от патронника.','ok');
+  };
+  for(const id of ['#fineXIn','#fineZIn']){
+    $(id).addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();$(id==='#fineXIn'?'#fineXGo':'#fineZGo').click();}
+      e.stopPropagation();
+    });
+  }
+}
+/* ===== data/tools.js ===== */
+/**
+ * Каталог ножове — собствен дизайн за симулатора (не е копие на чужд каталог).
+ * Всеки нож сочи към съществуваща операция, но има своя геометрия:
+ * ъгъл на върха, посока (ляв/десен), ширина и предназначение.
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+const TOOL_GROUPS=[
+  {id:'ext',name:'Външно струговане'},
+  {id:'bore',name:'Разстъргване (вътрешно)'},
+  {id:'thread',name:'Резбови'},
+  {id:'groove',name:'Отрязване и канали'},
+  {id:'form',name:'Формови и фаски'},
+];
+const TOOLS=[
+  /* външни */
+  {id:'rough75r',g:'ext',op:'turn',name:'Грубов десен 75°',angle:75,dir:1,desc:'Грубо сваляне към патронника, здрав връх, голяма дълбочина.'},
+  {id:'rough75l',g:'ext',op:'turn',name:'Грубов ляв 75°',angle:75,dir:-1,desc:'Грубо сваляне от патронника навън, за работа от другата страна.'},
+  {id:'finish90r',g:'ext',op:'turn',name:'Чистов десен 90°',angle:90,dir:1,desc:'Чист проход и рамо под прав ъгъл към патронника.'},
+  {id:'finish90l',g:'ext',op:'turn',name:'Чистов ляв 90°',angle:90,dir:-1,desc:'Чист проход навън и рамо от външната страна.'},
+  {id:'face45',g:'ext',op:'face',name:'Челно-подрезен 45°',angle:45,dir:1,desc:'Челно подрязване и изравняване на челото.'},
+  {id:'knife35',g:'ext',op:'profile',name:'Профилен 35°',angle:35,dir:1,desc:'Тесен връх за контури, дъги и труднодостъпни рамена.'},
+  {id:'taper60',g:'ext',op:'taper',name:'Конусен 60°',angle:60,dir:1,desc:'Къси конуси с горния супорт под ъгъл.'},
+  /* разстъргващи */
+  {id:'bore75',g:'bore',op:'bore',name:'Разстъргващ 75°',angle:75,dir:1,desc:'Разширяване на предварително пробит отвор.'},
+  {id:'bore90',g:'bore',op:'bore',name:'Разстъргващ 90° за глух отвор',angle:90,dir:1,desc:'Дъно на глух отвор и вътрешно рамо под прав ъгъл.'},
+  {id:'bore45',g:'bore',op:'bore',name:'Разстъргващ 45°',angle:45,dir:1,desc:'Вътрешна фаска и вход на отвора.'},
+  /* резбови */
+  {id:'thr60ext',g:'thread',op:'thread',name:'Външна резба 60° метрична',angle:60,dir:1,desc:'Метрична външна резба, връх 60°.'},
+  {id:'thr55ext',g:'thread',op:'thread',name:'Външна резба 55° тръбна',angle:55,dir:1,desc:'Тръбна резба тип Whitworth, връх 55°.'},
+  {id:'thr30trap',g:'thread',op:'thread',name:'Трапецовидна резба 30°',angle:30,dir:1,desc:'Ходова трапецовидна резба, плосък връх.'},
+  /* отрязване / канали */
+  {id:'part2',g:'groove',op:'part',name:'Отрязващ 2 mm',angle:90,dir:1,width:2,desc:'Тънък нож за отрязване с малко усилие.'},
+  {id:'part3',g:'groove',op:'part',name:'Отрязващ 3 mm',angle:90,dir:1,width:3,desc:'По-здрав отрязващ нож за по-големи диаметри.'},
+  {id:'groove4',g:'groove',op:'part',name:'Канален 4 mm',angle:90,dir:1,width:4,desc:'Правоъгълни канали с ширина 4 mm.'},
+  {id:'groove6',g:'groove',op:'part',name:'Канален 6 mm',angle:90,dir:1,width:6,desc:'Широки канали и освобождавания.'},
+  /* формови */
+  {id:'rad1',g:'form',op:'radius',name:'Радиусен R1',angle:90,dir:1,width:2,desc:'Малки заобляния R1 на рамена.'},
+  {id:'rad3',g:'form',op:'radius',name:'Радиусен R3',angle:90,dir:1,width:6,desc:'Дъги и заобляния R3.'},
+  {id:'rad5',g:'form',op:'radius',name:'Радиусен R5',angle:90,dir:1,width:10,desc:'Големи дъги R5, малко подаване.'},
+  {id:'cham45',g:'form',op:'chamfer',name:'Фасков 45°',angle:90,dir:1,desc:'Фаски 45° по ръбовете.'},
+  {id:'knurl1',g:'form',op:'knurl',name:'Накатващ ролков',angle:90,dir:1,desc:'Ролка за накатка — ромбовиден релеф.'},
+];
+const toolById=id=>TOOLS.find(t=>t.id===id)||TOOLS[0];
+const defaultToolForOp=op=>(TOOLS.find(t=>t.op===op)||TOOLS[0]).id;
+/* ===== features/tools-catalog.js ===== */
+/**
+ * Каталог ножове: панел с групи, ъгли и посоки. Изборът монтира ножа
+ * (операция + геометрия на върха в 3D).
+ * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
+ */
+
+function initToolsCatalog(){
+  const stage=$('#stage');if(!stage||$('#toolsPanel'))return;
+  const btn=document.createElement('button');
+  btn.id='bTools';btn.setAttribute('data-noi18n','');
+  btn.title='Каталог ножове: външни, разстъргващи, резбови, канални, формови';
+  btn.textContent='🔪 Ножове';
+  const btns=stage.querySelector('.stagebtns');
+  if(btns)btns.appendChild(btn);
+  const panel=document.createElement('div');
+  panel.className='toolspanel hide';panel.id='toolsPanel';panel.setAttribute('data-noi18n','');
+  panel.innerHTML='<div class="tools-head"><b>Каталог ножове</b><button id="toolsClose" title="Затвори">✕</button></div>'+
+    TOOL_GROUPS.map(gr=>'<div class="tools-group">'+gr.name+'</div><div class="tools-grid">'+
+      TOOLS.filter(t=>t.g===gr.id).map(t=>
+        '<button class="tool-card" data-tool="'+t.id+'" title="'+t.desc+'">'+
+        '<span class="tool-ico" style="--a:'+t.angle+'deg;--d:'+t.dir+'"></span>'+
+        '<span class="tool-name">'+t.name+'</span>'+
+        '<small>'+t.angle+'°'+(t.width?' · '+t.width+' mm':'')+(t.dir<0?' · ляв':'')+'</small></button>').join('')+
+      '</div>').join('')+
+    '<div class="tools-desc" id="toolsDesc"></div>';
+  stage.appendChild(panel);
+  const sync=()=>{
+    panel.querySelectorAll('.tool-card').forEach(c=>c.classList.toggle('on',c.dataset.tool===S.toolVar));
+    const t=toolById(S.toolVar);
+    $('#toolsDesc').textContent=t.name+' — '+t.desc;
+  };
+  btn.onclick=()=>{panel.classList.toggle('hide');btn.classList.toggle('on',!panel.classList.contains('hide'));sync();};
+  $('#toolsClose').onclick=()=>{panel.classList.add('hide');btn.classList.remove('on');};
+  panel.addEventListener('click',e=>{
+    const c=e.target.closest('.tool-card');if(!c)return;
+    const t=toolById(c.dataset.tool);
+    S.toolVar=t.id;
+    if(S.op!==t.op)setOp(t.op); else buildTool();
+    sync();
+    msg('Монтиран нож: '+t.name+' ('+t.angle+'°).','ok');
+  });
+  sync();
 }
 /* ===== features/rechuck.js ===== */
 /**
@@ -11918,7 +12167,7 @@ initParts();initTouchWheels();initCockpit();initView2D();demoUI();taskUI();lesso
 log('歡迎使用！請直接在 3D 車床上操作，或依右側「開機檢查」步驟進行。','info');
 msg('開機步驟：點電氣箱「總電源」→ 取下夾頭扳手 → 關上夾頭護罩 → 主軸操作桿扳「正轉」→ 轉動手輪切削。','info');
 requestAnimationFrame(frame);
-initTour();initCalc();initCaliper();initMissing();initStart();
+initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();initStart();
 </script>
 </body>
 </html>
