@@ -10768,7 +10768,7 @@ function initMissing(){
  * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
  */
 
-const fmt=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const fineFmt=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
 const parse=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null;};
 
 function goX(targetDia){
@@ -10815,8 +10815,8 @@ function initFine(){
   stage.appendChild(bar);
   const upd=()=>{
     if(bar.classList.contains('hide'))return;
-    $('#fineXNow').textContent='Ø '+fmt(S.tx*2);
-    $('#fineZNow').textContent=fmt(S.tz)+' mm';
+    $('#fineXNow').textContent='Ø '+fineFmt(S.tx*2);
+    $('#fineZNow').textContent=fineFmt(S.tz)+' mm';
   };
   setInterval(upd,200);
   btn.onclick=()=>{bar.classList.toggle('hide');btn.classList.toggle('on',!bar.classList.contains('hide'));upd();};
@@ -10831,13 +10831,13 @@ function initFine(){
     const v=parse($('#fineXIn').value);
     if(v===null||v<0||v>220){msg('Въведи диаметър Ø в mm, например 39,95.','warn');return;}
     goX(v);upd();
-    msg('Ножът е на Ø '+fmt(S.tx*2)+' mm.','ok');
+    msg('Ножът е на Ø '+fineFmt(S.tx*2)+' mm.','ok');
   };
   $('#fineZGo').onclick=()=>{
     const v=parse($('#fineZIn').value);
     if(v===null||v<-5||v>400){msg('Въведи Z в mm от патронника, например 42,50.','warn');return;}
     goZ(v);upd();
-    msg('Суппортът е на Z '+fmt(S.tz)+' mm от патронника.','ok');
+    msg('Суппортът е на Z '+fineFmt(S.tz)+' mm от патронника.','ok');
   };
   for(const id of ['#fineXIn','#fineZIn']){
     $(id).addEventListener('keydown',e=>{
