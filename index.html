@@ -1497,7 +1497,7 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
         <button id="bCamReset" data-noi18n title="Върни камерата в операторския изглед">⟲ Върни изгледа</button>
         <button id="bCam" class="camonly">視角：操作者 ▾</button>
         <button id="bPip">放大圖 A</button>
-        <button id="bCal" title="Измерване на диаметъра с шублер (при спрял шпиндел)">📏 Шублер</button>
+        <button id="bCal" data-noi18n title="Измервателни уреди: шублер или микрометър (при спрял шпиндел)">📏 Изм. уреди ▾</button>
         <button id="bMissing" data-noi18n title="Люнет, индикатор за 4-челюстен патронник, метчик/плашка, заточване, микрометър, челюсти и центрове">🧰 Майсторски</button>
         <button id="bFull">⛶ 全螢幕</button>
         <button id="bFsStop" class="stop hide">■ 停止 DEMO</button>
@@ -1508,6 +1508,12 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
         <input type="range" id="calSlider" min="2" max="100" step="0.25" value="50" aria-label="Позиция на шублера по детайла">
         <span class="cal-pos" id="calPos"></span>
         <button id="calClose" title="Затвори шублера">✕</button>
+      </div>
+      <div class="calbar hide" id="micBar" data-noi18n>
+        <b>Микрометър</b><span class="cal-out" id="micOut">Ø —</span>
+        <input type="range" id="micSlider" min="2" max="100" step="0.25" value="50" aria-label="Позиция на микрометъра по детайла">
+        <span class="cal-pos" id="micPos"></span>
+        <button id="micClose" title="Свали микрометъра">✕</button>
       </div>
       <div class="pip" id="pip"><div class="pip-h">放大圖 A <span>刀尖俯視示意</span></div><canvas id="cvD"></canvas></div>
       <div class="camsel" id="camsel">
@@ -2248,6 +2254,8 @@ function fjLoad(){   // rough：隨手放上，沒有先對中（偏心 6～9 mm
   const m=FJ.rough?6+Math.random()*3:0.15+Math.random()*0.45,a=Math.random()*2*PI;
   FJ.e=[m*Math.cos(a),m*Math.sin(a)];FJ.z0=0;FJ.lo=FJ.hi=0;FJ.sel=0;FJ.done=false;
 }
+/* Извън четиричелюстен режим детайлът винаги е точно на оста: никакво остатъчно биене. */
+function fjReset(){FJ.on=false;FJ.e=[0,0];FJ.z0=0;FJ.lo=FJ.hi=0;FJ.sel=0;FJ.done=false;FJ.rough=false;}
 function fjRaw(phi){return FJ.e[0]*Math.cos(phi)+FJ.e[1]*Math.sin(phi);}
 /* 百分表讀值（歸零後，mm） */
 function fjRead(phi){return fjRaw(phi)-FJ.z0;}
@@ -2302,9 +2310,9 @@ function newStock(silent){
   if(S.op==='bore') predrill(true);
   abortProg();S.autoFeed=0;S.halfNut=S.hnWait=false;S.cutTime=0;S.passes=0;S.falling=null;S.chips=[];S.chipT=20;
   S.grip=(S.demo||TASK)?100:GRIP_HAND;
-  if(S.demo||TASK){FJ.on=false;S.rear=0;}whirlReset();nestReset();heatReset();centreReset();mfResetWork();if(FJ.on)fjLoad();   // 四爪夾頭：新料偏心，要用百分表找正（DEMO 與任務用三爪）   // 新料只用手轉緊，要用扳手鎖緊；DEMO 與任務視為已鎖緊
+  if(S.demo||TASK){FJ.on=false;S.rear=0;}whirlReset();nestReset();heatReset();centreReset();mfResetWork();if(FJ.on)fjLoad();else fjReset();   // 四爪夾頭：新料偏心，要用百分表找正（DEMO 與任務用三爪）   // 新料只用手轉緊，要用扳手鎖緊；DEMO 與任務視為已鎖緊
   homeTool();syncManualUI();ST.dirty=true;recReset();S.dro.x0=0;S.dro.z0=ST.L0;S.dro.inc=false;
-  if(typeof R3!=='undefined'&&R3){rebuildJaws();R3.chips=[];R3.pieces.forEach(p=>R3.pieceGroup.remove(p.mesh));R3.pieces=[];R3.toolKey='';}
+  if(typeof R3!=='undefined'&&R3){R3.jawOpen=0;rebuildJaws();R3.chips=[];R3.pieces.forEach(p=>R3.pieceGroup.remove(p.mesh));R3.pieces=[];R3.toolKey='';}
   if(!silent) log(`重新裝夾：${MAT[S.mat].name}，Ø${S.D} × 伸出 ${S.L} mm${FJ.on?'（四爪夾頭）':''}`,'info');
 }
 function predrill(silent){
@@ -8556,7 +8564,7 @@ function trueBind(){
       const tir=fjRunout();
       if(seen!==255){msg('先把夾頭轉滿一圈，看百分表擺動多少，才知道找正了沒有。','warn');return;}
       if(tir>=FJ_TOL){msg(`還沒找正：轉一圈指針擺動約 ${(FJ.hi-FJ.lo).toFixed(2)} mm，要小於 ${FJ_TOL} mm（2 格）。`,'warn');return;}
-      FJ.done=true;S.grip=100;$('#mTrue').classList.remove('on');updNext();
+      FJ.e=[0,0];FJ.done=true;S.grip=100;$('#mTrue').classList.remove('on');updNext();
       log(`四爪夾頭找正完成：跳動 ${tir.toFixed(3)} mm，四爪已均勻鎖緊`,'ok');
       msg(`找正完成！跳動 ${tir.toFixed(3)} mm（小於 ${FJ_TOL} mm），四支爪已均勻鎖緊。記得取下夾頭扳手再開車。`,'ok');}
   });
@@ -10222,25 +10230,26 @@ function updCaliper(){
   if(pos)pos.textContent='на '+(e-calX).toFixed(1)+' mm от края · дължина '+e.toFixed(1)+' mm';
   if(sl){sl.max=Math.max(2,e-1);sl.value=calX;}
 }
+const caliperOn=()=>calOn;
 function openCaliper(){
-  if(calOn){closeCaliper();return;}
+  if(calOn){closeCaliper();return false;}
   if(spinning()||S.spindle!==0||Math.abs(S.rpm)>1){
-    msg('Спри шпиндела напълно, преди да мериш с шублер! Измерване при въртящ се детайл е опасно.','danger');return;}
+    msg('Спри шпиндела напълно, преди да мериш с шублер! Измерване при въртящ се детайл е опасно.','danger');return false;}
   const e=endZ();
-  if(e<=0){msg('Няма детайл в патронника за измерване.','info');return;}
-  if(!R3)return;
+  if(e<=0){msg('Няма детайл в патронника за измерване.','info');return false;}
+  if(!R3)return false;
   if(!calG)buildCaliper();
   calOn=true;calX=Math.max(2,e-6);calG.visible=true;
   $('#calBar').classList.remove('hide');$('#bCal').classList.add('on');
   updCaliper();S.meas++;
   camTo([calX+30,190,360],[calX,-5,0]);
-  msg('Шублер: мести плъзгача по дължината на детайла и чети диаметъра Ø.','ok');
+  msg('Шублер: мести плъзгача по дължината на детайла и чети диаметъра Ø.','ok');return true;
 }
 function closeCaliper(){
-  if(!calOn)return;calOn=false;
+  if(!calOn)return false;calOn=false;
   if(calG)calG.visible=false;
   $('#calBar').classList.add('hide');$('#bCal').classList.remove('on');
-  camBack();
+  camBack();return true;
 }
 function initCaliper(){
   const b=$('#bCal');if(!b)return;
@@ -10332,12 +10341,31 @@ function buildMic(){
   cyl(m.accent,r+64,r+78,6.5);                              // тресчотка
   R3.scene.add(micG);wake3D();
 }
-function setMic(on,x){
-  if(on&&!needStop('да мериш с микрометър'))return;
+function updMicBar(){
+  const bar=$('#micBar');if(!bar)return;
+  bar.classList.toggle('hide',!MF.mic.on);
+  const e=endZ(),d=caliperDia(MF.mic.x),mr=micRead(d);
+  const out=$('#micOut'),pos=$('#micPos'),sl=$('#micSlider');
+  if(out)out.textContent=d>0?'Ø '+fmtBg(mr.total)+' mm':'—';
+  if(pos)pos.textContent='на '+fmtBg(Math.max(0,e-MF.mic.x),1)+' mm от края · 0,01 mm';
+  if(sl){sl.max=Math.max(2,e-1);sl.value=MF.mic.x;}
+  const b=$('#bCal');if(b)b.classList.toggle('on',MF.mic.on||caliperOn());
+}
+function setMic(on,x,hideMenu=true){
+  const was=MF.mic.on;
+  if(on&&!needStop('да мериш с микрометър'))return false;
   if(x!=null)MF.mic.x=Math.max(2,Math.min(Math.max(2,endZ()-1),x));
-  MF.mic.on=!!on;buildMic();
-  if(on){S.meas++;camTo([MF.mic.x+40,200,380],[MF.mic.x,0,0]);}
-  refresh();
+  MF.mic.on=!!on;buildMic();updMicBar();
+  if(on){
+    if(!was)S.meas++;
+    camTo([MF.mic.x+40,200,380],[MF.mic.x,0,0]);
+    if(hideMenu&&!was){ /* голямото меню не трябва да закрива микрометъра */
+      $('#mMissing')?.classList.remove('on');setDrawer(false);
+      const mr=micRead(caliperDia(MF.mic.x));
+      msg(`Микрометър: Ø ${fmtBg(mr.total)} mm. Мести малкия плъзгач долу по детайла.`,'ok');
+    }
+  }else if(was)camBack();
+  refresh();updMicBar();return true;
 }
 
 /* ---------- Метчик / плашка: 3D инструмент + анимация, резбата се пише в профила ---------- */
@@ -10437,9 +10465,9 @@ function sharpen(){
 function setJaw(kind){
   if(!needStop('да сменяш челюсти'))return false;
   MF.jaw=kind;
-  if(FJ.on){FJ.on=false;log('Свален 4-челюстният патронник: монтиран 3-челюстен с '+JAWS[kind].name.toLowerCase()+'.','info');}
+  if(FJ.on){fjReset();log('Свален 4-челюстният патронник: монтиран 3-челюстен с '+JAWS[kind].name.toLowerCase()+'.','info');}
   S.grip=30;                                   // след смяна детайлът се затяга наново
-  if(R3)rebuildJaws();wake3D();updToolbar();
+  if(R3){R3.jawOpen=0;rebuildJaws();}wake3D();updToolbar();
   msg(`${JAWS[kind].name}: биене ~${fmtBg(JAWS[kind].runout)} mm, затягане ×${fmtBg(JAWS[kind].k)}. Затегни патронника с ключа (сега е на ръка, 30%).`,'ok');
   refresh();return true;
 }
@@ -10478,7 +10506,7 @@ function setCentre(kind){
 function centreFourJaw(){
   if(!needStop('да центрираш с индикатор'))return false;
   if(!FJ.on){FJ.on=true;FJ.rough=false;fjLoad();S.grip=30;
-    if(R3)rebuildJaws();updToolbar();
+    if(R3){R3.jawOpen=0;rebuildJaws();}updToolbar();
     log(`Монтиран 4-челюстен независим патронник: биене ${fmtBg(fjRunout())} mm, трябва центриране с индикатор.`,'warn');}
   $('#mMissing').classList.remove('on');
   openTrue();return true;
@@ -10514,6 +10542,7 @@ function refresh(){
   const ms=$('#mfMicX');if(ms){ms.max=Math.max(2,e-1);ms.value=MF.mic.x;}
   const sb=$('#mfSteadyBtn');if(sb)sb.textContent=MF.steady.on?'Свали люнета':'Постави люнета';
   const mb=$('#mfMicBtn');if(mb)mb.textContent=MF.mic.on?'Свали микрометъра':'Постави микрометъра';
+  updMicBar();
   const shb=$('#mfSharpBtn');if(shb)shb.textContent=S.toolMat==='hss'?'Заточи HSS ножа на шмиргела':'Обърни/смени пластината';
 }
 function initMissing(){
@@ -10536,7 +10565,15 @@ function initMissing(){
     else if(b.id==='mfCentreBtn')setCentre($('#mfCentre').value);
   });
   $('#mfSteadyZ').addEventListener('input',ev=>setSteady(MF.steady.on,+ev.target.value));
-  $('#mfMicX').addEventListener('input',ev=>setMic(MF.mic.on,+ev.target.value));
+  $('#mfMicX').addEventListener('input',ev=>setMic(MF.mic.on,+ev.target.value,false));
+  $('#micSlider')?.addEventListener('input',ev=>setMic(true,+ev.target.value,false));
+  const mc=$('#micClose');if(mc)mc.onclick=()=>setMic(false);
+  const calBtn=$('#bCal');
+  if(calBtn){calBtn.textContent='📏 Изм. уреди ▾';calBtn.onclick=e=>{e.stopPropagation();
+    const r=calBtn.getBoundingClientRect();popMenu({clientX:r.left,clientY:r.bottom},'Измервателни уреди',[
+      {t:caliperOn()?'📏 Свали шублера':'📏 Шублер',on:caliperOn(),f:()=>{if(MF.mic.on)setMic(false);if(openCaliper()){$('#mMissing')?.classList.remove('on');setDrawer(false);}}},
+      {t:MF.mic.on?'🎯 Свали микрометъра':'🎯 Микрометър 0,01 mm',on:MF.mic.on,f:()=>{closeCaliper();const x=MF.mic.x>2?MF.mic.x:Math.max(2,endZ()-6);setMic(!MF.mic.on,x,true);}}
+    ]);};}
   $('#mfM').addEventListener('change',refresh);
   $('#mfLen').addEventListener('input',ev=>{$('#mfLenV').textContent=ev.target.value+' mm';});
   /* за тестове и диагностика */
@@ -10616,7 +10653,7 @@ function mountTray(item,flip){
   const st={dz:p.dz,n:p.n,L0:p.L0,R0:0,pitch:p.pitch,ph2:p.ph2||0,thPsi:null,thBad:false,dirty:true};
   for(const k of ARRS){st[k]=p[k].slice();if(flip)st[k].reverse();}
   st.R0=gripRadius(st);           // челюстите затварят върху реалния диаметър в зоната на захващане
-  setST(st);S.mat=item.mat;S.D=Math.round(2*Math.max(...st.r));S.L=Math.round(st.L0);
+  setST(st);if(FJ.on)fjLoad();else fjReset();S.mat=item.mat;S.D=Math.round(2*Math.max(...st.r));S.L=Math.round(st.L0);
   S.grip=GRIP_HAND;S.keyIn=true;S.tail=false;S.autoFeed=0;S.halfNut=S.hnWait=false;
   jawAnim(false);chuckKey(true,S.grip);clunk();
   homeTool();syncManualUI();updToolbar();updVals();updReadouts();renderRechuck();
