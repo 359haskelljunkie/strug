@@ -119,14 +119,14 @@ body.noscroll{overflow:hidden}
 .calbar .cal-out{font-family:monospace;font-weight:700;font-size:17px;color:#7dffc4;white-space:nowrap}
 .calbar input[type=range]{flex:1;min-width:80px;height:36px;touch-action:pan-x;accent-color:#f2b705}
 /* Циферблатна връtка със скала (вместо жълтия плъзгач): •0 x1 x10, D, метална скала */
-.calbar{width:min(640px,96%)}
+.calbar{width:min(780px,96%)}
 .dialctl{flex:1;min-width:210px;outline:none}
 .dialctl:focus-visible{box-shadow:0 0 0 2px #54e08a;border-radius:8px}
-.dial-top{display:flex;align-items:center;gap:5px;margin-bottom:4px}
-.dial-top button{min-width:38px;min-height:28px;padding:2px 8px;font-weight:700;font-size:13px}
+.dial-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.dial-top button{min-width:34px;min-height:28px;padding:2px 6px;font-weight:700;font-size:12px;white-space:nowrap}
 .dial-top button.on{background:#54e08a;color:#10240f;border-color:#54e08a}
-.dial-d{color:#dfe9ee;font-size:13px;white-space:nowrap;margin-left:4px}
-.dial-val{margin-left:auto;font-family:monospace;font-weight:700;font-size:15px;color:#fff;white-space:nowrap}
+.dial-d{color:#dfe9ee;font-size:12px;white-space:nowrap;margin-left:2px}
+.dial-val{font-family:monospace;font-weight:700;font-size:13px;color:#fff;white-space:nowrap}
 .dial-scale{position:relative;height:44px;border-radius:5px;overflow:hidden;cursor:ew-resize;touch-action:none;
   background:linear-gradient(180deg,#cfd8dc 0%,#9fb2ba 45%,#c3d0d6 70%,#8fa5ae 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 5px rgba(0,0,0,.35)}
@@ -138,7 +138,9 @@ body.noscroll{overflow:hidden}
   font:700 15px monospace;pointer-events:none}
 .dial-mark{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;
   background:#c62f2a;box-shadow:0 0 3px rgba(0,0,0,.5);pointer-events:none}
-@media (max-width:760px){.dialctl{min-width:190px}.dial-scale{height:48px}}
+.dial-hint{margin-top:5px;color:#cfe0e8;font-size:12px;line-height:1.45}
+.dial-hint b{color:#fff}
+@media (max-width:760px){.dialctl{min-width:190px}.dial-scale{height:48px}.dial-val{font-size:13px}.dial-hint{font-size:11.5px}}
 
 .calbar .cal-pos{color:#c8d6dd;white-space:nowrap;font-size:12px}
 .calbar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
@@ -10195,23 +10197,26 @@ let calG=null,calJaw=null,calDisp=null,calTex=null,calOn=false,calX=0,calDial=nu
 function makeDial(el,opt){
   if(!el)return null;
   const min=opt.min??2;
-  let value=opt.value??min,max=opt.max??100,mode=opt.mode||'x1',datum=min;
+  let value=opt.value??min,max=opt.max??100,mode=opt.mode||'x1',datum=0;
   const step=()=>mode==='x1'?0.05:1;
   const fmt=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',').replace(/,?0+$/,'');
   el.classList.add('dialctl');el.setAttribute('role','slider');el.tabIndex=0;
   el.setAttribute('aria-label',opt.label||'Позиция по детайла');
   el.innerHTML=
-    '<div class="dial-top"><button type="button" class="dial-zero" title="Нулирай показанието тук">•0</button>'+
-    '<button type="button" class="dial-mode" data-m="x1">x1</button>'+
-    '<button type="button" class="dial-mode" data-m="x10">x10</button>'+
-    '<span class="dial-d"></span><span class="dial-val"></span></div>'+
-    '<div class="dial-scale"><div class="dial-strip"><div class="dial-ticks"></div></div><i class="dial-mark"></i></div>';
+    '<div class="dial-top"><button type="button" class="dial-zero" title="Запомни това място като нула — после мериш разстояние от него. Натисни пак тук, за да се върнеш към милиметрите от патронника">•0</button>'+
+    '<button type="button" class="dial-mode" data-m="x1" title="Фино местене">x1 фино</button>'+
+    '<button type="button" class="dial-mode" data-m="x10" title="Грубо местене">x10 грубо</button>'+
+    '<span class="dial-d"></span></div>'+
+    '<div class="dial-scale" title="Влачи скалата с пръст или мишка"><div class="dial-strip"><div class="dial-ticks"></div></div><i class="dial-mark"></i></div>'+
+    '<div class="dial-hint">◀ влачи наляво — към <b>края</b> · надясно — към <b>патронника</b> ▶<br>'+
+    '<span class="dial-val"></span> · червената черта = мястото на мерене. Диаметърът е зеленото <b>Ø</b>.</div>';
   const strip=el.querySelector('.dial-strip'),dEl=el.querySelector('.dial-d'),
         vEl=el.querySelector('.dial-val');
   function render(){
     el.querySelectorAll('.dial-mode').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
-    dEl.textContent='D = '+fmt(step())+' mm';
-    vEl.textContent=fmt(value-datum)+' mm';
+    dEl.textContent='1 дел. = '+fmt(step())+' mm';
+    vEl.textContent=datum===0?fmt(value)+' mm от патронника'
+      :(value-datum>=0?'+':'')+fmt(value-datum)+' mm от нулата';
     el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',max);
     el.setAttribute('aria-valuenow',value.toFixed(2));
     /* метална скала: деления и числа се местят с позицията, маркерът е в средата */
@@ -10235,7 +10240,8 @@ function makeDial(el,opt){
     if(fire&&changed&&opt.onInput)opt.onInput(value);
     return value;
   }
-  el.querySelector('.dial-zero').onclick=e=>{e.stopPropagation();datum=value;render();};
+  el.querySelector('.dial-zero').onclick=e=>{e.stopPropagation();
+    datum=(datum!==0&&Math.abs(value-datum)<1e-9)?0:value;render();};
   el.querySelectorAll('.dial-mode').forEach(b=>b.onclick=e=>{
     e.stopPropagation();mode=b.dataset.m;render();el.focus();});
   let drag=null;
@@ -10243,13 +10249,13 @@ function makeDial(el,opt){
     drag={x:e.clientX,v:value};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();});
   el.querySelector('.dial-scale').addEventListener('pointermove',e=>{
     if(!drag)return;
-    const ticks=Math.round((e.clientX-drag.x)/7);   // 7 px = едно деление D
+    const ticks=Math.round((drag.x-e.clientX)/7);   // 7 px = едно деление; скалата следва пръста
     set(drag.v+ticks*step());});
   const end=()=>{drag=null;};
   el.querySelector('.dial-scale').addEventListener('pointerup',end);
   el.querySelector('.dial-scale').addEventListener('pointercancel',end);
   el.addEventListener('wheel',e=>{e.preventDefault();
-    set(value+(e.deltaY>0?1:-1)*step()*(e.shiftKey?10:1));},{passive:false});
+    set(value+(e.deltaY<0?1:-1)*step()*(e.shiftKey?10:1));},{passive:false});
   el.addEventListener('keydown',e=>{
     const k=e.key;let d=0;
     if(k==='ArrowRight'||k==='ArrowUp')d=1;
@@ -10340,7 +10346,7 @@ function openCaliper(){
   $('#calBar').classList.remove('hide');$('#bCal').classList.add('on');
   updCaliper();S.meas++;
   camTo([calX+30,190,360],[calX,-5,0]);
-  msg('Шублер: мести плъзгача по дължината на детайла и чети диаметъра Ø.','ok');return true;
+  msg('Шублер: влачи скалата долу — наляво към края на детайла, надясно към патронника. Диаметърът е голямото зелено Ø.','ok');return true;
 }
 function closeCaliper(){
   if(!calOn)return false;calOn=false;
@@ -10462,7 +10468,7 @@ function setMic(on,x,hideMenu=true){
     if(hideMenu&&!was){ /* голямото меню не трябва да закрива микрометъра */
       $('#mMissing')?.classList.remove('on');setDrawer(false);
       const mr=micRead(caliperDia(MF.mic.x));
-      msg(`Микрометър: Ø ${fmtBg(mr.total)} mm. Мести малкия плъзгач долу по детайла.`,'ok');
+      msg(`Микрометър: Ø ${fmtBg(mr.total)} mm. Влачи скалата долу — наляво към края на детайла, надясно към патронника.`,'ok');
     }
   }else if(was)camBack();
   refresh();updMicBar();return true;
