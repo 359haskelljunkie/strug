@@ -118,6 +118,28 @@ body.noscroll{overflow:hidden}
 .calbar.hide{display:none}
 .calbar .cal-out{font-family:monospace;font-weight:700;font-size:17px;color:#7dffc4;white-space:nowrap}
 .calbar input[type=range]{flex:1;min-width:80px;height:36px;touch-action:pan-x;accent-color:#f2b705}
+/* Циферблатна връtка със скала (вместо жълтия плъзгач): •0 x1 x10, D, метална скала */
+.calbar{width:min(640px,96%)}
+.dialctl{flex:1;min-width:210px;outline:none}
+.dialctl:focus-visible{box-shadow:0 0 0 2px #54e08a;border-radius:8px}
+.dial-top{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.dial-top button{min-width:38px;min-height:28px;padding:2px 8px;font-weight:700;font-size:13px}
+.dial-top button.on{background:#54e08a;color:#10240f;border-color:#54e08a}
+.dial-d{color:#dfe9ee;font-size:13px;white-space:nowrap;margin-left:4px}
+.dial-val{margin-left:auto;font-family:monospace;font-weight:700;font-size:15px;color:#fff;white-space:nowrap}
+.dial-scale{position:relative;height:44px;border-radius:5px;overflow:hidden;cursor:ew-resize;touch-action:none;
+  background:linear-gradient(180deg,#cfd8dc 0%,#9fb2ba 45%,#c3d0d6 70%,#8fa5ae 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 5px rgba(0,0,0,.35)}
+.dial-strip{position:absolute;inset:0}
+.dial-ticks{position:absolute;left:0;right:0;top:0;height:16px;
+  background-image:linear-gradient(90deg,rgba(20,30,35,.9) 1.5px,transparent 1.5px);
+  background-repeat:repeat-x;background-position:0 0}
+.dial-num{position:absolute;bottom:3px;transform:translateX(-50%);color:#16242b;
+  font:700 15px monospace;pointer-events:none}
+.dial-mark{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;
+  background:#c62f2a;box-shadow:0 0 3px rgba(0,0,0,.5);pointer-events:none}
+@media (max-width:760px){.dialctl{min-width:190px}.dial-scale{height:48px}}
+
 .calbar .cal-pos{color:#c8d6dd;white-space:nowrap;font-size:12px}
 .calbar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);
   border-radius:7px;padding:6px 10px;cursor:pointer;min-width:38px;min-height:36px}
@@ -1505,13 +1527,13 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
       </div>
       <div class="calbar hide" id="calBar">
         <b>Шублер</b><span class="cal-out" id="calOut">Ø —</span>
-        <input type="range" id="calSlider" min="2" max="100" step="0.25" value="50" aria-label="Позиция на шублера по детайла">
+        <div id="calSlider"></div>
         <span class="cal-pos" id="calPos"></span>
         <button id="calClose" title="Затвори шублера">✕</button>
       </div>
       <div class="calbar hide" id="micBar" data-noi18n>
         <b>Микрометър</b><span class="cal-out" id="micOut">Ø —</span>
-        <input type="range" id="micSlider" min="2" max="100" step="0.25" value="50" aria-label="Позиция на микрометъра по детайла">
+        <div id="micSlider"></div>
         <span class="cal-pos" id="micPos"></span>
         <button id="micClose" title="Свали микрометъра">✕</button>
       </div>
@@ -10168,7 +10190,82 @@ function initCalc(){
  * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
  */
 
-let calG=null,calJaw=null,calDisp=null,calTex=null,calOn=false,calX=0;
+let calG=null,calJaw=null,calDisp=null,calTex=null,calOn=false,calX=0,calDial=null;
+
+function makeDial(el,opt){
+  if(!el)return null;
+  const min=opt.min??2;
+  let value=opt.value??min,max=opt.max??100,mode=opt.mode||'x1',datum=min;
+  const step=()=>mode==='x1'?0.05:1;
+  const fmt=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',').replace(/,?0+$/,'');
+  el.classList.add('dialctl');el.setAttribute('role','slider');el.tabIndex=0;
+  el.setAttribute('aria-label',opt.label||'Позиция по детайла');
+  el.innerHTML=
+    '<div class="dial-top"><button type="button" class="dial-zero" title="Нулирай показанието тук">•0</button>'+
+    '<button type="button" class="dial-mode" data-m="x1">x1</button>'+
+    '<button type="button" class="dial-mode" data-m="x10">x10</button>'+
+    '<span class="dial-d"></span><span class="dial-val"></span></div>'+
+    '<div class="dial-scale"><div class="dial-strip"><div class="dial-ticks"></div></div><i class="dial-mark"></i></div>';
+  const strip=el.querySelector('.dial-strip'),dEl=el.querySelector('.dial-d'),
+        vEl=el.querySelector('.dial-val');
+  function render(){
+    el.querySelectorAll('.dial-mode').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+    dEl.textContent='D = '+fmt(step())+' mm';
+    vEl.textContent=fmt(value-datum)+' mm';
+    el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',max);
+    el.setAttribute('aria-valuenow',value.toFixed(2));
+    /* метална скала: деления и числа се местят с позицията, маркерът е в средата */
+    const px=mode==='x1'?24:3;                       // пиксела за 1 mm
+    const w=el.querySelector('.dial-scale').clientWidth||260;
+    const c=value-datum,half=w/2/px;
+    let html='';
+    const from=Math.floor((c-half)/ (mode==='x1'?1:10))*(mode==='x1'?1:10);
+    for(let v=from;v<=c+half;v+=(mode==='x1'?1:10)){
+      const x=w/2+(v-c)*px;
+      if(x<-30||x>w+30)continue;
+      html+='<span class="dial-num" style="left:'+x.toFixed(1)+'px">'+Math.round(v)+'</span>';
+    }
+    strip.innerHTML='<div class="dial-ticks"></div>'+html;
+    const tk=strip.querySelector('.dial-ticks');tk.style.backgroundPosition=(w/2-c*px)+'px 0';
+    tk.style.backgroundSize=(px*(mode==='x1'?0.25:1))+'px 100%';
+  }
+  function set(v,fire=true){
+    const nv=Math.max(min,Math.min(max,Math.round(v/step())*step()));
+    const changed=Math.abs(nv-value)>1e-9;value=nv;render();
+    if(fire&&changed&&opt.onInput)opt.onInput(value);
+    return value;
+  }
+  el.querySelector('.dial-zero').onclick=e=>{e.stopPropagation();datum=value;render();};
+  el.querySelectorAll('.dial-mode').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();mode=b.dataset.m;render();el.focus();});
+  let drag=null;
+  el.querySelector('.dial-scale').addEventListener('pointerdown',e=>{
+    drag={x:e.clientX,v:value};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();});
+  el.querySelector('.dial-scale').addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const ticks=Math.round((e.clientX-drag.x)/7);   // 7 px = едно деление D
+    set(drag.v+ticks*step());});
+  const end=()=>{drag=null;};
+  el.querySelector('.dial-scale').addEventListener('pointerup',end);
+  el.querySelector('.dial-scale').addEventListener('pointercancel',end);
+  el.addEventListener('wheel',e=>{e.preventDefault();
+    set(value+(e.deltaY>0?1:-1)*step()*(e.shiftKey?10:1));},{passive:false});
+  el.addEventListener('keydown',e=>{
+    const k=e.key;let d=0;
+    if(k==='ArrowRight'||k==='ArrowUp')d=1;
+    else if(k==='ArrowLeft'||k==='ArrowDown')d=-1;
+    else if(k==='PageUp')d=10;else if(k==='PageDown')d=-10;
+    else if(k==='Home'){set(min);e.preventDefault();return;}
+    else if(k==='End'){set(max);e.preventDefault();return;}
+    else return;
+    e.preventDefault();set(value+d*step()*(e.shiftKey?10:1));});
+  render();
+  return{
+    set(v,mx){if(mx!=null)max=Math.max(min,mx);value=Math.max(min,Math.min(max,v));render();},
+    get value(){return value;},
+    get mode(){return mode;},
+    render};
+}
 
 function buildCaliper(){
   const steel=new THREE.MeshStandardMaterial({color:0xb9c2c9,metalness:0.9,roughness:0.28});
@@ -10225,10 +10322,10 @@ function updCaliper(){
   calG.userData.lowTip.position.y=-(r+15);
   calJaw.position.y=r+3.5;
   drawDisp(d>0?'Ø'+d.toFixed(2):'Ø —');
-  const out=$('#calOut'),pos=$('#calPos'),sl=$('#calSlider');
+  const out=$('#calOut'),pos=$('#calPos');
   if(out)out.textContent=d>0?'Ø '+d.toFixed(2)+' mm':'—';
   if(pos)pos.textContent='на '+(e-calX).toFixed(1)+' mm от края · дължина '+e.toFixed(1)+' mm';
-  if(sl){sl.max=Math.max(2,e-1);sl.value=calX;}
+  if(calDial)calDial.set(calX,Math.max(2,e-1));
 }
 const caliperOn=()=>calOn;
 function openCaliper(){
@@ -10255,7 +10352,7 @@ function initCaliper(){
   const b=$('#bCal');if(!b)return;
   b.onclick=openCaliper;
   $('#calClose').onclick=closeCaliper;
-  $('#calSlider').addEventListener('input',ev=>{calX=parseFloat(ev.target.value);updCaliper();});
+  calDial=makeDial($('#calSlider'),{min:2,max:100,value:50,mode:'x10',label:'Позиция на шублера по детайла',onInput:v=>{calX=v;updCaliper();}});
 }
 /* ===== features/missing.js ===== */
 /**
@@ -10268,7 +10365,7 @@ function initCaliper(){
 const mfStopped=()=>!spinning()&&Math.abs(S.rpm)<=1&&S.spindle===0;
 const needStop=what=>{if(mfStopped())return true;msg('Спри шпиндела напълно, преди '+what+'!','danger');return false;};
 const fmtBg=(v,d=2)=>(+v).toFixed(d).replace('.',',');
-let steadyG=null,micG=null,toolG=null,busy=false;
+let steadyG=null,micG=null,toolG=null,busy=false,micDial=null;
 
 const MATS=()=>({
   steel:new THREE.MeshStandardMaterial({color:0xb9c2c9,metalness:0.9,roughness:0.28}),
@@ -10325,7 +10422,7 @@ function buildMic(){
   clearG(micG);micG=null;
   if(!MF.mic.on||!R3||!ST)return;
   const m=MATS(),x=MF.mic.x,d=caliperDia(x),r=Math.max(3,d/2);
-  micG=new THREE.Group();micG.position.x=x;
+  micG=new THREE.Group();micG.position.x=x;micG.userData.d=d;
   const pts=[[0,-r-4,0],[0,-r-16,20],[0,-r*0.35,r+40],[0,r*0.55,r+40],[0,r+18,18],[0,r+18,0]]
     .map(p=>new THREE.Vector3(...p));
   const frame=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,7.5,12),m.blue);
@@ -10345,17 +10442,20 @@ function updMicBar(){
   const bar=$('#micBar');if(!bar)return;
   bar.classList.toggle('hide',!MF.mic.on);
   const e=endZ(),d=caliperDia(MF.mic.x),mr=micRead(d);
-  const out=$('#micOut'),pos=$('#micPos'),sl=$('#micSlider');
+  const out=$('#micOut'),pos=$('#micPos');
   if(out)out.textContent=d>0?'Ø '+fmtBg(mr.total)+' mm':'—';
   if(pos)pos.textContent='на '+fmtBg(Math.max(0,e-MF.mic.x),1)+' mm от края · 0,01 mm';
-  if(sl){sl.max=Math.max(2,e-1);sl.value=MF.mic.x;}
+  if(micDial)micDial.set(MF.mic.x,Math.max(2,e-1));
   const b=$('#bCal');if(b)b.classList.toggle('on',MF.mic.on||caliperOn());
 }
 function setMic(on,x,hideMenu=true){
   const was=MF.mic.on;
   if(on&&!needStop('да мериш с микрометър'))return false;
   if(x!=null)MF.mic.x=Math.max(2,Math.min(Math.max(2,endZ()-1),x));
-  MF.mic.on=!!on;buildMic();updMicBar();
+  MF.mic.on=!!on;
+  if(on&&was&&micG&&Math.abs((micG.userData.d||0)-caliperDia(MF.mic.x))<0.5){
+    micG.position.x=MF.mic.x;updMicBar();return true;}   // само местене по скалата, без престрояване
+  buildMic();updMicBar();
   if(on){
     if(!was)S.meas++;
     camTo([MF.mic.x+40,200,380],[MF.mic.x,0,0]);
@@ -10566,7 +10666,7 @@ function initMissing(){
   });
   $('#mfSteadyZ').addEventListener('input',ev=>setSteady(MF.steady.on,+ev.target.value));
   $('#mfMicX').addEventListener('input',ev=>setMic(MF.mic.on,+ev.target.value,false));
-  $('#micSlider')?.addEventListener('input',ev=>setMic(true,+ev.target.value,false));
+  micDial=makeDial($('#micSlider'),{min:2,max:100,value:50,mode:'x1',label:'Позиция на микрометъра по детайла',onInput:v=>setMic(true,v,false)});
   const mc=$('#micClose');if(mc)mc.onclick=()=>setMic(false);
   const calBtn=$('#bCal');
   if(calBtn){calBtn.textContent='📏 Изм. уреди ▾';calBtn.onclick=e=>{e.stopPropagation();
@@ -10588,7 +10688,7 @@ function initMissing(){
  */
 
 const TRAY=[];   // детайли в тавата: {prof,mat,mesh}
-const ARRS=['r','ri','th','th2','kn','cut','cutIn','ra','rai','cm','sx'];
+const ARRS=['r','ri','th','th2','thi','kn','cut','cutIn','ra','rai','cm','sx'];
 function snapshot(st){
   let e=st.n-1;while(e>0&&st.r[e]<=0)e--;
   const p={dz:st.dz,n:e+1,L0:e*st.dz,pitch:st.pitch,ph2:st.ph2||0};
@@ -10655,7 +10755,7 @@ function mountTray(item,flip){
   st.R0=gripRadius(st);           // челюстите затварят върху реалния диаметър в зоната на захващане
   setST(st);if(FJ.on)fjLoad();else fjReset();S.mat=item.mat;S.D=Math.round(2*Math.max(...st.r));S.L=Math.round(st.L0);
   S.grip=GRIP_HAND;S.keyIn=true;S.tail=false;S.autoFeed=0;S.halfNut=S.hnWait=false;
-  jawAnim(false);chuckKey(true,S.grip);clunk();
+  jawAnim(false);chuckKey(true,S.grip);clunk();$('#mStock')?.classList.remove('on');
   homeTool();syncManualUI();updToolbar();updVals();updReadouts();renderRechuck();
   const e=profileEnds(st);
   log(`Детайлът е ${flip?'обърнат и ':''}захванат пак: Ø в челюстите ${(2*st.R0).toFixed(2)}, Ø в свободния край ${e.dEnd}, дължина ${e.len} mm. Затегни с ключа!`,'ok');
