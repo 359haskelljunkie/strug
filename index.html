@@ -1261,6 +1261,9 @@ html[data-theme="dark"] .calc-est{background:var(--amber2);color:#f0d48a}
 #startPage .sp-sign:active{transform:translateY(2px);filter:brightness(.96);
   box-shadow:0 2px 7px rgba(0,0,0,.55),inset 0 2px 7px rgba(90,30,5,.55)}
 #startPage .sp-sign:focus-visible{outline:3px solid #ffd9a8;outline-offset:3px}
+.sp-devbg{position:absolute;right:16px;bottom:14px;z-index:5;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(20,14,8,.82);border:1px solid rgba(255,217,168,.55);color:#ffe9c4;font:600 15px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.sp-devbg:hover{filter:brightness(1.15)}
+.sp-devbg svg{width:20px;height:20px;flex:none}
 #startPage .sp-machine{flex:1 1 0;min-height:84px;font-size:clamp(26px,4.6vw,44px);padding:16px 22px;white-space:nowrap}
 @media (max-height:500px){ /* телефон легнал */
   .sp-box{padding-top:8px;padding-bottom:10px}
@@ -12126,6 +12129,7 @@ function initStart(){
           <button class="sp-btn sp-sign sp-machine" data-enter="optimum">Optimum D 420</button>
         </div>
       </div>
+      <a class="sp-devbg" href="https://www.facebook.com/groups/devbg" target="_blank" rel="noopener" aria-label="devBG във Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.6 12.7h-2.5v8.1h-3.4v-8.1H8.5V9.9h2.2V7.8c0-2.2 1.2-3.6 3.7-3.6h2v2.9h-1.4c-1 0-1.1.4-1.1 1.1v1.7h2.7l-.3 2.8z"/></svg>devBG</a>
     </div>`;
   document.body.appendChild(el);
   /* табелките звучат: тик при hover, клак при клик (Еви) */
