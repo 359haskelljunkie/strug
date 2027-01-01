@@ -1278,6 +1278,8 @@ html[data-theme="dark"] .calc-est{background:var(--amber2);color:#f0d48a}
   #startPage .sp-machine{min-height:68px;font-size:34px}
 }
 /* Чертежи */
+#taskPage{position:fixed;inset:0;z-index:210;overflow:auto;background:rgba(16,12,8,.94);padding:16px}
+#taskPage.hide{display:none}
 #drawPage{position:fixed;inset:0;z-index:210;overflow:auto;background:rgba(16,12,8,.94);padding:16px}
 #drawPage.hide{display:none}
 .draw-box{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -11345,6 +11347,31 @@ function chooseMachine(taskId,enterFn,hideEl){
   return el;
 }
 
+
+function initTasksPage(enterFn){
+  const el=document.createElement('div');
+  el.id='taskPage';el.className='hide';el.setAttribute('data-noi18n','');
+  const list=TASKS.filter(t=>/^t\d+$/.test(t.id));
+  el.innerHTML=`<div class="draw-box">
+    <div class="draw-head"><h2>Задачи</h2>
+      <span class="draw-note">последователни задачи · от лесно към трудно · оценка по размер и грапавост</span>
+      <button class="sp-btn draw-close" data-close-task>✕ Затвори</button></div>
+    ${list.map((t,i)=>`<article class="draw-card">
+      <h3>Задача ${i+1} · ${T(t.name)}</h3><p>Ниво ${t.lv} · ${T(t.sub)}</p>${taskSVG(t)}
+      ${(()=>{const L={t1:'8 · Режими на рязане и 13 · Челно и надлъжно струговане',t2:'13 · Челно и надлъжно струговане и 20 · Допуски и сглобки',t3:'13 · Челно и надлъжно струговане и 15 · Канали и отрязване',t4:'14 · Фаски и конуси и 29 · Наклон с горния суппорт',t8:'14 · Фаски и конуси и 16 · Пробиване и разстъргване',t9:'16 · Пробиване и разстъргване и 20 · Допуски и сглобки',t10:'15 · Канали и отрязване',t11:'13 · Челно и надлъжно струговане и 14 · Фаски и конуси',t5:'17 · Резби: теория и нарязване и 31 · Резба с нож',t6:'16 · Пробиване и разстъргване и 19 · Измерване',t7:'15 · Канали и отрязване, 18 · Накатка и 30 · Накатка — назъбване за хващане'};return L[t.id]?`<p class="draw-note">Подсказка: виж лекции ${L[t.id]}</p>`:'';})()}
+      <button class="sp-btn draw-start" data-task-start="${t.id}">Започни задачата</button>
+    </article>`).join('')}
+  </div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{
+    if(e.target.closest('[data-close-task]')){el.classList.add('hide');return;}
+    const b=e.target.closest('[data-task-start]');
+    if(b)chooseMachine(b.dataset.taskStart,enterFn,el);
+  });
+  window.__tasksPage={show:()=>el.classList.remove('hide')};
+  return el;
+}
+
 function initDrawings(enterFn){
   const el=document.createElement('div');
   el.id='drawPage';el.className='hide';el.setAttribute('data-noi18n','');
@@ -12075,6 +12102,7 @@ function enterFromStart(machine,action){
   if(action==='quiz'){startSetView('quiz');return;}
   startSetView('sim');
   if(action)showTab(action);
+  if(action==='task'&&typeof taskUI==='function')taskUI();
 }
 function initStart(){
   const el=document.createElement('div');
@@ -12112,11 +12140,12 @@ function initStart(){
     if(e.target.closest('[data-drawings]')){window.__drawings.show();return;}
     if(e.target.closest('[data-orders]')){window.__orders.show();return;}
     const a=e.target.closest('[data-action]');
-    if(a){if(a.dataset.action==='lesson'){showTheory();return;}enterFromStart(MACHINE.id,a.dataset.action);return;}
+    if(a){if(a.dataset.action==='lesson'){showTheory();return;}if(a.dataset.action==='task'){window.__tasksPage.show();return;}enterFromStart(MACHINE.id,a.dataset.action);return;}
   });
   const home=$('#btnHome');
   if(home)home.onclick=()=>{el.classList.remove('hide');};
   initDrawings(m=>enterFromStart(m||MACHINE.id));
+  initTasksPage(m=>enterFromStart(m||MACHINE.id));
   initOrders(m=>enterFromStart(m||MACHINE.id));
   initTheory();
   initHistory();
