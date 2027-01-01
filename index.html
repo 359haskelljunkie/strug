@@ -12252,7 +12252,7 @@ initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();
   function show(name){
     SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle('hide',id!==name);});
   }
-  var last=current(), restoring=false;
+  var last=visible('startPage')?'startPage':current(), restoring=false;
   try{history.replaceState({screen:last},'',location.pathname+location.search+'#/'+last);}catch(e){}
   var obs=new MutationObserver(function(){
     if(restoring)return;
@@ -12261,6 +12261,7 @@ initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();
   });
   function watch(){SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)obs.observe(e,{attributes:true,attributeFilter:['class']});});}
   watch(); setTimeout(watch,500); setTimeout(watch,2000);
+  setTimeout(function(){if(visible('startPage')&&location.hash==='#/sim'){last='startPage';try{history.replaceState({screen:'startPage'},'',location.pathname+location.search+'#/startPage');}catch(e){}}},600);
   window.addEventListener('popstate',function(ev){
     var target=(ev.state&&ev.state.screen)||'startPage';
     restoring=true; show(target); last=target;
