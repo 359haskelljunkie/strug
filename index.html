@@ -11312,53 +11312,7 @@ function printSheet(title,bodyHTML,fitOnePage){
   @media print{.print-note{display:none!important}}</style></head>
   <body><div class="sheet"><img class="krem-head" src="${KREM_HEAD}" alt="KREMIKOVTZI · ПРЕДСТАВЯ: СТРУГ И ФРЕЗА"><h1>${title}</h1>${bodyHTML}</div>
   <div class="print-note"><span>За чист PDF: A4 хоризонтално (landscape), изключи „Headers and footers“, включи „Background graphics“.</span><button onclick="print()">Печат / PDF</button></div>
-  <script>addEventListener('load',()=>setTimeout(()=>print(),500))<\/script><script>
-/* Навигация в играта (Евгени, 2027-01-01): стрелката назад в браузъра
-   връща предишния екран в играта, не на друга страница. Exit копче. */
-(function(){
-  var SCREENS=['startPage','theoryPage','historyPage','drawPage','orderPage'];
-  function visible(id){var e=document.getElementById(id);return e&&!e.classList.contains('hide');}
-  function current(){for(var i=SCREENS.length-1;i>=0;i--)if(visible(SCREENS[i]))return SCREENS[i];return 'sim';}
-  function show(name){
-    SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle('hide',id!==name);});
-  }
-  var last=current(), restoring=false;
-  try{history.replaceState({screen:last},'',location.pathname+location.search+'#/'+last);}catch(e){}
-  var obs=new MutationObserver(function(){
-    if(restoring)return;
-    var cur=current();
-    if(cur!==last){last=cur;try{history.pushState({screen:cur},'',location.pathname+location.search+'#/'+cur);}catch(e){}}
-  });
-  function watch(){SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)obs.observe(e,{attributes:true,attributeFilter:['class']});});}
-  watch(); setTimeout(watch,500); setTimeout(watch,2000);
-  window.addEventListener('popstate',function(ev){
-    var target=(ev.state&&ev.state.screen)||'startPage';
-    restoring=true; show(target); last=target;
-    setTimeout(function(){restoring=false;},50);
-  });
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&current()==='sim'){show('startPage');}
-  });
-  function exitGame(){
-    if(!confirm('Изход от играта?'))return;
-    window.close();
-    setTimeout(function(){
-      document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1d2a30;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:20px"><h1 style="margin:0">Българско стругарство</h1><p style="margin:0;color:#b8c6cd">След работа изключи тока и почисти работното си място.</p><button onclick="location.href=location.pathname" style="padding:10px 22px;border-radius:8px;border:0;background:#e1efe8;font-weight:700;cursor:pointer">← Обратно в играта</button></div>';
-    },300);
-  }
-  function addExit(){
-    var nav=document.querySelector('#startPage .sp-side');
-    if(nav&&!document.getElementById('btnExit')){
-      var b=document.createElement('button');
-      b.id='btnExit';b.className='sp-btn sp-sign';b.textContent='Изход';
-      b.onclick=exitGame;nav.appendChild(b);
-    }
-  }
-  addExit(); setTimeout(addExit,500); setTimeout(addExit,2000);
-  window.__nav={current:current,show:show,exit:exitGame};
-})();
-</script>
-</body></html>`;
+  <script>addEventListener('load',()=>setTimeout(()=>print(),500))<\/script></body></html>`;
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const w=open(url,'_blank'); if(!w)location.href=url;
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -12288,6 +12242,52 @@ log('歡迎使用！請直接在 3D 車床上操作，或依右側「開機檢�
 msg('開機步驟：點電氣箱「總電源」→ 取下夾頭扳手 → 關上夾頭護罩 → 主軸操作桿扳「正轉」→ 轉動手輪切削。','info');
 requestAnimationFrame(frame);
 initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();initStart();
+</script>
+<script>
+/* Навигация в играта (Евгени, 2027-01-01): стрелката назад в браузъра
+   връща предишния екран в играта, не на друга страница. Exit копче. */
+(function(){
+  var SCREENS=['startPage','theoryPage','historyPage','drawPage','orderPage'];
+  function visible(id){var e=document.getElementById(id);return e&&!e.classList.contains('hide');}
+  function current(){for(var i=SCREENS.length-1;i>=0;i--)if(visible(SCREENS[i]))return SCREENS[i];return 'sim';}
+  function show(name){
+    SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle('hide',id!==name);});
+  }
+  var last=current(), restoring=false;
+  try{history.replaceState({screen:last},'',location.pathname+location.search+'#/'+last);}catch(e){}
+  var obs=new MutationObserver(function(){
+    if(restoring)return;
+    var cur=current();
+    if(cur!==last){last=cur;try{history.pushState({screen:cur},'',location.pathname+location.search+'#/'+cur);}catch(e){}}
+  });
+  function watch(){SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)obs.observe(e,{attributes:true,attributeFilter:['class']});});}
+  watch(); setTimeout(watch,500); setTimeout(watch,2000);
+  window.addEventListener('popstate',function(ev){
+    var target=(ev.state&&ev.state.screen)||'startPage';
+    restoring=true; show(target); last=target;
+    setTimeout(function(){restoring=false;},50);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&current()==='sim'){show('startPage');}
+  });
+  function exitGame(){
+    if(!confirm('Изход от играта?'))return;
+    window.close();
+    setTimeout(function(){
+      document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1d2a30;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:20px"><h1 style="margin:0">Българско стругарство</h1><p style="margin:0;color:#b8c6cd">След работа изключи тока и почисти работното си място.</p><button onclick="location.href=location.pathname" style="padding:10px 22px;border-radius:8px;border:0;background:#e1efe8;font-weight:700;cursor:pointer">← Обратно в играта</button></div>';
+    },300);
+  }
+  function addExit(){
+    var nav=document.querySelector('#startPage .sp-side');
+    if(nav&&!document.getElementById('btnExit')){
+      var b=document.createElement('button');
+      b.id='btnExit';b.className='sp-btn sp-sign';b.textContent='Изход';
+      b.onclick=exitGame;nav.appendChild(b);
+    }
+  }
+  addExit(); setTimeout(addExit,500); setTimeout(addExit,2000);
+  window.__nav={current:current,show:show,exit:exitGame};
+})();
 </script>
 </body>
 </html>
