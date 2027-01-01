@@ -11215,6 +11215,7 @@ function drawingSVG(t){
   const prof=t.prof.filter(p=>p[0]<=t.ready);
   const top=prof.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
   const bot=[...prof].reverse().map(p=>`${X(p[0]).toFixed(1)},${Y(-p[1]).toFixed(1)}`).join(' ');
+  const edges=prof.slice(1).map((p,i)=>{const q=prof[i];if(p[0]!==q[0]||p[1]===q[1])return '';const R=Math.max(p[1],q[1]);return `<line x1="${X(p[0])}" y1="${Y(R)}" x2="${X(p[0])}" y2="${Y(-R)}" stroke="${ink}" stroke-width="1.6"/>`;}).join('');
   const holes=(t.holes||[]).map(([a,b,r])=>`
     <rect x="${X(a)}" y="${Y(r)}" width="${(b-a)*s}" height="${2*r*s}" fill="#f7f7f4"/>
     <line x1="${X(a)}" y1="${Y(r)}" x2="${X(b)}" y2="${Y(r)}" stroke="${ink}" stroke-dasharray="7 4"/>
@@ -11253,7 +11254,7 @@ function drawingSVG(t){
     <line x1="26" y1="${CY}" x2="${W-26}" y2="${CY}" stroke="${ink}" stroke-dasharray="18 5 4 5" stroke-width="0.9"/>
     ${hatch}
     <polygon points="${top} ${bot}" fill="rgba(35,38,43,0.06)" stroke="${ink}" stroke-width="2.2"/>
-    ${holes}${dimO}${dimL}
+    ${edges}${holes}${dimO}${dimL}
     <g stroke="${ink}" fill="none" stroke-width="1.6">
       <path d="M${W-150},${top0+6} l10,16 l14,-26"/></g>
     <text x="${W-118}" y="${top0+2}" font-size="13" fill="${ink}" font-family="${F}">Ra 1,6</text>
