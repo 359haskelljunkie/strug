@@ -16,7 +16,7 @@
 <meta name="description" content="Симулатор на струг на български: С11МТ в цех Кремиковци и Optimum D 420 у дома — ръчки, лимби, DRO, чертежи, поръчки, лекции.">
 <title>Пулт за управление на Струга на Еви — С11МТ и Optimum D 420</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1d2a30">
 <script type="importmap">
 {
@@ -12275,11 +12275,11 @@ initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();
 /* Навигация в играта (Евгени, 2027-01-01): стрелката назад в браузъра
    връща предишния екран в играта, не на друга страница. Exit копче. */
 (function(){
-  var SCREENS=['startPage','theoryPage','historyPage','drawPage','orderPage'];
+  var SCREENS=['startPage','theoryPage','historyPage','drawPage','orderPage','taskPage'];
   function visible(id){var e=document.getElementById(id);return e&&!e.classList.contains('hide');}
   function current(){for(var i=SCREENS.length-1;i>=0;i--)if(visible(SCREENS[i]))return SCREENS[i];return 'sim';}
   function show(name){
-    SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle('hide',id!==name);});
+    SCREENS.forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle('hide',id!==name&&!(name==='taskPage'&&id==='startPage'));});
   }
   var last=visible('startPage')?'startPage':current(), restoring=false;
   try{history.replaceState({screen:last},'',location.pathname+location.search+'#/'+last);}catch(e){}
@@ -12297,7 +12297,7 @@ initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();
     setTimeout(function(){restoring=false;},50);
   });
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&current()==='sim'){show('startPage');}
+    if(e.key==='Escape'&&(current()==='sim'||current()==='taskPage')){show('startPage');}
   });
   function exitGame(){
     if(!confirm('Изход от играта?'))return;

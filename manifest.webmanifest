@@ -1,0 +1,23 @@
+{
+  "name": "Пулт за управление на Струга на Еви",
+  "short_name": "Струга на Еви",
+  "description": "Симулатор на струг на български: С11МТ и Optimum D 420 — лекции, задачи и поръчки.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#1d2a30",
+  "theme_color": "#1d2a30",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "orientation": "any"
+}
