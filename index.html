@@ -3617,10 +3617,10 @@ function buildProgram(){
     case 'profile':
     case 'turn':{
       const len=Math.min(0.6*ST.L0,e-4); if(len<2) return '剩餘長度不足，無法再車外徑。';
-      const zS=e+1,zE=e-len,cr=maxRin(zE+ST.dz+1e-3,e),tx=cr-S.a;   // 不含 zE 那一格：它是上一刀留下的肩部，算進去會整刀走在空中
+      const zS=e+1,zE=e-len,cr=maxRin(zE+ST.dz+1e-3,e),tx=S.tx<cr-0.005?S.tx:cr-S.a;/* ръчно зададено XØ с ръчката се уважава; иначе дълбочина a */S.a=+(cr-tx).toFixed(3);   // 不含 zE 那一格：它是上一刀留下的肩部，算進去會整刀走在空中
       if(tx<Math.max(1.5,minRiIn(zE,e)+1.5)) return '直徑已太小（或壁厚不足），請減少切削深度或重新裝夾。';
       RP(cr+3,zS);F(tx,zS,fast,false);F(tx,zE);RP(cr+3,zE);RP(cr+3,zS);
-      info={D:2*cr,a:S.a,len};break;}
+      info={D:2*cr,a:+(cr-tx).toFixed(3),len};break;}
     case 'face':{
       const a=Math.min(S.a,5),zf=e-a,cr=maxRin(zf-1,e);
       if(zf<6) return '工件太短，無法再車端面。';
@@ -3653,7 +3653,7 @@ function buildProgram(){
       info={D:2*R,a:C,len:C};break;}
     case 'bore':{
       if(!(ST.ri[Math.round(e/ST.dz)]>0)){predrill(false);}   // 端面還沒有孔才預鑽
-      const len=Math.min(0.6*ST.L0,e-4),zE=e-len,cri=maxRiIn(zE,e),tx=cri+S.a;
+      const len=Math.min(0.6*ST.L0,e-4),zE=e-len,cri=maxRiIn(zE,e),tx=S.tx>cri+0.005?S.tx:cri+S.a;S.a=+(tx-cri).toFixed(3);
       if(tx>minRin(zE,e)-2) return '孔壁太薄（壁厚小於 2 mm），請減少切削深度或重新裝夾。';
       RP(Math.max(0.6,cri-1),e+4);F(tx,e+4,fast,false);F(tx,zE);RP(tx-0.8,zE);RP(tx-0.8,e+5);RP(Math.max(0.6,tx-1.5),e+12);
       info={D:2*(cri+S.a),a:S.a,len};break;}
@@ -7379,7 +7379,18 @@ function clearFlash(){FLASH=null;NEXTKEY='';updNext();}
  * Toolbar, operation selection, panel bindings, jogging, E-stop, measuring.
  * Conventional Lathe Simulator · Copyright (c) 2026 Sam Lin · MIT License (see LICENSE)
  */
-function updStart(){const b=$('#bStart');if(S.running){b.innerHTML='❚❚ 暫停進給 <kbd>Space</kbd>';b.classList.add('pause');}else{b.innerHTML=(S.prog?'▶ 繼續自動切削':'▶ 自動車一刀（示範）')+' <kbd>Space</kbd>';b.classList.remove('pause');}}
+function updStart(){const b=$('#bStart');if(S.running){b.innerHTML='❚❚ Пауза <kbd>Space</kbd>';b.classList.add('pause');}else{b.innerHTML=(S.prog?'▶ Продължи прохода':'▶ Автоматично рязане на един ход (демо)')+' <kbd>Space</kbd>';b.classList.remove('pause');}autoPassBtns();}
+let autoBtnsEl=null;
+function autoPassBtns(){if(typeof document==='undefined')return;
+  if(!autoBtnsEl){autoBtnsEl=document.createElement('div');autoBtnsEl.id='autoPassBtns';autoBtnsEl.setAttribute('data-noi18n','');
+    autoBtnsEl.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:80;display:none;gap:10px';
+    autoBtnsEl.innerHTML='<button id="autoPauseBtn" style="font:700 17px system-ui,sans-serif;padding:12px 22px;border-radius:12px;border:2px solid #fff;background:#b7791f;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer">❚❚ Пауза</button><button id="autoStopBtn" style="font:700 17px system-ui,sans-serif;padding:12px 22px;border-radius:12px;border:2px solid #fff;background:#c0392b;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer">■ Спри прохода</button>';
+    const st=document.createElement('style');st.textContent='@media (max-width:640px){#autoPassBtns{bottom:150px !important}#autoPassBtns button{font-size:15px !important;padding:11px 16px !important}}';document.head.appendChild(st);
+    document.body.appendChild(autoBtnsEl);
+    autoBtnsEl.querySelector('#autoPauseBtn').onclick=()=>startPause();
+    autoBtnsEl.querySelector('#autoStopBtn').onclick=()=>{abortProg();msg('Проходът е спрян. Ножът остава на място — отдръпни го с ръчката, преди да местиш суппорта.','warn');};}
+  autoBtnsEl.style.display=S.prog?'flex':'none';
+  const pb=autoBtnsEl.querySelector('#autoPauseBtn');if(pb)pb.textContent=S.running?'❚❚ Пауза':'▶ Продължи';}
 function updToolbar(){
   $('#bPower').classList.toggle('on',S.power);
   $('#bKey').classList.toggle('warn',S.keyIn);$('#bKey').classList.toggle('on',!S.keyIn);$('#tKey').textContent=S.keyIn?'夾頭扳手：插著':'夾頭扳手：已取下';
@@ -10086,7 +10097,7 @@ function frame(now){
   S.rev+=dRev;S.ls+=S.pitch*dRev;
   padPoll(dt);
   const zEnd=accidentMode()?-4.9:1.5;   // 後果模式：進給不會自己停，會一路撞進夾頭
-  if(S.running) runProgram(sdt);
+  if(S.running) runProgram(dt*Math.min(S.sim,1.5));/* автоматичният проход е бавен и реален: подаване×обороти, таван 1,5× — да може да се спре навреме (Еви) */
   else if(S.halfNut){
     if(Math.abs(dRev)>0){const v=S.pitch*dRev;
       if(v>0&&S.tz-v<zEnd){S.halfNut=S.hnWait=false;syncManualUI();msg('接近夾爪！請及時脫開半螺帽。','danger');}
@@ -11385,10 +11396,10 @@ function chooseMachine(taskId,enterFn,hideEl){
   const t=TASKS.find(x=>x.id===taskId);
   el.innerHTML=`<div class="pick-box">
     <h2>Къде ще работиш?</h2>
-    <p class="pick-task">${t?t.name:''}</p>
+    <p class="pick-task">${t?T(t.name):''}</p>
     <button class="sp-btn sp-machine" data-pick="c11">С11МТ<small>цех Кремиковци · Машстрой Троян</small></button>
     <button class="sp-btn sp-machine" data-pick="optimum">Optimum D 420<small>домашен струг · с DRO</small></button>
-    <button class="sp-btn" data-pick-back="1">← Назад към чертежите</button></div>`;
+    <button class="sp-btn" data-pick-back="1">← Назад</button></div>`;
   el.classList.remove('hide');
   el.onclick=e=>{
     if(e.target.closest('[data-pick-back]')){el.classList.add('hide');return;}
