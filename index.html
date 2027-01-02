@@ -1592,7 +1592,7 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
  .dpane[data-pane="data"] .wrow{font-size:12px}
 }
 </style>
-</head>
+<style>.sp-btn.sp-sign.sp-machine.sp-mazak{background:#fff!important;color:#111!important;text-shadow:none;font-size:clamp(17px,2.6vw,30px);background:#fff;color:#111;border-bottom:6px solid #e60012}@media(max-width:760px){#startPage .sp-machine.sp-mazak{font-size:14px;letter-spacing:0;padding:12px 6px}}</style></head>
 <body>
 <header>
   <h1>傳統車床操作模擬器<small>3D 高速車床 · 直接操作手輪與操作桿 · 台灣常用術語</small></h1>
@@ -12262,6 +12262,7 @@ function initStart(){
         <div class="sp-machines">
           <button class="sp-btn sp-sign sp-machine" data-enter="c11">С11МТ</button>
           <button class="sp-btn sp-sign sp-machine" data-enter="optimum">Optimum D 420</button>
+          <button class="sp-btn sp-sign sp-machine sp-mazak" data-mazak="1">Mazak QUICK TURN 250 MSY</button>
         </div>
       </div>
       <a class="sp-devbg" href="https://www.facebook.com/groups/devbg" target="_blank" rel="noopener" aria-label="devBG във Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M16.6 12.7h-2.5v8.1h-3.4v-8.1H8.5V9.9h2.2V7.8c0-2.2 1.2-3.6 3.7-3.6h2v2.9h-1.4c-1 0-1.1.4-1.1 1.1v1.7h2.7l-.3 2.8z"/></svg>devBG</a>
@@ -12274,6 +12275,7 @@ function initStart(){
   });
   el.addEventListener('click',e=>{
     if(e.target.closest('.sp-sign'))signClunk();
+    if(e.target.closest('[data-mazak]')){window.__mazak.show();return;}
     const m=e.target.closest('[data-enter]');
     if(m){showHistory(m.dataset.enter);return;}
     if(e.target.closest('[data-drawings]')){window.__drawings.show();return;}
@@ -12690,5 +12692,289 @@ html[data-theme="dark"] .drawer .hint,html[data-theme="dark"] .card .hint{
  padding:4px 2px 4px 8px!important;font-size:12.5px!important;line-height:1.45}
 </style>
 
+<div id="mazakPage" hidden>
+<style>
+#mazakPage button{box-shadow:none;font-family:inherit}#mazakPage{position:fixed;inset:0;z-index:400;overflow:auto;background:#fff;color:#343a40;font-family:'Helvetica Neue',Helvetica,Arial,'Segoe UI',sans-serif;font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased}
+#mazakPage *{box-sizing:border-box}
+.mz-top{position:sticky;top:0;z-index:5;background:#2f343b!important;color:#fff;display:flex;align-items:center;gap:18px;padding:10px 22px}
+.mz-logo{font-weight:600;font-style:italic;letter-spacing:.12em;font-size:26px}.mz-logo i{color:#f26a00;font-style:italic}
+.mz-top nav{display:flex;gap:16px;flex-wrap:wrap}.mz-top a{color:#fff!important;text-decoration:none;font-size:14px;font-weight:400;letter-spacing:.02em}
+.mz-back{margin-left:auto;background:#f26a00!important;color:#fff;border:0;padding:9px 16px;font-weight:500;letter-spacing:.02em;cursor:pointer}
+.mz-hero{max-width:1180px;margin:auto;padding:34px 22px 10px}
+.mz-kicker{color:#f26a00;font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:13px}
+.mz-hero h1{font-size:clamp(34px,6vw,68px);line-height:1.05;margin:8px 0;text-transform:uppercase;letter-spacing:.01em;font-weight:300}
+.mz-hero p{font-size:19px;max-width:820px;color:#454c54;font-weight:300}
+.mz-hero img,.mz-gal img{width:100%;display:block;background:#f2f2f2}
+.mz-accent{height:6px;background:#f26a00;max-width:1180px;margin:18px auto}
+.mz-wrap{max-width:1180px;margin:auto;padding:10px 22px 70px}
+.mz-wrap h2{font-size:clamp(26px,4vw,40px);text-transform:uppercase;margin:48px 0 12px;border-left:4px solid #f26a00;padding-left:14px;font-weight:300;letter-spacing:.01em}
+.mz-wrap h3{font-size:21px;margin:26px 0 8px;font-weight:400}
+.mz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.mz-card{border:1px solid #ddd;border-top:5px solid #2f343b;padding:18px;background:#fff}
+.mz-card b.big{font-size:34px;font-weight:300;display:block;background:none!important;color:#343a40!important;padding:0!important;border:0!important}
+.mz-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mz-gal figure{margin:0}.mz-gal figcaption{font-size:13px;color:#5b636c;padding:7px 2px}
+.mz-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+.mz-table th{background:#2f343b;color:#fff;text-align:left;padding:10px;font-weight:500;letter-spacing:.02em}
+.mz-table td{border-bottom:1px solid #ddd;padding:9px 10px;vertical-align:top}
+.mz-table td:first-child{font-weight:600;white-space:nowrap}
+.mz-code{background:#2f343b;color:#f5f5f5;padding:18px;overflow:auto;font-family:Consolas,monospace;font-size:14.5px;line-height:1.65}
+.mz-code .c{color:#9ad}.mz-note{background:#fff3e6;border-left:6px solid #f26a00;padding:14px 18px;margin:16px 0}
+.mz-ok{background:#f4f7f4;border-left:6px solid #178a3c;padding:14px 18px;margin:16px 0}
+.mz-task{border:1px solid #ccc;padding:20px;margin:18px 0}
+.mz-task h3{margin-top:0}.mz-lvl{color:#f26a00;font-weight:600;letter-spacing:.12em}
+.mz-task svg{width:100%;max-width:560px;background:#fafafa;border:1px solid #eee}
+.mz-task details{margin-top:10px}.mz-task summary{cursor:pointer;font-weight:500}
+.mz-credit{font-size:12.5px;color:#6b737c}
+@media(max-width:640px){.mz-top nav{display:none}.mz-hero p{font-size:16px}.mz-table{font-size:13.5px}}
+</style>
+<header class="mz-top"><div class="mz-logo">MAZAK<i>.</i></div>
+<nav><a href="#mz-history">История</a><a href="#mz-machine">Машината</a><a href="#mz-gcode">G-код ръководство</a><a href="#mz-tasks">Задачи</a></nav>
+<button class="mz-back" id="mzBack">← Назад</button></header>
+
+<section class="mz-hero">
+<div class="mz-kicker">Третият струг · CNC</div>
+<h1>QUICK TURN<br>250 MSY</h1>
+<p>От ръчките на С11МТ и Optimum минаваме на машина, която реже сама по програма. Тук ще разбереш какво е G-код, как се чете ред по ред и как да напишеш първата си програма — спокойно, на български, без да чупиш нищо.</p>
+<img loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--39822b0b-3b6a-47a9-a465-df4c88d43c8b/qt250msy.png?preferwebp=true&quality=85&width=1200" alt="Mazak QUICK TURN 250MSY">
+<p class="mz-credit">Снимка: официалната страница на Mazak за QUICK TURN (линк по-долу). Правата са на Mazak Corporation; за публикуване снимките трябва да се заменят с наши рендери или да се иска разрешение.</p>
+</section>
+<div class="mz-accent"></div>
+<main class="mz-wrap">
+
+<h2 id="mz-history">Малко история</h2>
+<p>Yamazaki Mazak започва през <b>1919 г. в Нагоя, Япония</b>. Основателят Садакичи Ямазаки първо прави машини за тъкане на татами рогозки. През <b>1927 г.</b> фирмата започва да произвежда металорежещи машини — стругове и фрези. Марката <b>MAZAK</b> се появява през <b>1963 г.</b>, за да се произнася лесно извън Япония.</p>
+<p>Голямата им слава идва през <b>1981 г.</b> с <b>MAZATROL T1</b> — първото в света разговорно CNC управление за струг: операторът отговаря на въпроси на екрана, вместо да пише код. Същата година излиза и стругът <b>QUICK TURN 10</b> — дядото на нашия 250 MSY. Днес QUICK TURN е една от най-продаваните CNC стругови серии в света, а управлението се казва <b>MAZATROL SmoothG</b>.</p>
+<div class="mz-grid">
+<div class="mz-card"><b class="big">1919</b>Основана в Нагоя, Япония</div>
+<div class="mz-card"><b class="big">1963</b>Ражда се марката MAZAK</div>
+<div class="mz-card"><b class="big">1981</b>MAZATROL T1 и първият QUICK TURN</div>
+<div class="mz-card"><b class="big">Днес</b>QUICK TURN 250 MSY със SmoothG</div>
+</div>
+
+<h2 id="mz-machine">Машината: какво значи 250 MSY</h2>
+<p>Името се чете като код. <b>250</b> е размерният клас на машината. Буквите казват какво умее:</p>
+<div class="mz-grid">
+<div class="mz-card"><b class="big">M</b><b>Milling — фрезоване.</b> Револверната глава има въртящи се инструменти: свредла и фрези. Детайлът спира и се позиционира по C-ос, инструментът върти.</div>
+<div class="mz-card"><b class="big">S</b><b>Second spindle — втори шпиндел.</b> Втори патронник отдясно хваща детайла, първият го пуска и машината довършва задната страна без човек да го обръща.</div>
+<div class="mz-card"><b class="big">Y</b><b>Y-ос.</b> Инструментът се мести и нагоре-надолу спрямо центъра: дупки извън центъра, канали и плоски повърхности на вала.</div>
+</div>
+<table class="mz-table">
+<tr><th>QUICK TURN 250MSY</th><th>Стойност</th></tr>
+<tr><td>Патронник</td><td>10 цола (около Ø254 mm)</td></tr>
+<tr><td>Макс. диаметър на обработка</td><td>Ø350 mm (13.8″)</td></tr>
+<tr><td>Макс. дължина на обработка</td><td>540 mm или 924 mm според версията (21.27″ / 36.38″)</td></tr>
+<tr><td>Шпиндел</td><td>18.5 kW (25 HP), вграден мотор — без ремъци и зъбни колела</td></tr>
+<tr><td>Инструменти</td><td>Револверна глава, държачи 25 mm, разстъргващи пръти Ø40</td></tr>
+<tr><td>Управление</td><td>MAZATROL SmoothG — разговорно програмиране и G-код</td></tr>
+</table>
+<p>Шпинделът е с вграден мотор: няма ремъци, няма вибрации от тях, детайлът става по-кръгъл и повърхнината по-гладка. Вторият шпиндел позиционира по C-ос с точност до 0,0001°. Направляващите са линейни ролкови — бързи и корави.</p>
+
+<h3>Галерия от официалната страница</h3>
+<div class="mz-gal">
+<figure><img loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--3463b734-0baf-4bed-b33e-b1fd48b7f625/qt-spindle.jpg?preferwebp=true&quality=85&width=1200" alt="Шпиндел"><figcaption>Шпинделът с вграден мотор</figcaption></figure>
+<figure><img loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--8af3e07b-23d1-4057-8979-414a1b44ed9e/qt-secondspindle2.jpg?preferwebp=true&quality=85&width=1200" alt="Втори шпиндел"><figcaption>Вторият шпиндел (S) — хваща и довършва отзад</figcaption></figure>
+<figure><img loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--ff53362d-3b60-4575-832b-47312aaf0140/qt-yaxis-machining.jpg?preferwebp=true&quality=85&width=1200" alt="Y-ос"><figcaption>Обработка по Y-ос</figcaption></figure>
+<figure><img loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--c668d581-467e-4cf3-b93e-8814c368a8ec/qt-smoothmill-drive.jpg?preferwebp=true&quality=85&width=1200" alt="Револверна глава"><figcaption>Револверната глава с въртящи се инструменти (M)</figcaption></figure>
+<figure><img loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--f2585f65-4e0d-458d-81ce-b58ea7ac321c/mazatrol-smoothg.jpg?preferwebp=true&quality=85&width=1200" alt="MAZATROL SmoothG"><figcaption>Пултът MAZATROL SmoothG</figcaption></figure>
+<figure><img loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]}" src="https://www.mazak.com/adobe/dynamicmedia/deliver/dm-aid--46171f36-1912-403e-bb73-3e56a1b04b99/qt-tailstock.jpg?preferwebp=true&quality=85&width=1200" alt="NC задно седло"><figcaption>NC задно седло</figcaption></figure>
+</div>
+<p class="mz-credit">Всички снимки: mazak.com, страница QUICK TURN. Показват се чрез линк към официалния сайт, не са копирани при нас.</p>
+
+<h2 id="mz-gcode">G-код ръководство за начинаещи</h2>
+<h3>1. Какво е G-код, с прости думи</h3>
+<p>На ръчния струг ти въртиш ръчките. На CNC струга пишеш <b>програма</b>: списък от команди, ред по ред. Машината ги изпълнява една след друга, точно и без да се уморява. Всяка команда е буква и число: <b>G</b> казва <i>как да се движи</i> инструментът, <b>M</b> включва и изключва неща по машината (шпиндел, охлаждане), а <b>X</b> и <b>Z</b> казват <i>къде</i> да отиде.</p>
+<p>Представи си рецепта: „вземи нож №1, завърти детайла с 1200 оборота, отиди тук, режи дотам, спри охлаждането, край“. Точно това е програмата.</p>
+
+<h3>2. Координатите: X е диаметър, Z е дължина</h3>
+<ul>
+<li><b>Z</b> — по оста на детайла. Обикновено <b>Z0 е челото</b> на детайла, а минусите са навътре в материала: Z-40 значи 40 mm от челото към патронника.</li>
+<li><b>X</b> — диаметърът. На струг X се пише като <b>диаметър</b>, не радиус: X26 значи „режи до Ø26“, точно като на нашия симулатор.</li>
+<li><b>Y</b> — нагоре-надолу от центъра, само за фрезови операции на MSY.</li>
+<li><b>C</b> — ъгълът на завъртане на патронника, когато фрезоваме.</li>
+</ul>
+<div class="mz-note"><b>Най-честата грешка на начинаещия:</b> да забрави, че X е диаметър. Ако искаш да свалиш 1 mm от диаметъра, X се намалява с 1, а ножът реално се мести 0,5 mm към центъра.</div>
+
+<h3>3. Структура на програмата</h3>
+<p>Всяка програма има начало, тяло и край. Редът се нарича <b>блок</b>. Коментарите се пишат в скоби и машината ги пропуска — те са за човека.</p>
+<pre class="mz-code">O1001 (ZADACHA 1 - VAL)
+G21 G18 G40 G80 G99   <span class="c">(милиметри, равнина XZ, без компенсации, подаване mm/об)</span>
+G28 U0 W0             <span class="c">(връщане в домашна точка)</span>
+T0101                 <span class="c">(инструмент 1, коректор 1)</span>
+G97 S1200 M03         <span class="c">(1200 об/мин, шпиндел напред)</span>
+M08                   <span class="c">(охлаждане)</span>
+G00 X32 Z2            <span class="c">(бързо до безопасна точка)</span>
+... рязане ...
+M09                   <span class="c">(спри охлаждането)</span>
+M05                   <span class="c">(спри шпиндела)</span>
+G28 U0 W0
+M30                   <span class="c">(край на програмата)</span></pre>
+
+<h3>4. Основните G-кодове</h3>
+<table class="mz-table">
+<tr><th>Код</th><th>Какво прави</th><th>Пример</th></tr>
+<tr><td>G00</td><td>Бързо движение без рязане. Само в празно пространство!</td><td>G00 X32 Z2</td></tr>
+<tr><td>G01</td><td>Право рязане с подаване F</td><td>G01 Z-40 F0.2</td></tr>
+<tr><td>G02 / G03</td><td>Дъга по / обратно на часовника, радиус R</td><td>G02 X20 Z-15 R5</td></tr>
+<tr><td>G28</td><td>Връщане в домашна точка на машината</td><td>G28 U0 W0</td></tr>
+<tr><td>G40/G41/G42</td><td>Компенсация на радиуса на върха: изкл / лява / дясна</td><td>G42</td></tr>
+<tr><td>G50</td><td>Ограничение на оборотите при постоянна скорост</td><td>G50 S2500</td></tr>
+<tr><td>G54</td><td>Работна координатна система (къде е Z0)</td><td>G54</td></tr>
+<tr><td>G70</td><td>Чистов цикъл — минава по готовия контур</td><td>G70 P10 Q20</td></tr>
+<tr><td>G71</td><td>Груб цикъл — сваля материала на проходи сам</td><td>G71 U2 R0.5</td></tr>
+<tr><td>G72</td><td>Груб цикъл на челото</td><td>G72 W2 R0.5</td></tr>
+<tr><td>G73</td><td>Цикъл по форма — за отливки и заготовки с форма</td><td>G73 U2 W2 R3</td></tr>
+<tr><td>G74</td><td>Дълбоко пробиване на челото с изтегляне</td><td>G74 R1</td></tr>
+<tr><td>G75</td><td>Канал / отрязване с прекъсване</td><td>G75 R1</td></tr>
+<tr><td>G76</td><td>Цикъл за резба</td><td>G76 P010060 Q50 R0.05</td></tr>
+<tr><td>G83</td><td>Пробиване с въртящ се инструмент, с изтегляне</td><td>G83 Z-20 R2 Q5 F0.1</td></tr>
+<tr><td>G96 / G97</td><td>Постоянна скорост на рязане / постоянни обороти</td><td>G96 S200</td></tr>
+<tr><td>G98 / G99</td><td>Подаване mm/мин / mm за оборот</td><td>G99</td></tr>
+</table>
+
+<h3>5. Основните M-кодове</h3>
+<table class="mz-table">
+<tr><th>Код</th><th>Какво прави</th></tr>
+<tr><td>M00</td><td>Спри и чакай човек да натисне старт</td></tr>
+<tr><td>M01</td><td>Спри само ако е включен бутонът за изборно спиране</td></tr>
+<tr><td>M03 / M04</td><td>Шпиндел напред / назад</td></tr>
+<tr><td>M05</td><td>Спри шпиндела</td></tr>
+<tr><td>M08 / M09</td><td>Охлаждане вкл / изкл</td></tr>
+<tr><td>M30</td><td>Край на програмата, върни се в началото</td></tr>
+<tr><td>M98 / M99</td><td>Извикай подпрограма / върни се от подпрограма</td></tr>
+</table>
+<p class="mz-credit">Внимание: част от M-кодовете са специфични за всяка машина и конфигурация (втори шпиндел, въртящи се инструменти, предаване на детайл). Точните кодове за конкретен Mazak се проверяват в ръководството на машината — тук учим принципа.</p>
+
+<h3>6. Скорост и подаване: S и F</h3>
+<ul>
+<li><b>G97 S1200</b> — постоянни 1200 об/мин. Просто и предвидимо, добро за начало и за резби.</li>
+<li><b>G96 S200</b> — постоянна скорост на рязане 200 m/min: колкото по-малък става диаметърът, толкова по-бързо върти машината сама. Винаги с <b>G50 S2500</b> ограничение, иначе при X близо до 0 оборотите хвръкват.</li>
+<li><b>F0.2</b> при G99 — подаване 0,2 mm за един оборот, точно както на ръчния струг.</li>
+</ul>
+<p>Формулата от лекциите важи и тук: <b>V = π × D × n / 1000</b>. За Ø30 и 1200 об/мин: V ≈ 113 m/min. За алуминий може много повече, за стомана по-малко — режимите са същите като на С11МТ, само машината ги държи сама.</p>
+
+<h3>7. Първа програма, ред по ред</h3>
+<p>Задача: алуминиев прът Ø30, да се направи Ø26 на дължина 40 mm — същата като Задача 1 на ръчните стругове.</p>
+<pre class="mz-code">O1001 (VAL D26)
+G21 G18 G40 G80 G99
+G28 U0 W0
+T0101                 <span class="c">(груб нож)</span>
+G50 S2500
+G96 S250 M03          <span class="c">(постоянна скорост 250 m/min)</span>
+M08
+G00 X32 Z2            <span class="c">(безопасна точка пред детайла)</span>
+G01 Z0 F0.25          <span class="c">(челно до Z0)</span>
+G00 X28.4             <span class="c">(първи груб проход: Ø28.4)</span>
+G01 Z-40 F0.25        <span class="c">(режи до 40 mm)</span>
+G00 X32 Z2            <span class="c">(излез навън и назад)</span>
+G00 X26.4             <span class="c">(втори груб: Ø26.4)</span>
+G01 Z-40 F0.25
+G00 X32 Z2
+T0202                 <span class="c">(чистов нож)</span>
+G00 X26 Z2
+G01 Z-40 F0.08        <span class="c">(чист проход до Ø26, бавно подаване)</span>
+G00 X32 Z2
+M09
+M05
+G28 U0 W0
+M30</pre>
+<p>Виждаш ли? Това са същите проходи като с ръчката: грубо, грубо, чисто. Само че тук ги пишеш веднъж и машината ги повтаря еднакво всеки път.</p>
+
+<h3>8. Цикли: машината смята проходите сама</h3>
+<p>Вместо да пишеш всеки груб проход, описваш <b>готовия контур</b> и цикълът <b>G71</b> сваля материала на стъпки:</p>
+<pre class="mz-code">G71 U2 R0.5           <span class="c">(дълбочина 2 mm на проход, отдръпване 0.5)</span>
+G71 P10 Q20 U0.4 W0.1 F0.25
+                      <span class="c">(контур от ред N10 до N20, остави 0.4 за чисто)</span>
+N10 G00 X20
+G01 Z-20
+G01 X30 Z-35
+G01 Z-60
+N20 G01 X34
+G70 P10 Q20 F0.08     <span class="c">(чистов проход по същия контур)</span></pre>
+<p>За резба е <b>G76</b>: казваш стъпка, дълбочина и крайна точка, машината прави всички проходи с намаляваща дълбочина. За канал и отрязване — <b>G75</b>. За дълбока дупка — <b>G74</b> или <b>G83</b> с изтегляне, за да излиза стружката.</p>
+
+<h3>9. MAZATROL срещу G-код</h3>
+<div class="mz-grid">
+<div class="mz-card"><b>MAZATROL (разговорно)</b><p>Отговаряш на въпроси: материал, форма, размери. Машината сама съставя програмата и показва 3D модела на детайла. Бързо за единични детайли и за начинаещи.</p></div>
+<div class="mz-card"><b>G-код (ISO)</b><p>Пишеш всяка команда сам. Пълен контрол, преносимо между машини, идва и от CAD/CAM програма. Това учим тук, защото се разбира как мисли машината.</p></div>
+</div>
+<p>SmoothG умее и двете. В нашата игра ще караме G-код ред по ред, с обяснение до всеки ред — като MAZATROL, но ти виждаш кода.</p>
+
+<h3>10. Инструменти и коректори</h3>
+<ul>
+<li><b>T0101</b> — инструмент 1 с коректор 1. Първите две цифри са мястото в револверната глава, вторите — таблицата с измерената дължина на ножа.</li>
+<li>Всеки нож се <b>измерва</b> преди работа: машината трябва да знае къде точно е върхът му, иначе X26 няма да е Ø26.</li>
+<li>Работната нула <b>G54</b> казва къде е челото на детайла (Z0). Грешна нула = счупен нож.</li>
+</ul>
+
+<h3>11. Безопасност и първа проверка</h3>
+<div class="mz-note"><b>Златно правило:</b> нова програма никога не се пуска направо на пълен ход. Първо симулация на екрана, после сух ход над детайла, после първи детайл с ръка на бутона за спиране на подаването.</div>
+<ul>
+<li>Провери: правилна заготовка, стегнат патронник, правилни инструменти в главата.</li>
+<li>G00 само в празно пространство — бързото движение не спира пред детайла.</li>
+<li>При G96 винаги G50 ограничение на оборотите.</li>
+<li>Първият проход винаги с намалено подаване (override) и гледане на разстоянията.</li>
+<li>Вратата затворена, очилата на очите — CNC не прощава повече от ръчния струг, просто е по-бърз.</li>
+</ul>
+<h3>12. Чести грешки</h3>
+<ul>
+<li>X като радиус вместо диаметър — детайлът излиза двойно по-малък или ножът влиза в патронника.</li>
+<li>Забравен минус на Z — ножът тръгва навън вместо навътре.</li>
+<li>F без десетична точка там, където трябва: F0.2 е подаване, F2 е десет пъти повече.</li>
+<li>Смяна на инструмент твърде близо до детайла — главата се върти и удря.</li>
+<li>Липсващ M30 — програмата не се връща в началото.</li>
+</ul>
+
+<h2 id="mz-tasks">Задачи по G-код</h2>
+<p>Задачите са подредени от лесна към трудна, като на ръчните стругове. За всяка: чертеж, заготовка, изискване и подсказка. Решението е скрито — първо опитай сам.</p>
+
+<div class="mz-task"><span class="mz-lvl">ЗАДАЧА G1 · ЛЕСНА</span><h3>Вал Ø26 × 40</h3>
+<svg viewBox="0 0 560 150"><rect x="60" y="45" width="400" height="60" fill="#cfd8dc" stroke="#343a40"/><rect x="460" y="35" width="60" height="80" fill="#90a4ae" stroke="#343a40"/><line x1="60" y1="125" x2="460" y2="125" stroke="#f26a00"/><text x="235" y="142" font-size="15">40 mm</text><text x="70" y="38" font-size="15">Ø26 ±0.05</text><text x="462" y="30" font-size="13">патронник</text></svg>
+<p><b>Заготовка:</b> алуминий Ø30 × 70. <b>Изискване:</b> Ø26 ±0.05 на 40 mm, Ra ≤ 1.6.</p>
+<p><b>Подсказка:</b> същата като Задача 1. Грубо до Ø26.4, чисто с F0.08. Виж примерната програма по-горе и я промени сам.</p>
+<details><summary>Решение (план)</summary><p>T01 груб: Ø28.4 и Ø26.4 с F0.25. T02 чистов: X26, F0.08, охлаждане. Проверка: G50, M08/M09, M30.</p></details></div>
+
+<div class="mz-task"><span class="mz-lvl">ЗАДАЧА G2 · ЛЕСНА</span><h3>Стъпаловиден вал</h3>
+<svg viewBox="0 0 560 150"><rect x="60" y="55" width="180" height="40" fill="#cfd8dc" stroke="#343a40"/><rect x="240" y="40" width="220" height="70" fill="#b0bec5" stroke="#343a40"/><rect x="460" y="35" width="60" height="80" fill="#90a4ae" stroke="#343a40"/><text x="70" y="48" font-size="15">Ø34 · 0–30 mm</text><text x="250" y="33" font-size="15">Ø37 · 30–60 mm</text></svg>
+<p><b>Заготовка:</b> стомана Ø40 × 80. <b>Изискване:</b> Ø34 ±0.05 до 30 mm, Ø37 ±0.05 до 60 mm, Ra ≤ 1.6.</p>
+<p><b>Подсказка:</b> опиши контура веднъж и ползвай G71 за грубо + G70 за чисто.</p>
+<details><summary>Решение (план)</summary><p>Контур N10–N20: X34 Z-30, X37, Z-60. G71 U1.5, после G70 F0.08.</p></details></div>
+
+<div class="mz-task"><span class="mz-lvl">ЗАДАЧА G3 · СРЕДНА</span><h3>Конус и фаска</h3>
+<svg viewBox="0 0 560 150"><polygon points="60,60 240,45 460,45 460,105 240,105 60,90" fill="#cfd8dc" stroke="#343a40"/><text x="70" y="40" font-size="15">Ø20 → Ø30 конус 25 mm</text><text x="330" y="38" font-size="15">Ø30 · фаска 1×45°</text></svg>
+<p><b>Заготовка:</b> алуминий Ø32 × 70. <b>Изискване:</b> конус от Ø20 до Ø30 на 25 mm, после Ø30 до 55 mm, фаска 1×45° на челото.</p>
+<p><b>Подсказка:</b> конусът е просто G01 с едновременно движение по X и Z. Фаската също.</p>
+<details><summary>Решение (план)</summary><p>G01 X22 Z0 F0.1 (фаска начало), X20 Z-1, после G01 X30 Z-26, G01 Z-55.</p></details></div>
+
+<div class="mz-task"><span class="mz-lvl">ЗАДАЧА G4 · СРЕДНА</span><h3>Канал и отрязване</h3>
+<svg viewBox="0 0 560 150"><rect x="60" y="45" width="400" height="60" fill="#cfd8dc" stroke="#343a40"/><rect x="300" y="45" width="28" height="22" fill="#fff" stroke="#343a40"/><rect x="300" y="83" width="28" height="22" fill="#fff" stroke="#343a40"/><text x="250" y="38" font-size="15">канал Ø22, широк 4, на 35 mm</text></svg>
+<p><b>Заготовка:</b> месинг Ø28 × 80. <b>Изискване:</b> Ø26 на 55 mm, канал до Ø22 широк 4 mm, отрязване на 55 mm.</p>
+<p><b>Подсказка:</b> каналът и отрязването са с канален нож и G75. Оборотите свали преди отрязване.</p>
+<details><summary>Решение (план)</summary><p>T03 канален 3 mm: G75 до X22 на Z-35, после G75 до X-1 на Z-55 с G97 S800.</p></details></div>
+
+<div class="mz-task"><span class="mz-lvl">ЗАДАЧА G5 · ТРУДНА</span><h3>Резба M24 × 1.5</h3>
+<svg viewBox="0 0 560 150"><rect x="60" y="48" width="300" height="54" fill="#cfd8dc" stroke="#343a40"/><path d="M70 48 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10 l10 10 l10-10" fill="none" stroke="#f26a00"/><text x="70" y="40" font-size="15">M24×1.5 · дължина 30 mm</text></svg>
+<p><b>Заготовка:</b> стомана Ø26 × 70. <b>Изискване:</b> шийка Ø24 на 32 mm, резба M24×1.5 на 30 mm, канал за изход на резбата.</p>
+<p><b>Подсказка:</b> резба само с G97 постоянни обороти. Цикъл G76, стъпката е F1.5.</p>
+<details><summary>Решение (план)</summary><p>Шийка Ø23.9, фаска, G76 P010060 Q80 R0.03 / G76 X22.05 Z-30 P920 Q250 F1.5. Провери дълбочината по таблица за резба.</p></details></div>
+
+<div class="mz-task"><span class="mz-lvl">ЗАДАЧА G6 · ТРУДНА · MSY</span><h3>Дупка извън центъра с Y-ос</h3>
+<svg viewBox="0 0 560 170"><circle cx="180" cy="85" r="62" fill="#cfd8dc" stroke="#343a40"/><circle cx="180" cy="85" r="14" fill="#fff" stroke="#343a40"/><circle cx="180" cy="45" r="10" fill="#fff" stroke="#f26a00" stroke-width="3"/><text x="270" y="80" font-size="15">фланец Ø80, дупка Ø8 на 28 mm от центъра</text><text x="270" y="102" font-size="15">втора дупка на 180° (C-ос)</text></svg>
+<p><b>Заготовка:</b> алуминиев фланец Ø82 × 18. <b>Изискване:</b> челно до 15 mm, централна дупка Ø20, две дупки Ø8 на радиус 28 mm, една срещу друга.</p>
+<p><b>Подсказка:</b> тук работят M и Y: патронникът спира по C-ос, въртящото се свредло пробива с G83, после C180 и пак.</p>
+<details><summary>Решение (план)</summary><p>Струговане на фланеца, централна дупка, после въртящ инструмент: позициониране C0, Y28, G83 Z-16 R2 Q4 F0.08; C180 и повторение. Точните M-кодове за въртящ инструмент се вземат от ръководството на машината.</p></details></div>
+
+<div class="mz-ok"><b>Следваща стъпка:</b> 3D моделът на Mazak-а се прави отделно. Като е готов, тези задачи ще се пускат в симулатора ред по ред, с обяснение до всеки ред.</div>
+<p class="mz-credit">Източници: официална страница QUICK TURN на Mazak (mazak.com) за спецификации и снимки; история на фирмата от mazak.com. Текстът тук е наш, написан за играта. G-код примерите са учебни, в общ ISO стил — преди работа на истинска машина се проверяват в ръководството ѝ.</p>
+</main>
+</div>
+
+<script>
+window.__mazak={show:function(){var p=document.getElementById('mazakPage');p.hidden=false;p.scrollTop=0;try{history.replaceState(null,'',location.pathname+location.search+'#/mazak');}catch(e){}},
+hide:function(){document.getElementById('mazakPage').hidden=true;}};
+document.getElementById('mzBack').addEventListener('click',function(){window.__mazak.hide();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')window.__mazak.hide();});
+if(location.hash==='#/mazak')window.__mazak.show();
+</script>
 </body>
 </html>
