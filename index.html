@@ -3869,14 +3869,14 @@ function chipBadge(label,kind){
 }
 window.__chipTest={get S(){return S},get WEAR(){return WEAR},spawnChips:(r,x,z)=>spawnChips(r,x,z),chipRegime};
 function spawnChips(rem,x,z){
-  S.chipAcc+=rem*(MAT[S.mat].curl?2.1:3.0); /* стружките изтичат и падат, не правят гнездо върху ножа (Еви) */
+  S.chipAcc+=rem*(MAT[S.mat].curl?0.5:0.75); /* много по-малко стружки: без гнездо около детайла (Еви) */ /* стружките изтичат и падат, не правят гнездо върху ножа (Еви) */
   const Vc=PI*2*x*Math.abs(S.rpm)/1000;S.chipT=chipTemp(Vc,S.op==='thread'?0.1:S.f);const col=chipCol(S.chipT);const reg=chipRegime(Vc);
   const inside=toolType()==='bore'||isTailOp();
-  const nk=Math.floor(S.chipAcc);if(nk>0&&R3)spawn3D(Math.min(nk,12),x,z);
+  const nk=Math.floor(S.chipAcc);if(nk>0&&R3)spawn3D(Math.min(nk,3),x,z);
   while(S.chipAcc>=1){
-    S.chipAcc-=1;if(S.chips.length>=260)continue;
+    S.chipAcc-=1;if(S.chips.length>=60)continue;
     S.chips.push({z:z+(inside?2:1),y:inside?-x+1:-x-1,vz:(inside?60:15)+Math.random()*35,vy:inside?0:-(15+Math.random()*45),
-      life:0,max:reg==='ribbon'?1.6+Math.random():0.9+Math.random()*0.8,rot:Math.random()*6,vr:(Math.random()-.5)*12,s:reg==='thick'?2.2+Math.random()*2:reg==='ribbon'?2.4+Math.random()*1.6:1.2+Math.random()*2.2,col,curl:reg==='thick'?false:MAT[S.mat].curl,reg});
+      life:0,max:reg==='ribbon'?0.7+Math.random()*0.4:0.5+Math.random()*0.4,rot:Math.random()*6,vr:(Math.random()-.5)*12,s:reg==='thick'?1.2+Math.random():reg==='ribbon'?1.3+Math.random()*0.8:0.8+Math.random()*1.1,col,curl:reg==='thick'?false:MAT[S.mat].curl,reg});
   }
 }
 function stepParticles(dt){
@@ -5568,11 +5568,11 @@ function spawn3D(n,x,z){
   const inside=toolType()==='bore'||isTailOp(),reg=CHIPREG.kind,curl=reg==='thick'?false:MAT[S.mat].curl;
   const css=chipCol(S.chipT);let col=CHIPC.get(css);if(!col){if(CHIPC.size>200)CHIPC.clear();CHIPC.set(css,col=new THREE.Color(css));}
   for(let k=0;k<n;k++){
-    if(R3.chips.length>=(GFX.low?90:200)) R3.chips.shift(); /* нисък таван: без гнездо върху ножа/лимба */
+    if(R3.chips.length>=(GFX.low?24:48)) R3.chips.shift(); /* нисък таван: без гнездо */ /* нисък таван: без гнездо върху ножа/лимба */
     const ribbon=reg==='ribbon';
-    R3.chips.push({p:new THREE.Vector3(z+(inside?2:1),inside?0:5,x+(inside?0:6)),age:0,restAge:0,
-      v:inside?new THREE.Vector3(220+Math.random()*200,-20-Math.random()*60,(Math.random()-.5)*50):new THREE.Vector3((Math.random()-.4)*90,ribbon?5+Math.random()*45:25+Math.random()*80,ribbon?210+Math.random()*130:300+Math.random()*220),
-      r:new THREE.Euler(Math.random()*6,Math.random()*6,Math.random()*6),w:new THREE.Vector3(Math.random()*14,Math.random()*14,Math.random()*14),rest:false,curl,col,reg,s:reg==='thick'?1.35+Math.random()*0.8:curl?0.72+Math.random()*0.62:1.05+Math.random()*0.9}); /* от върха напред и надолу, не фонтан нагоре */
+    R3.chips.push({p:new THREE.Vector3(z+(inside?2:1),inside?0:-2,x+(inside?0:10)),age:0,restAge:0,
+      v:inside?new THREE.Vector3(220+Math.random()*200,-60-Math.random()*80,(Math.random()-.5)*50):new THREE.Vector3((Math.random()-.4)*60,ribbon?-70-Math.random()*80:-40-Math.random()*70,ribbon?260+Math.random()*140:320+Math.random()*200),
+      r:new THREE.Euler(Math.random()*6,Math.random()*6,Math.random()*6),w:new THREE.Vector3(Math.random()*10,Math.random()*10,Math.random()*10),rest:false,curl,col,reg,s:reg==='thick'?0.9+Math.random()*0.5:curl?0.45+Math.random()*0.35:0.7+Math.random()*0.5}); /* надолу и напред, далеч от детайла */ /* от върха напред и надолу, не фонтан нагоре */
   }
 }
 const _tip=new THREE.Vector3(),_hit=new THREE.Vector3(),_dir=new THREE.Vector3(),_nz=new THREE.Vector3(),COOLPOOL=[];
@@ -5589,12 +5589,12 @@ function step3D(dt){
   let nc=0,nb=0,moved=false;const D=R3.dummy,CH=R3.chips;
   if(CH!==chipArr||CH.length!==chipN||CH[0]!==chip0){chipArr=CH;chipN=CH.length;chip0=CH[0];moved=true;}
   for(let i=CH.length-1;i>=0;i--){const c=CH[i];c.age=(c.age||0)+dt;if(c.rest)c.restAge=(c.restAge||0)+dt;
-    if(c.age>2.4||c.restAge>1.1){CH.splice(i,1);moved=true;continue;} /* паднала стружка изчезва, не се трупа */
+    if(c.age>1.15||c.restAge>0.3){CH.splice(i,1);moved=true;continue;} /* кратък живот, без трупане */ /* паднала стружка изчезва, не се трупа */
     if(!c.rest||!c.m){
       if(!c.rest){c.v.y+=g*dt;c.v.multiplyScalar(Math.max(0,1-0.55*dt));c.p.addScaledVector(c.v,dt);c.r.x+=c.w.x*dt;c.r.y+=c.w.y*dt;
         if(c.p.y<floorY&&c.p.x>-35&&c.p.x<465&&c.p.z>-195&&c.p.z<235){c.p.y=floorY;c.rest=true;}
         else if(c.p.y<-990){c.p.y=-990;c.rest=true;}}
-      D.position.copy(c.p);D.rotation.copy(c.r);if(c.reg==='ribbon')D.scale.set(c.s*1.9,c.s*0.45,c.s*0.45);else if(c.reg==='thick')D.scale.set(c.s,c.s*0.75,c.s);else D.scale.setScalar(c.s);D.updateMatrix();
+      D.position.copy(c.p);D.rotation.copy(c.r);if(c.reg==='ribbon')D.scale.set(c.s*1.15,c.s*0.4,c.s*0.4);else if(c.reg==='thick')D.scale.set(c.s,c.s*0.75,c.s);else D.scale.setScalar(c.s);D.updateMatrix();
       (c.m||(c.m=new THREE.Matrix4())).copy(D.matrix);moved=true;}
   }
   if(moved){
@@ -6808,13 +6808,13 @@ const curlGeo=(pts,turns,r=2.4)=>new THREE.TubeGeometry(new CurlPath(new THREE.C
 function syncNest(){
   if(!R3.nestG){R3.nestG=new THREE.Group();R3.scene.add(R3.nestG);setIA(R3.nestG,'nest','長切屑','點一下：清切屑（要先停主軸）');}
   const G=R3.nestG;G.visible=nestOn();if(!G.visible){R3.nestKey='';return;}
-  const n=Math.min(6,1+Math.floor(NEST.len/15)),key=n+'|'+GFX.low;
+  const n=Math.min(2,1+Math.floor(NEST.len/30)),key=n+'|'+GFX.low; /* само подсказка, не гнездо около детайла (Еви) */
   if(R3.nestKey!==key){R3.nestKey=key;G.children.forEach(o=>o.geometry.dispose());G.clear();
-    const R=10+n*4;let s=n*17;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647-0.5;};
-    for(let k=0;k<n;k++){const pts=[];for(let i=0;i<9;i++)pts.push(new THREE.Vector3(rnd()*2.4*R,rnd()*1.7*R,rnd()*1.7*R));
-      if(k%2===0)pts.push(new THREE.Vector3(rnd()*R,-R*1.8,R*0.6),new THREE.Vector3(rnd()*R*2,-R*3-12*n,R*0.8));   // 垂下來的一段
-      const m=new THREE.Mesh(curlGeo(pts,42),R3.chipMat);m.castShadow=true;G.add(m);}}
-  G.position.set(S.tz+10,8,S.tx+8);G.rotation.x=Math.abs(S.rpm)>20?Math.sin(S.angle*3)*0.25:0;   // 被工件帶著抖動
+    const R=6+n*2;let s=n*17;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647-0.5;};
+    for(let k=0;k<n;k++){const pts=[];for(let i=0;i<6;i++)pts.push(new THREE.Vector3(rnd()*1.6*R,-i*R*0.55,rnd()*R));
+      pts.push(new THREE.Vector3(rnd()*R,-R*3.4,R*0.5),new THREE.Vector3(rnd()*R,-R*4.6,R*0.7)); /* виси надолу, далеч от детайла */   // 垂下來的一段
+      const m=new THREE.Mesh(curlGeo(pts,18),R3.chipMat);m.castShadow=true;G.add(m);}}
+  G.position.set(S.tz+6,-8,S.tx+20);G.rotation.x=0; /* под и пред ножа, не около детайла */   // 被工件帶著抖動
 }
 /* 事故用：長切屑在半徑 R、位置 x 處纏在工件上（len = 纏繞寬度的概略值） */
 function chipCoil(R,x,len){
@@ -12460,5 +12460,228 @@ initTour();initCalc();initCaliper();initMissing();initFine();initToolsCatalog();
   window.__nav={current:current,show:show,exit:exitGame};
 })();
 </script>
+
+<style id="menus-paper-redesign">
+/* ===== Общ хартиен стил за всички менюта (Еви) ===== */
+:root{--pp:#f4f1e4;--pp2:#f7f4ea;--pink2:#23262b;--pmut:#4c5157;
+ --pline:#9aa3a8;--pgrn:#2f6b55;--pgrn2:#e3efe6;--pamb:#9a6400;--pred:#b00020}
+.drawer,.modal .mbox,.pop,.toolspanel,.finebar,.calbar,.tour-card,
+#taskPage .draw-box,#drawPage .draw-box,#orderPage .draw-box,#machinePick .pick-box,
+#theoryPage .theory-box,#historyPage .theory-box,.card{
+ color:var(--pink2)!important;font-family:'KremType','PT Mono',ui-monospace,monospace!important;
+ background-color:var(--pp)!important;border:1px solid var(--pline)!important;border-radius:4px!important;
+ background-image:linear-gradient(rgba(90,120,140,.16) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(90,120,140,.16) 1px,transparent 1px),
+  linear-gradient(rgba(90,120,140,.30) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(90,120,140,.30) 1px,transparent 1px)!important;
+ background-size:10px 10px,10px 10px,50px 50px,50px 50px!important}
+/* чекмедже + табове */
+.drawer .dtabs{background:transparent!important;border-bottom:1px solid var(--pline)}
+.drawer .dtabs button{font-family:inherit!important;font-size:12.5px!important;color:var(--pmut)!important;
+ background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;
+ padding:6px 8px!important;border-radius:0!important}
+.drawer .dtabs button.on{color:var(--pink2)!important;font-weight:700;border-bottom-color:var(--pgrn)!important;background:var(--pgrn2)!important}
+.drawer .dtabs .dclose{color:var(--pink2)!important}
+.dpane{color:var(--pink2)!important;font-size:13px;line-height:1.45}
+.dpane h2,.dpane h3,.mbox h2,.toolspanel h2,.toolspanel h3,.card h2,.card h3{
+ font-family:inherit!important;font-size:14px!important;color:var(--pink2)!important;
+ margin:12px 0 6px!important;letter-spacing:.02em}
+.dpane h3:first-child,.mbox h2:first-child{margin-top:2px!important}
+.dpane .sub,.dpane .hint,.mbox .hint,.mbox label,.card .sub{color:var(--pmut)!important;font-size:12.5px!important;line-height:1.45}
+/* малки бутони само където трябват */
+.drawer .btn,.drawer .tb,.mbox .btn,.toolspanel button,.finebar button,.calbar button,.pop button,
+.card .btn,.tour-card button,#taskPage .sp-btn,#drawPage .sp-btn,#orderPage .sp-btn,#machinePick .sp-btn,
+#theoryPage .sp-btn,#historyPage .sp-btn,.draw-start,.history-actions .sp-btn{
+ font-family:inherit!important;font-size:12.5px!important;color:var(--pink2)!important;
+ background:var(--pp2)!important;border:1px solid var(--pline)!important;border-radius:3px!important;
+ padding:4px 9px!important;min-height:0!important;box-shadow:none!important;text-align:left}
+.drawer .btn:hover,.drawer .tb:hover,.mbox .btn:hover,.toolspanel button:hover,.pop button:hover,
+#taskPage .sp-btn:hover,#drawPage .sp-btn:hover,#orderPage .sp-btn:hover,#machinePick .sp-btn:hover{
+ background:var(--pgrn2)!important;border-color:var(--pgrn)!important}
+.drawer .btn.on,.drawer .tb.on,.toolspanel button.on,.pop button.on,.drawer .seg button.on{
+ background:var(--pgrn2)!important;border-color:var(--pgrn)!important;font-weight:700}
+.drawer .btn.primary,.mbox .btn.primary,.mbox .btn.big,.drawer .btn.big{
+ background:var(--pgrn)!important;color:#fff!important;border-color:var(--pgrn)!important;font-weight:700}
+.drawer .btn.danger,.mbox .btn.danger{color:var(--pred)!important;border-color:#d8a7a7!important;background:var(--pp2)!important}
+.drawer .tb .led{width:7px;height:7px}
+.drawer select,.mbox select,.drawer input,.mbox input,.finebar input,.card input,.card select{
+ font-family:inherit!important;font-size:12.5px!important;color:var(--pink2)!important;
+ background:var(--pp2)!important;border:1px solid var(--pline)!important;border-radius:3px!important;padding:3px 6px!important}
+.drawer input[type=range],.mbox input[type=range]{padding:0!important}
+/* по един ред: списъци вместо карти */
+.drawer .opgrid,.drawer .demogrid,.drawer .tgrid,.toolspanel .tools-grid,.drawer .row2{
+ display:flex!important;flex-direction:column!important;gap:0!important}
+.drawer .opgrid button,.drawer .demogrid button,.drawer .tgrid .tb,.drawer .tgrid .btn,
+.toolspanel .tool-card,.drawer .row2 .btn{
+ display:flex!important;align-items:baseline;gap:8px;width:100%;text-align:left;
+ background:transparent!important;border:0!important;border-bottom:1px dotted var(--pline)!important;
+ border-radius:0!important;padding:5px 2px!important;font-size:12.5px!important;color:var(--pink2)!important}
+.drawer .opgrid button.on,.drawer .demogrid button.on,.toolspanel .tool-card.on{
+ background:var(--pgrn2)!important;font-weight:700}
+.drawer .opgrid button small,.drawer .demogrid button small,.toolspanel .tool-card small{
+ color:var(--pmut)!important;font-size:11.5px!important;margin-left:auto;text-align:right}
+.toolspanel .tools-group{font-size:12.5px!important;font-weight:700;color:var(--pink2)!important;
+ margin:10px 0 2px!important;border-bottom:1px solid var(--pline);padding-bottom:2px}
+.toolspanel .tools-desc{color:var(--pmut)!important;font-size:12px!important}
+.toolspanel .tool-ico{display:none!important}
+.drawer label.f{display:flex!important;align-items:center;justify-content:space-between;gap:10px;
+ padding:4px 2px;border-bottom:1px dotted var(--pline);font-size:12.5px!important;color:var(--pink2)!important}
+.drawer label.f b{font-weight:400}
+.drawer label.f select{flex:0 1 55%}
+.drawer .mrow,.drawer .check li,.drawer .warnlist li,.mbox .tips li{
+ font-size:12.5px!important;color:var(--pink2)!important;padding:4px 2px!important;
+ border-bottom:1px dotted var(--pline);background:transparent!important;border-radius:0!important}
+.drawer .check{list-style:none;padding:0;margin:6px 0}
+.drawer .stockbox,.drawer .hint,.mbox .stockbox{background:transparent!important;border:0!important;padding:4px 2px!important}
+.drawer .seg{display:inline-flex!important;border:1px solid var(--pline);border-radius:3px;overflow:hidden}
+.drawer .seg button{font-family:inherit!important;font-size:12px!important;padding:3px 8px!important;
+ background:var(--pp2)!important;color:var(--pink2)!important;border:0!important;border-radius:0!important}
+.drawer .jog button{font-size:12px!important;padding:3px 8px!important;background:var(--pp2)!important;
+ color:var(--pink2)!important;border:1px solid var(--pline)!important;border-radius:3px!important}
+.drawer .dro{color:var(--pink2)!important;background:transparent!important;border:0!important;
+ border-bottom:1px dotted var(--pline);font-size:12.5px!important;padding:4px 2px!important}
+.drawer .log{font-family:inherit!important;font-size:12px!important;color:var(--pink2)!important;
+ background:transparent!important;border:0!important;line-height:1.5}
+.drawer .gallist{display:flex!important;flex-direction:column;gap:0}
+.drawer .galit{display:flex!important;align-items:center;gap:10px;padding:5px 2px!important;
+ border:0!important;border-bottom:1px dotted var(--pline);background:transparent!important;border-radius:0!important}
+.drawer .galit .gm b{font-size:12.5px!important;color:var(--pink2)!important}
+.drawer .galit .gm small{font-size:11.5px!important;color:var(--pmut)!important}
+.drawer .galempty{color:var(--pmut)!important;font-size:12.5px}
+/* Разчети */
+.dpane[data-pane="calc"] .calc-head b{font-size:13px!important;color:var(--pink2)!important}
+.dpane[data-pane="calc"] .calc-head span,.dpane[data-pane="calc"] .calc-mat{color:var(--pmut)!important;font-size:12px!important}
+.dpane[data-pane="calc"] table,.mbox table,.card table{font-size:12.5px!important;color:var(--pink2)!important;border-collapse:collapse;width:100%}
+.dpane[data-pane="calc"] td,.mbox td,.mbox th,.card td,.card th{
+ padding:4px 6px!important;border:0!important;border-bottom:1px dotted var(--pline)!important;background:transparent!important;text-align:left}
+.dpane[data-pane="calc"] .calc-v span{color:var(--pmut)!important}
+.dpane[data-pane="calc"] .calc-est,.dpane[data-pane="calc"] .calc-empty{color:var(--pink2)!important;font-size:12.5px!important;background:transparent!important;border:0!important}
+.dpane[data-pane="calc"] .calc-proto{font-size:12.5px!important;color:var(--pink2)!important}
+.dpane[data-pane="calc"] .calc-bar{height:6px;background:#ddd6c2!important;border-radius:2px}
+.dpane[data-pane="calc"] .calc-bar i{background:var(--pgrn)!important}
+/* майсторски функции */
+.mf .mfsec{border:0!important;border-bottom:1px dotted var(--pline);padding:6px 2px!important;background:transparent!important}
+.mf .mfsec h3{font-size:13px!important;margin:4px 0!important}
+.mf .mfout{font-size:12.5px!important;color:var(--pmut)!important;line-height:1.45}
+.mf .mfrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 0}
+.mf .mfbar{height:6px;background:#ddd6c2!important;border-radius:2px}
+.mf .mfbar i{background:var(--pgrn)!important}
+/* резултати / оценяване */
+.mbox .master{display:flex;gap:10px;align-items:center;padding:6px 2px!important;margin:4px 0!important;
+ border:0!important;border-bottom:1px dotted var(--pline);background:transparent!important;border-radius:0!important}
+.mbox .master .msay b{font-size:11.5px!important;color:var(--pmut)!important}
+.mbox .master .msay p{font-size:13px!important;color:var(--pink2)!important;line-height:1.45}
+.mbox .gscore{font-size:26px!important;color:var(--pgrn)!important;font-weight:700}
+.mbox .gof,.mbox .glab{font-size:12.5px!important;color:var(--pmut)!important}
+.mbox .gsum{display:flex!important;flex-direction:column;gap:0}
+.mbox .gsum>div{display:flex;justify-content:space-between;gap:10px;padding:4px 2px!important;
+ border:0!important;border-bottom:1px dotted var(--pline);background:transparent!important;
+ font-size:12.5px!important;color:var(--pink2)!important;border-radius:0!important}
+.mbox .gtop{font-size:12.5px!important;color:var(--pink2)!important}
+.mbox .gtop li{padding:3px 2px;border-bottom:1px dotted var(--pline)}
+.mbox .gtop li small{color:var(--pmut)!important}
+.mbox .tasktb td,.mbox .gtb td{font-size:12.5px!important}
+.mbox .vk{font-weight:700}
+.mbox .gmeta{font-size:12px!important;color:var(--pmut)!important}
+.mbox .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mbox .presets{display:flex;gap:6px;flex-wrap:wrap}
+.mbox .presets button{font-family:inherit!important;font-size:12px!important;padding:3px 8px!important;
+ background:var(--pp2)!important;color:var(--pink2)!important;border:1px solid var(--pline)!important;border-radius:3px!important}
+.mbox .ppe label{display:flex;gap:8px;align-items:baseline;padding:5px 2px!important;
+ border:0!important;border-bottom:1px dotted var(--pline);background:transparent!important;font-size:12.5px!important;color:var(--pink2)!important}
+.mbox .ppe small{color:var(--pmut)!important}
+.mbox .acc-msg,.mbox .acc p{font-size:12.5px!important;color:var(--pink2)!important}
+/* страници: задачи / поръчки / чертежи / избор на струг */
+#taskPage .sp-btn,#drawPage .sp-btn,#orderPage .sp-btn,#machinePick .sp-btn{
+ display:flex!important;align-items:baseline;gap:10px;width:100%;text-align:left;
+ background:transparent!important;border:0!important;border-bottom:1px dotted var(--pline)!important;
+ border-radius:0!important;padding:6px 2px!important;font-size:13px!important;color:var(--pink2)!important}
+#taskPage .sp-btn small,#drawPage .sp-btn small,#orderPage .sp-btn small,#machinePick .sp-btn small{
+ color:var(--pmut)!important;font-size:11.5px!important;margin-left:auto;text-align:right}
+.draw-card{border:0!important;border-bottom:1px dotted var(--pline);background:transparent!important;
+ border-radius:0!important;padding:8px 2px!important}
+.draw-card h3{font-size:13.5px!important;color:var(--pink2)!important;margin:4px 0!important}
+.draw-card p,.draw-note,.order-note,.pick-task{font-size:12.5px!important;color:var(--pmut)!important;line-height:1.45}
+.draw-dims td{font-size:12.5px!important;color:var(--pink2)!important;padding:3px 6px!important;
+ border:0!important;border-bottom:1px dotted var(--pline)}
+.order-section{font-size:13px!important;color:var(--pink2)!important;border-bottom:1px solid var(--pline);
+ padding:8px 2px 3px!important;margin-top:10px}
+.order-section small{color:var(--pmut)!important;font-size:11.5px!important}
+.order-best{font-size:12px!important;color:var(--pgrn)!important}
+.draw-head h2,#taskPage h2,#orderPage h2,#machinePick h2{font-size:15px!important;color:var(--pink2)!important}
+#taskPage .draw-start,#drawPage .draw-start,#orderPage .draw-start,.history-go{
+ display:inline-block!important;width:auto!important;background:var(--pgrn)!important;color:#fff!important;
+ border:1px solid var(--pgrn)!important;border-radius:3px!important;padding:5px 14px!important;
+ font-size:12.5px!important;font-weight:700;text-align:center;margin:6px 0}
+/* фино X/Z, шублер, микрометър, изскачащо меню */
+.finebar{font-size:12.5px!important;padding:8px 10px!important}
+.finebar .fine-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 0;border-bottom:1px dotted var(--pline)}
+.finebar .fine-row b{font-size:12.5px!important;color:var(--pink2)!important}
+.finebar .fine-now{color:var(--pgrn)!important;font-weight:700}
+.finebar .fine-hint{color:var(--pmut)!important;font-size:11.5px!important;text-align:left}
+.finebar button.fine-go{background:var(--pgrn)!important;color:#fff!important;border-color:var(--pgrn)!important;font-weight:700}
+.calbar{font-size:12.5px!important;padding:8px 10px!important}
+.calbar .cal-out{color:var(--pink2)!important;font-weight:700;font-size:14px!important}
+.calbar .cal-pos{color:var(--pmut)!important;font-size:11.5px!important}
+.dialctl{background:var(--pp2)!important;color:var(--pink2)!important;border:1px solid var(--pline)!important;border-radius:3px!important}
+.dial-top button{font-family:inherit!important;font-size:11.5px!important;padding:2px 7px!important;
+ background:transparent!important;color:var(--pink2)!important;border:1px solid var(--pline)!important;border-radius:3px!important}
+.dial-top button.on{background:var(--pgrn2)!important;font-weight:700}
+.dial-val{color:var(--pink2)!important;font-weight:700}
+.dial-hint{color:var(--pmut)!important;font-size:11.5px!important}
+.pop{padding:6px 8px!important;min-width:180px}
+.pop .pt{font-size:12px!important;font-weight:700;color:var(--pink2)!important;border-bottom:1px solid var(--pline);padding:3px 2px}
+.pop button{display:flex!important;width:100%;text-align:left;background:transparent!important;border:0!important;
+ border-bottom:1px dotted var(--pline)!important;border-radius:0!important;padding:5px 2px!important;font-size:12.5px!important}
+.tour-card{font-size:12.5px!important}
+.tour-card p{color:var(--pink2)!important;line-height:1.45}
+.tour-hd b{color:var(--pink2)!important;font-size:13px!important}
+.tour-hd span{color:var(--pmut)!important;font-size:11.5px!important}
+/* уроци в чекмеджето */
+.drawer .lsn-card{display:flex!important;align-items:baseline;gap:10px;width:100%;text-align:left;
+ background:transparent!important;border:0!important;border-bottom:1px dotted var(--pline)!important;
+ border-radius:0!important;padding:5px 2px!important;font-size:12.5px!important;color:var(--pink2)!important}
+.drawer .lsn-card small{color:var(--pmut)!important;font-size:11.5px!important}
+.drawer .lsn-no{color:var(--pgrn)!important;font-weight:700}
+.drawer .lsn-step{border:0!important;border-bottom:1px dotted var(--pline);background:transparent!important;padding:6px 2px!important}
+.drawer .lsn-step p,.drawer .lsn-why p{font-size:12.5px!important;color:var(--pink2)!important;line-height:1.45}
+.drawer .lsn-bar{height:6px;background:#ddd6c2!important}
+.drawer .lsn-bar i{background:var(--pgrn)!important}
+/* тъмна тема: хартията остава светла, както лекциите */
+html[data-theme="dark"] .drawer,html[data-theme="dark"] .modal .mbox,html[data-theme="dark"] .pop,
+html[data-theme="dark"] .toolspanel,html[data-theme="dark"] .finebar,html[data-theme="dark"] .calbar,
+html[data-theme="dark"] .card{color:var(--pink2)!important;background-color:var(--pp)!important}
+html[data-theme="dark"] .drawer button,html[data-theme="dark"] .mbox button,
+html[data-theme="dark"] .drawer select,html[data-theme="dark"] .mbox select,
+html[data-theme="dark"] .drawer input,html[data-theme="dark"] .mbox input{color:var(--pink2)!important}
+/* белият текст от тъмната тема не се чете на хартия — графит навсякъде в менютата */
+.drawer *,.modal .mbox *,.pop *,.toolspanel *,.finebar *,.calbar *,.tour-card *,
+#taskPage .draw-box *,#drawPage .draw-box *,#orderPage .draw-box *,#machinePick .pick-box *,.card *{
+ color:var(--pink2)!important}
+.drawer .hint,.drawer .sub,.drawer small,.mbox small,.mbox .hint,.draw-note,.order-note,.pick-task,
+.toolspanel .tools-desc,.finebar .fine-hint,.calbar .cal-pos,.drawer .galit .gm small{color:var(--pmut)!important}
+.drawer .btn.primary,.mbox .btn.primary,#taskPage .draw-start,#drawPage .draw-start,#orderPage .draw-start,
+.history-go,.finebar button.fine-go,.mbox .btn.big,.drawer .btn.big{color:#fff!important}
+#machinePick .pick-box{gap:0!important}
+#machinePick .sp-btn{flex:0 0 auto!important}
+.drawer .btn.danger,.mbox .btn.danger{color:var(--pred)!important}
+.lecture-link{color:#14508c!important}
+.drawer .dtabs button{color:var(--pmut)!important}
+.drawer .dtabs button.on{color:var(--pink2)!important}
+#taskPage .sp-btn,#drawPage .sp-btn,#orderPage .sp-btn,#machinePick .sp-btn,
+.drawer .opgrid button,.drawer .demogrid button,.toolspanel .tool-card{
+ height:auto!important;min-height:0!important;line-height:1.35!important}
+.drawer .opgrid button small,.drawer .demogrid button small{flex:0 1 auto}
+.drawer .lv{background:var(--pgrn2)!important;color:var(--pink2)!important;border:1px solid var(--pline);border-radius:3px;padding:1px 6px}
+.drawer .tdraw{background:var(--pp2)!important;border:1px solid var(--pline)!important;border-radius:3px!important}
+.drawer table th{background:transparent!important}
+.drawer .tkbtns .big,.drawer .btn.big{color:#fff!important;background:var(--pgrn)!important}
+@media (max-width:760px){
+ .dpane,.mbox{font-size:12.5px}
+ .drawer .dtabs button{font-size:12px!important;padding:6px 6px!important}
+ .finebar,.calbar{width:96%!important}
+}
+</style>
+
 </body>
 </html>
