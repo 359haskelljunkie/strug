@@ -4748,10 +4748,10 @@ function buildWorkshop(scene,M){
   box(winG,frameM,-14,14,-338,338,-4,8);box(winG,frameM,-268,268,-14,14,-4,8);
   box(winG,woodM,-330,330,-405,-372,-10,70,4);           /* перваз */
   const potM=std('#b05a38',0,0.8),leafM=std('#3e7a4a',0,0.7);
-  cylY(detail,potM,-322,-250,44,-1590,-1040,18,34);
+  cylY(detail,potM,108,180,34,-1590,-1052,18,44);   /* саксия седнала на перваза (горна повърхност y=108) */
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;
     const leaf=addMesh(detail,new THREE.ConeGeometry(16,120,6),leafM,
-      -1590+Math.cos(a)*34,-190,-1040+Math.sin(a)*20);
+      -1590+Math.cos(a)*34,240,-1052+Math.sin(a)*20);
     leaf.rotation.set(Math.sin(a)*0.55,0,Math.cos(a)*0.55);}
 
   /* Табелка „Кремиковци“ ниско на стената, зад/над машината, върху бяла основа с рамка */
@@ -4838,10 +4838,10 @@ function buildWorkshop(scene,M){
   box(rWin,beamM,-13,13,-318,318,-6,10);box(rWin,beamM,-248,248,-13,13,-6,10);
   box(rWin,beamM,-248,248,150,172,-6,10);box(rWin,beamM,-248,248,-172,-150,-6,10);
   box(rWin,woodM,-310,310,-392,-356,-12,64,4);           /* перваз */
-  cylY(detail,potM,128,192,30,2448,108,16,24);              /* саксия на перваза */
+  cylY(detail,potM,164,228,24,2478,108,16,30);              /* саксия седнала на перваза (y=164) */
   for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
     const leaf=addMesh(detail,new THREE.ConeGeometry(13,96,6),leafM,
-      2448+Math.cos(a)*26,232,108+Math.sin(a)*26);
+      2478+Math.cos(a)*26,268,108+Math.sin(a)*26);
     leaf.rotation.set(Math.sin(a)*0.5,0,Math.cos(a)*0.5);}
 
   /* Настолна лампа на тезгяха, сандък под него и кофа до стената */
@@ -12681,6 +12681,13 @@ html[data-theme="dark"] .drawer input,html[data-theme="dark"] .mbox input{color:
  .drawer .dtabs button{font-size:12px!important;padding:6px 6px!important}
  .finebar,.calbar{width:96%!important}
 }
+
+/* резултат: обяснителните кутии на хартия, не тъмни (Еви) */
+.mbox .hint,.drawer .hint,.card .hint,html[data-theme="dark"] .mbox .hint,
+html[data-theme="dark"] .drawer .hint,html[data-theme="dark"] .card .hint{
+ background:transparent!important;color:var(--pmut)!important;border:0!important;
+ border-left:3px solid var(--pline)!important;border-radius:0!important;
+ padding:4px 2px 4px 8px!important;font-size:12.5px!important;line-height:1.45}
 </style>
 
 </body>
