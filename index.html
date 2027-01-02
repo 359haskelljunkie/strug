@@ -1442,6 +1442,7 @@ html[data-theme="dark"] #orderPage{color:#23262b}
   font-family:inherit;font-size:16.5px;font-weight:400;letter-spacing:.01em;
   text-shadow:.5px 0 #23262b;margin:16px 0 6px}
 .theory-box p,.theory-sec p{font-size:15.5px;line-height:1.65;color:#23262b}
+.theory-box p.theory-danger{color:#b00020;font-weight:700}
 .theory-ul{font-size:15px;line-height:1.6;color:#23262b}
 .theory-stamp{border:1.5px solid #2b2e34;color:#2b2e34;font-size:12.5px;font-weight:400;
   letter-spacing:.14em;padding:3px 10px;transform:rotate(-1.2deg);background:transparent}
@@ -1473,6 +1474,12 @@ html[data-theme="dark"] #orderPage{color:#23262b}
 .draw-head{color:#23262b}.draw-note{color:#3d4046;font-size:14.5px}
 .lecture-link{font:inherit;font-weight:700;color:#1450a0!important;background:transparent!important;border:none!important;box-shadow:none!important;padding:6px 2px;min-height:36px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lecture-link:active{opacity:.6}
+.dtabs{flex-wrap:wrap;justify-content:flex-start!important;overflow-x:visible}
+.dtabs .dclose{margin-left:auto}
+.nb-grade{flex:none;margin-left:auto;background:#1e7d46!important;color:#fff!important;border:0;border-radius:8px;padding:7px 14px;min-height:38px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.nb-grade:active{opacity:.75}
+.nb-grade.hide{display:none}
+@media(max-width:640px){.nb-grade{padding:7px 10px;font-size:12.5px}}
 .draw-card{background:rgba(255,255,255,.72);border:1px solid rgba(35,38,43,.55);
   border-radius:2px;color:#23262b;font-family:inherit}
 .draw-card p{color:#3d4046}
@@ -1539,7 +1546,7 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
 <section class="view on" id="v-sim">
 <div class="cockpit" id="cockpit">
   <div class="cmain">
-    <div class="nextbar" id="nextbar"><span class="nb-ic">▶</span><span id="nbText">下一步：開啟總電源</span><button class="nb-go" id="nbGo">帶我去</button></div>
+    <div class="nextbar" id="nextbar"><span class="nb-ic">▶</span><span id="nbText">下一步：開啟總電源</span><button class="nb-grade hide" id="tkGradeTop" data-noi18n type="button">✓ Предай за оценяване</button><button class="nb-go" id="nbGo">帶我去</button></div>
     <div class="stage" id="stage">
       <div class="banner" id="banner"></div>
       <div class="tip" id="tip"></div>
@@ -1621,7 +1628,7 @@ html[data-theme="dark"] #theoryPage button:hover,html[data-theme="dark"] #drawPa
   <aside class="drawer" id="drawer">
     <div class="dtabs" id="dtabs">
       <span class="handle" id="dHandle"></span>
-      <button data-tab="set" class="on">設定</button><button data-tab="mach">機台</button><button data-tab="data">數據</button><button data-tab="calc" data-noi18n>Разчети</button><button data-tab="demo">DEMO</button><button data-tab="gal">作品</button><button data-tab="log">紀錄</button>
+      <button data-tab="set" class="on">設定</button><button data-tab="mach">機台</button><button data-tab="data">數據</button><button data-tab="calc" data-noi18n>Разчети</button><button data-tab="demo">DEMO</button><button data-tab="task" data-noi18n>Задачи</button><button data-tab="gal">作品</button><button data-tab="log">紀錄</button>
       <button class="dclose" id="dClose" title="收起面板">✕</button>
     </div>
     <div class="dbody">
@@ -7483,7 +7490,7 @@ function bind(){
   $('#demoGrid').innerHTML=DEMOS.map(d=>`<button data-demo="${d.id}">${d.name}<small>${d.sub}</small>${d.curve?'<small class="dcurve">示範：兩軸聯動</small>':''}</button>`).join('');
   $('#demoGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.demo&&S.demo.d.id===b.dataset.demo)return;
     confirmBox(`DEMO：${DEMOS.find(x=>x.id===b.dataset.demo).name}`,'會換上這個成品需要的材料，並自動完成開機與全部加工步驟（約 30～60 秒）。開始嗎？',()=>demoStart(b.dataset.demo));};
-  $('#taskBox').onclick=taskClick;$('#taskBox').oninput=recInput;
+  $('#taskBox').onclick=taskClick;{const gb=$('#tkGradeTop');if(gb)gb.onclick=()=>taskGrade();}$('#taskBox').oninput=recInput;
   $('#mTask').onclick=e=>{if(e.target.closest('[data-close]'))$('#mTask').classList.remove('on');else if(e.target.closest('#tgAgain')){$('#mTask').classList.remove('on');if(TASK)taskStart(TASK.t.id);}};
   $('#demoStop').onclick=()=>{S.demo=null;abortProg();S.autoFeed=0;syncManualUI();demoUI();msg('已停止 DEMO。','info');};
   $$('.modal [data-close]').forEach(b=>b.onclick=()=>closeModal(b));
@@ -8414,6 +8421,7 @@ function taskReqTable(t){
   return `<table class="t tasktb"><tr><th>項目</th><th>要求</th><th>配分</th></tr>${t.feats.map(f=>`<tr><td>${featName(f)}</td><td>${featReq(f)}</td><td class="mono">${f.p}</td></tr>`).join('')}</table>`;
 }
 function taskUI(){
+  const gb=$('#tkGradeTop');if(gb)gb.classList.toggle('hide',!TASK);
   const box=$('#taskBox');if(!box)return;
   if(!TASK){const B=taskBest();
     box.innerHTML=`<div class="hint" style="margin:0 0 8px">選一個任務：機台會換上指定的材料，照圖面自己操作車床加工。完成後停車按「交件評分」，依尺寸公差、表面粗糙度與操作給分。</div>
@@ -12180,7 +12188,7 @@ function theoryTable(tb){
 function lectureHTML(L,i){
   return `<div class="theory-stamp">СТРУГ И ФРЕЗА · ТЕОРИЯ</div>
    <h2>${L.t}</h2>${theorySVG(L.d)}
-   ${L.p.map(p=>`<p>${p}</p>`).join('')}
+   ${L.p.map((p,pi)=>`<p${i===0&&pi===0?' class="theory-danger"':''}>${p}</p>`).join('')}
    ${L.ul?`<ul class="theory-ul">${L.ul.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
    ${L.f?`<div class="theory-formula">${L.f}</div>`:''}
    ${theoryTable(L.tb)}
