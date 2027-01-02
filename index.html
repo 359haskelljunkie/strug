@@ -2547,7 +2547,7 @@ function wearRisk(){
   return Math.min(1,Math.max(WEAR.over>0?0.4+0.3*WEAR.over:0,(WEAR.heat-0.85)*4,(WEAR.wear-0.85)/0.15,WEAR.shock>0?0.5+WEAR.shock:0,(WEAR.eng-0.75)*2,0));
 }
 /* 磨耗超過 60 % 時，理論粗糙度乘上的倍數 */
-function wearRaK(){return WEAR.wear>0.6?1+(WEAR.wear-0.6)/0.4:1;}
+function wearRaK(){const w=WEAR.wear;return w<=0.3?1:w<=0.6?1+(w-0.3)*0.8:1.24+(w-0.6)*1.9;} /* Ra се влошава постепенно с тъпия нож */
 /* motion.js 每一小步實際切到材料時呼叫：x = 刀尖半徑（mm），e = 吃刀量／上限 */
 function wearMark(x,e){if(S.demo||!wearOn())return;WEAR.cut=0.15;WEAR.x=x;WEAR.eng=e;}
 /* 每幀更新；dt 是實際時間，sdt 是模擬時間。回傳崩刃原因（字串）或 null */
@@ -2556,7 +2556,7 @@ function wearStep(dt,sdt){
   const cool=S.coolant&&S.mat!=='fc250';   // 鑄鐵乾切削，切削液不算
   if(!on){WEAR.heat-=WEAR.heat*Math.min(1,sdt/(cool?1.2:3));WEAR.over=WEAR.shock=WEAR.warn=0;return null;}
   const vc=PI*2*Math.max(WEAR.x,1)*Math.abs(S.rpm)/1000,r=Math.max(0.2,vc/wearVrec());WEAR.r=r;
-  const s=r*(0.85+0.3*Math.min(1,WEAR.eng))*Math.pow(Math.max(S.f,0.02)/0.2,0.25)*(cool?0.7:1)*(1+0.4*WEAR.wear);
+  const s=r*(0.85+0.3*Math.min(1,WEAR.eng))*Math.pow(Math.max(S.f,0.02)/0.2,0.25)*(cool?0.55:1)*(1+0.4*WEAR.wear);
   WEAR.heat+=(s/1.4-WEAR.heat)*Math.min(1,sdt/1.5);
   const L=WEAR_LIFE[S.toolMat],life=L.T*Math.pow(1/r,1/L.n);
   WEAR.wear=Math.min(1,WEAR.wear+sdt/life*(1+3*Math.max(0,WEAR.heat-0.7))*(cool?0.8:1)*(1+2*CHT.amp));   // 顫振時刀刃一直被敲擊，磨耗加快
@@ -3768,15 +3768,51 @@ function chipCol(t){
 }
 function chipName(t){const q=t-(TEMPER[S.mat]||0);return q<213?'銀白色':q<256?'草黃色':q<276?'褐色':q<296?'紫色':q<360?'藍色':'灰藍色';}
 /* ---------- 切屑與切削液 ---------- */
+
+/* Стружката разказва режима (Еви): форма/цвят според подаване, скорост, материал, охлаждане */
+const CHIPREG={kind:'good',label:'',warnAt:{}};
+function chipRegime(Vc){
+  const f=S.op==='thread'?0.12:S.f,m=MAT[S.mat],t=S.chipT||20;
+  let kind,label,warn=null;
+  if(tempers()&&t>=300){kind='blue';label='Синя стружка — прегряване!';warn='Стружката е синя: твърде горещо. Свали оборотите'+(S.coolant?'':', включи охлаждането')+' — ножът се тъпи бързо.';}
+  else if(tempers()&&t>=268){kind='purple';label='Лилава стружка — горещо';warn='Стружката е лилава: режимът е горещ. Малко по-ниски обороти'+(S.coolant?'':' или охлаждане')+' и ножът ще живее по-дълго.';}
+  else if(!m.curl){kind='crumb';label='Ронлива стружка — нормално за този материал';}
+  else if(f<0.07){kind='ribbon';label='Тънка лента — навива се, внимавай!';warn='Тънка дълга лента: малкото подаване не чупи стружката и тя се навива около детайла. Не я пипай с ръка — спри и я махни с кука, или вдигни малко подаването.';}
+  else if(f>0.28){kind='thick';label='Дебела къса стружка — грубо рязане';warn='Дебела стружка и голяма сила: това е грубо рязане, повърхността ще е грапава. За чист проход свали подаването.';}
+  else if(S.mat==='al6061'&&Vc<45){kind='ribbon';label='Алуминият залепва по ножа';warn='Ниска скорост за алуминий: материалът залепва по върха и повърхността се къса. Вдигни оборотите и включи охлаждане.';}
+  else{kind='good';label='Къси спирали — добър режим';}
+  if(WEAR.wear>0.6&&kind==='good'){label='Ножът е тъп — повърхността грубее';warn='Ножът е износен над 60%: стружката и повърхността го показват. Смени пластината преди чист проход.';}
+  CHIPREG.kind=kind;CHIPREG.label=label;
+  const now=performance.now();
+  if(warn&&now-(CHIPREG.warnAt[kind]||0)>14000){CHIPREG.warnAt[kind]=now;cueTip('chip-'+kind,warn,'warn');}
+  chipBadge(label,kind);
+  return kind;
+}
+let chipBadgeEl=null,chipBadgeT=0;
+function chipBadge(label,kind){
+  if(typeof document==='undefined')return;
+  if(!chipBadgeEl){chipBadgeEl=document.createElement('div');chipBadgeEl.id='chipBadge';chipBadgeEl.setAttribute('data-noi18n','');
+    chipBadgeEl.style.cssText='position:fixed;left:10px;top:188px;z-index:65;pointer-events:none;background:rgba(16,24,30,.88);color:#f2f5f7;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 13px system-ui,sans-serif;max-width:78vw;transition:opacity .4s';
+    /* телефон: бутоните горе се пренасят на 3 реда — плашката слиза под тях, центрирана, без да покрива контроли */
+    const st=document.createElement('style');st.textContent='@media (max-width:640px){#chipBadge{top:222px !important;left:50% !important;transform:translateX(-50%);max-width:92vw !important;text-align:center;font-size:12.5px !important;padding:5px 10px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}';
+    document.head.appendChild(st);
+    document.body.appendChild(chipBadgeEl);}
+  const dot={good:'#3ecf6e',ribbon:'#ffb02e',thick:'#ffb02e',crumb:'#c9d0d6',purple:'#b07fe8',blue:'#5b8cff'}[kind]||'#fff';
+  const html='<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+dot+';margin-right:7px"></span>'+label+(S.coolant?' · охлаждане вкл.':'');
+  if(chipBadgeEl.innerHTML!==html)chipBadgeEl.innerHTML=html;
+  chipBadgeEl.style.opacity='1';chipBadgeT=performance.now();
+  clearTimeout(chipBadgeEl._h);chipBadgeEl._h=setTimeout(()=>{chipBadgeEl.style.opacity='0';},4200);
+}
+window.__chipTest={get S(){return S},get WEAR(){return WEAR},spawnChips:(r,x,z)=>spawnChips(r,x,z),chipRegime};
 function spawnChips(rem,x,z){
   S.chipAcc+=rem*(MAT[S.mat].curl?5.0:7.0); /* ~20 спирали/сек при нормално подаване — лентата се чете; таван 420/170 в spawn3D пази телефона */
-  S.chipT=chipTemp(PI*2*x*Math.abs(S.rpm)/1000,S.op==='thread'?0.1:S.f);const col=chipCol(S.chipT);
+  const Vc=PI*2*x*Math.abs(S.rpm)/1000;S.chipT=chipTemp(Vc,S.op==='thread'?0.1:S.f);const col=chipCol(S.chipT);const reg=chipRegime(Vc);
   const inside=toolType()==='bore'||isTailOp();
   const nk=Math.floor(S.chipAcc);if(nk>0&&R3)spawn3D(Math.min(nk,40),x,z);
   while(S.chipAcc>=1){
     S.chipAcc-=1;if(S.chips.length>=260)continue;
     S.chips.push({z:z+(inside?2:1),y:inside?-x+1:-x-1,vz:(inside?60:15)+Math.random()*35,vy:inside?0:-(15+Math.random()*45),
-      life:0,max:0.9+Math.random()*0.8,rot:Math.random()*6,vr:(Math.random()-.5)*12,s:1.2+Math.random()*2.2,col,curl:MAT[S.mat].curl});
+      life:0,max:reg==='ribbon'?1.6+Math.random():0.9+Math.random()*0.8,rot:Math.random()*6,vr:(Math.random()-.5)*12,s:reg==='thick'?2.2+Math.random()*2:reg==='ribbon'?2.4+Math.random()*1.6:1.2+Math.random()*2.2,col,curl:reg==='thick'?false:MAT[S.mat].curl,reg});
   }
 }
 function stepParticles(dt){
@@ -3966,7 +4002,7 @@ function drawChips(ctx,T){
   const px=T.px;
   for(const c of S.chips){const a=1-c.life/c.max;ctx.globalAlpha=Math.max(0,a);
     const col=c.col;
-    if(c.curl){ctx.strokeStyle=col;ctx.lineWidth=px(1.6);ctx.beginPath();ctx.arc(c.z,c.y,c.s,c.rot,c.rot+4.2);ctx.stroke();}
+    if(c.curl){ctx.strokeStyle=col;ctx.lineWidth=px(c.reg==='ribbon'?1.1:1.6);ctx.beginPath();ctx.arc(c.z,c.y,c.s,c.rot,c.rot+(c.reg==='ribbon'?6.0:4.2));ctx.stroke();}
     else{ctx.fillStyle=col;ctx.fillRect(c.z,c.y,c.s*0.6,c.s*0.6);} }
   ctx.globalAlpha=1;
 }
@@ -5463,19 +5499,22 @@ function trayMesh(item,idx){
 }
 const CHIPC=new Map();   // 切屑顏色 → THREE.Color
 function spawn3D(n,x,z){
-  const inside=toolType()==='bore'||isTailOp(),curl=MAT[S.mat].curl;
+  const inside=toolType()==='bore'||isTailOp(),reg=CHIPREG.kind,curl=reg==='thick'?false:MAT[S.mat].curl;
   const css=chipCol(S.chipT);let col=CHIPC.get(css);if(!col){if(CHIPC.size>200)CHIPC.clear();CHIPC.set(css,col=new THREE.Color(css));}
   for(let k=0;k<n;k++){
     if(R3.chips.length>=(GFX.low?170:420)) R3.chips.shift(); /* таван: спиралите са по-едри, бройката ограничена за телефон */
     R3.chips.push({p:new THREE.Vector3(z+(inside?2:1),inside?0:3,x+(inside?0:1)),
       v:inside?new THREE.Vector3(250+Math.random()*250,(Math.random()-.3)*80,(Math.random()-.5)*60):new THREE.Vector3((Math.random()-.35)*170,170+Math.random()*300,210+Math.random()*340),
-      r:new THREE.Euler(Math.random()*6,Math.random()*6,Math.random()*6),w:new THREE.Vector3(Math.random()*20,Math.random()*20,Math.random()*20),rest:false,curl,col,s:curl?1.05+Math.random()*1.05:1.5+Math.random()*1.4}); /* видима спирала, не прашинка */
+      r:new THREE.Euler(Math.random()*6,Math.random()*6,Math.random()*6),w:new THREE.Vector3(Math.random()*20,Math.random()*20,Math.random()*20),rest:false,curl,col,reg,s:reg==='thick'?1.9+Math.random()*1.5:curl?1.05+Math.random()*1.05:1.5+Math.random()*1.4}); /* форма според режима: дебела къса / тънка лента / спирали */
   }
 }
 const _tip=new THREE.Vector3(),_hit=new THREE.Vector3(),_dir=new THREE.Vector3(),_nz=new THREE.Vector3(),COOLPOOL=[];
 let chipArr=null,chipN=-1,chip0=null,coolShown=-1;
 function step3D(dt){
   if(!R3)return;
+  /* връх на ножа свети при прегряване: оранжево → червено */
+  if(!R3.tipGlow){R3.tipGlow=new THREE.Mesh(new THREE.SphereGeometry(7,16,12),new THREE.MeshBasicMaterial({color:'#ff7a1a',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));R3.tipGlow.frustumCulled=false;R3.scene.add(R3.tipGlow);}
+  {const h=typeof WEAR!=='undefined'?WEAR.heat:0,g=R3.tipGlow;g.visible=h>0.5;if(g.visible){g.position.set(S.tz+1,2,S.tx+1);const k=Math.min(1,(h-0.5)*2);g.material.opacity=0.25+0.55*k;g.material.color.setHSL(0.07-0.07*k,1,0.55);const sc=0.8+0.7*k+0.08*Math.sin(performance.now()/90);g.scale.setScalar(sc);}}
   // 切屑：只重算還在飛的切屑；落地的沿用上次的矩陣。沒有變化就不重新上傳給 GPU
   const g=-9800,floorY=-408;
   let nc=0,nb=0,moved=false;const D=R3.dummy,CH=R3.chips;
@@ -5485,7 +5524,7 @@ function step3D(dt){
       if(!c.rest){c.v.y+=g*dt;c.p.addScaledVector(c.v,dt);c.r.x+=c.w.x*dt;c.r.y+=c.w.y*dt;
         if(c.p.y<floorY&&c.p.x>-35&&c.p.x<465&&c.p.z>-195&&c.p.z<235){c.p.y=floorY;c.rest=true;}
         else if(c.p.y<-990){c.p.y=-990;c.rest=true;}}
-      D.position.copy(c.p);D.rotation.copy(c.r);D.scale.setScalar(c.s);D.updateMatrix();
+      D.position.copy(c.p);D.rotation.copy(c.r);if(c.reg==='ribbon')D.scale.set(c.s*2.8,c.s*0.5,c.s*0.5);else if(c.reg==='thick')D.scale.set(c.s,c.s*0.75,c.s);else D.scale.setScalar(c.s);D.updateMatrix();
       (c.m||(c.m=new THREE.Matrix4())).copy(D.matrix);moved=true;}
   }
   if(moved){
